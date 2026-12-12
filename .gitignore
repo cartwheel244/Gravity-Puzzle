@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Production build & Vite cache
+dist/
+.vite/
+
+# macOS & editor clutter
+.DS_Store
+*.log
+npm-debug.log*
+.env.local
+.env.*.local

@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Cinzel', Georgia, serif;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    background-color: #16100b;
+    color: #f4e8d3;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Visually hidden live region for screen reader announcements */
+.sr-only-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Ergonomic drag handle rules (including Safari -webkit-user-select fallback) */
+.tile-draggable {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.tile-draggable:active,
+.tile-dragging {
+  cursor: grabbing;
+}
+
+/* 3D card flip preservation */
+.tile-perspective {
+  perspective: 900px;
+}
+
+.tile-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+}
+
+.tile-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  background-color: #f6ebd7;
+}
+
+/* Slight 0.38px bleed on settled board tiles prevents diagonal GPU AA hairline seams */
+.tile-face-board {
+  inset: -0.38px;
+}
+
+.tile-face-a {
+  transform: rotateY(0deg) translateZ(0.25px);
+}
+
+.tile-face-b {
+  transform: rotateY(180deg) translateZ(0.25px);
+}
+
+.tile-face-board.tile-face-a {
+  transform: rotateY(0deg);
+}
+
+.tile-face-board.tile-face-b {
+  transform: rotateY(180deg);
+}
+
+/* Purely visual non-spoiler error feedback: crisp horizontal shake + crimson pulse */
+@keyframes woodland-reject-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  16% {
+    transform: translate3d(-11px, 0, 0);
+  }
+  33% {
+    transform: translate3d(10px, 0, 0);
+  }
+  50% {
+    transform: translate3d(-8px, 0, 0);
+  }
+  68% {
+    transform: translate3d(6px, 0, 0);
+  }
+  84% {
+    transform: translate3d(-3px, 0, 0);
+  }
+}
+
+.animate-reject-shake {
+  animation: woodland-reject-shake 410ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes crimson-pulse {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 3px #ef4444,
+      0 0 18px rgba(239, 68, 68, 0.72);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 4px #f87171,
+      0 0 30px rgba(248, 113, 113, 0.95);
+  }
+}
+
+.tile-reject-ring {
+  animation: crimson-pulse 210ms ease-in-out 2;
+}
+
+/* Warm golden beacon pulse for hinted playable Field tile */
+@keyframes hint-slot-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px rgba(251, 191, 36, 0.85),
+      0 0 18px rgba(245, 158, 11, 0.38);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px rgba(253, 224, 71, 1),
+      0 0 30px rgba(251, 191, 36, 0.68);
+  }
+}
+
+.hint-slot-glow {
+  animation: hint-slot-pulse 1.35s ease-in-out infinite;
+}
+
+/* Subtle completion golden sheen sweep across the 5x5 diamond */
+@keyframes engraving-sheen {
+  0% {
+    transform: translateX(-130%) rotate(25deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.48;
+  }
+  100% {
+    transform: translateX(230%) rotate(25deg);
+    opacity: 0;
+  }
+}
+
+.animate-engraving-sheen {
+  animation: engraving-sheen 1.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+
+/* Native modal dialog best practices (per modern-web-guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(11, 7, 4, 0.76);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
