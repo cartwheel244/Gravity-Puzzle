@@ -119,38 +119,6 @@ const MIDNIGHT_BELLTOWER_OUTCOMES: readonly OutcomeDefinition[] = [
 
 export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
   {
-    id: 'color-woodland',
-    name: 'Color Woodland',
-    description:
-      'Hand-tinted botanical woodcut with emerald dragon, autumn oak leaves, and golden acorns.',
-    frontAssetPath: 'assets/color_woodland_5x5_front.jpg',
-    backAssetPath: 'assets/color_woodland_5x5_back.jpg',
-    applyBasswoodTint: false,
-    discoveredStorageKey: 'woodland_hollow_discovered_outcomes_v1',
-    outcomes: ALL_OUTCOMES,
-  },
-  {
-    id: 'greyscale-woodland',
-    name: 'Greyscale Woodland',
-    description: 'Classic monochrome charcoal engraving on pale basswood.',
-    frontAssetPath: 'assets/woodland_hollow_5x5_front.jpg',
-    backAssetPath: 'assets/woodland_hollow_5x5_back.jpg',
-    applyBasswoodTint: true,
-    discoveredStorageKey: 'woodland_hollow_discovered_outcomes_v1',
-    outcomes: ALL_OUTCOMES,
-  },
-  {
-    id: 'secret-city',
-    name: 'Secret City',
-    description:
-      'Retro sci-fi crater metropolis concealing a giant robot and an orbital space train.',
-    frontAssetPath: 'assets/secret_city_5x5_front.jpg',
-    backAssetPath: 'assets/secret_city_5x5_back.jpg',
-    applyBasswoodTint: false,
-    discoveredStorageKey: 'secret_city_discovered_outcomes_v1',
-    outcomes: SECRET_CITY_OUTCOMES,
-  },
-  {
     id: 'winter-village',
     name: 'Winter Village',
     description:
@@ -171,6 +139,38 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     applyBasswoodTint: false,
     discoveredStorageKey: 'midnight_belltower_discovered_outcomes_v1',
     outcomes: MIDNIGHT_BELLTOWER_OUTCOMES,
+  },
+  {
+    id: 'color-woodland',
+    name: 'Color Woodland',
+    description:
+      'Hand-tinted botanical woodcut with emerald dragon, autumn oak leaves, and golden acorns.',
+    frontAssetPath: 'assets/color_woodland_5x5_front.jpg',
+    backAssetPath: 'assets/color_woodland_5x5_back.jpg',
+    applyBasswoodTint: false,
+    discoveredStorageKey: 'woodland_hollow_discovered_outcomes_v1',
+    outcomes: ALL_OUTCOMES,
+  },
+  {
+    id: 'secret-city',
+    name: 'Secret City',
+    description:
+      'Retro sci-fi crater metropolis concealing a giant robot and an orbital space train.',
+    frontAssetPath: 'assets/secret_city_5x5_front.jpg',
+    backAssetPath: 'assets/secret_city_5x5_back.jpg',
+    applyBasswoodTint: false,
+    discoveredStorageKey: 'secret_city_discovered_outcomes_v1',
+    outcomes: SECRET_CITY_OUTCOMES,
+  },
+  {
+    id: 'greyscale-woodland',
+    name: 'Greyscale Woodland',
+    description: 'Classic monochrome charcoal engraving on pale basswood.',
+    frontAssetPath: 'assets/woodland_hollow_5x5_front.jpg',
+    backAssetPath: 'assets/woodland_hollow_5x5_back.jpg',
+    applyBasswoodTint: true,
+    discoveredStorageKey: 'woodland_hollow_discovered_outcomes_v1',
+    outcomes: ALL_OUTCOMES,
   },
 ] as const;
 

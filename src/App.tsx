@@ -1803,9 +1803,12 @@ export const App: React.FC = () => {
 
           {/* Primary Action Toolbar */}
           <div className="flex items-center gap-2 flex-wrap">
-            {/* Pre-Loaded Puzzle Library Selector */}
-            <div className="relative inline-flex items-center rounded-lg bg-[#120b07] border border-[#442f1e] hover:border-[#5e4129] transition">
-              <BookOpen className="pointer-events-none absolute left-2.5 w-3.5 h-3.5 text-amber-400/90" />
+            {/* Prominent Pre-Loaded Puzzle Library Selector */}
+            <div className="relative inline-flex items-center rounded-lg bg-gradient-to-b from-[#3d2815] to-[#27180c] hover:from-[#4a311a] hover:to-[#311f10] border border-amber-400/70 shadow-[0_0_16px_rgba(245,158,11,0.2)] transition">
+              <span className="pointer-events-none inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1.5 border-r border-amber-400/25 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                <BookOpen className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <span>Puzzles ({PUZZLE_LIBRARY.length})</span>
+              </span>
               <label htmlFor="puzzle-library-select" className="sr-only">
                 Select Puzzle
               </label>
@@ -1820,8 +1823,8 @@ export const App: React.FC = () => {
                     handleSelectLibraryPuzzle(val);
                   }
                 }}
-                className="appearance-none bg-transparent pl-7 pr-7 py-1.5 text-xs leading-4 font-medium text-amber-100 focus:outline-none cursor-pointer"
-                title="Choose a puzzle from the library or load a new one"
+                className="appearance-none bg-transparent pl-2.5 pr-7 py-1.5 text-xs leading-4 font-semibold text-amber-50 focus:outline-none cursor-pointer"
+                title="Choose from 5 built-in puzzles or load your own"
               >
                 {PUZZLE_LIBRARY.map((entry) => (
                   <option
@@ -1844,7 +1847,7 @@ export const App: React.FC = () => {
                   + Load New Puzzle…
                 </option>
               </select>
-              <ChevronDown className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-[#bda282]" />
+              <ChevronDown className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-amber-300" />
             </div>
 
             <button
