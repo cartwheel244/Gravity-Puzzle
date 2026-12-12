@@ -82,6 +82,41 @@ const WINTER_VILLAGE_OUTCOMES: readonly OutcomeDefinition[] = [
   },
 ] as const;
 
+const MIDNIGHT_BELLTOWER_OUTCOMES: readonly OutcomeDefinition[] = [
+  {
+    id: 'UNHATCHED_EGG',
+    title: 'Five Minutes to Midnight',
+    subtitle:
+      'A snowy town square waits beneath the crescent moon as the clocktower nears twelve.',
+    centerState: 'EGG_CENTER',
+    canopyState: 'WOODLAND_CANOPY',
+  },
+  {
+    id: 'HATCHING_OWL',
+    title: 'The Midnight Bell Rings',
+    subtitle:
+      'The clock strikes twelve as the golden belfry bell rings and balcony trumpeters herald the new year.',
+    centerState: 'OWL_CENTER',
+    canopyState: 'WOODLAND_CANOPY',
+  },
+  {
+    id: 'GUARDIAN_DRAGON',
+    title: 'Fireworks Over the Spire',
+    subtitle:
+      'Radiant bursts of fireworks and glowing lanterns illuminate the wintry sky above the spire.',
+    centerState: 'EGG_CENTER',
+    canopyState: 'DRAGON_CANOPY',
+  },
+  {
+    id: 'OWL_AND_DRAGON',
+    title: 'Happy New Year!',
+    subtitle:
+      'Golden bells, heralding trumpeters, fireworks, and floating lanterns celebrate the New Year together.',
+    centerState: 'OWL_CENTER',
+    canopyState: 'DRAGON_CANOPY',
+  },
+] as const;
+
 export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
   {
     id: 'color-woodland',
@@ -125,6 +160,17 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     applyBasswoodTint: false,
     discoveredStorageKey: 'winter_village_discovered_outcomes_v1',
     outcomes: WINTER_VILLAGE_OUTCOMES,
+  },
+  {
+    id: 'midnight-belltower',
+    name: 'Midnight Belltower',
+    description:
+      'Snowy clocktower square concealing the ringing midnight bell, heralding trumpeters, and a fireworks sky.',
+    frontAssetPath: 'assets/new_years_front.jpg',
+    backAssetPath: 'assets/new_years_back.jpg',
+    applyBasswoodTint: false,
+    discoveredStorageKey: 'midnight_belltower_discovered_outcomes_v1',
+    outcomes: MIDNIGHT_BELLTOWER_OUTCOMES,
   },
 ] as const;
 
