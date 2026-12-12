@@ -1766,10 +1766,10 @@ export const App: React.FC = () => {
               disabled={!frontPreviewUrl}
               onClick={() => setIsFrontRefOpen(true)}
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#271b11] hover:bg-[#382718] border border-[#4e3521] text-[#e7d4b8] hover:text-amber-100 font-medium text-xs transition cursor-pointer disabled:opacity-45"
-              title="View the front reference image of the puzzle"
+              title="View the reference image of the puzzle"
             >
               <Eye className="w-3.5 h-3.5 text-amber-300/90" />
-              <span>Front Image</span>
+              <span>Reference Image</span>
             </button>
 
             <button

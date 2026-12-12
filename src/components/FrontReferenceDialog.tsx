@@ -78,7 +78,7 @@ export const FrontReferenceDialog: React.FC<FrontReferenceDialogProps> = ({
                 id="front-reference-title"
                 className="font-display text-lg font-bold text-amber-100 leading-tight"
               >
-                Front Reference Image
+                Reference Image
               </h1>
               <p className="text-[11px] text-[#b49b7d]">{puzzleName}</p>
             </div>
