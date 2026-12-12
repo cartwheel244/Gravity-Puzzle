@@ -37,6 +37,7 @@ import { FieldTray } from './components/FieldTray';
 import { DiamondTile } from './components/DiamondTile';
 import { LoadJpegsDialog } from './components/LoadJpegsDialog';
 import { DiscoveredDialog } from './components/DiscoveredDialog';
+import { HelpDialog } from './components/HelpDialog';
 import {
   FlipHorizontal2,
   Volume2,
@@ -47,6 +48,7 @@ import {
   Eye,
   EyeOff,
   ChevronDown,
+  HelpCircle,
 } from 'lucide-react';
 
 interface ActiveDragState {
@@ -188,6 +190,7 @@ export const App: React.FC = () => {
 
   const [isLoadDialogOpen, setIsLoadDialogOpen] = useState(false);
   const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
+  const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
   const [showReferenceOverlay, setShowReferenceOverlay] = useState(false);
 
   // Interactive cursor / selection / drag / physics states
@@ -1457,7 +1460,7 @@ export const App: React.FC = () => {
   // Keyboard shortcuts: F to flip, Q/Left to rotate -90°, E/R/Right to rotate +90°, Esc to cancel selection
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isLoadDialogOpen || isArchiveDialogOpen) return;
+      if (isLoadDialogOpen || isArchiveDialogOpen || isHelpDialogOpen) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -1583,6 +1586,7 @@ export const App: React.FC = () => {
   }, [
     isLoadDialogOpen,
     isArchiveDialogOpen,
+    isHelpDialogOpen,
     hoveredTileId,
     fieldTiles,
     placedTiles,
@@ -1865,6 +1869,16 @@ export const App: React.FC = () => {
 
             <button
               type="button"
+              onClick={() => setIsHelpDialogOpen(true)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#271b11] hover:bg-[#382718] border border-[#4e3521] text-[#e7d4b8] hover:text-amber-100 font-medium text-xs transition cursor-pointer"
+              title="Animated guide: how to play Gravity Puzzle"
+            >
+              <HelpCircle className="w-3.5 h-3.5 text-amber-300/90" />
+              <span>Help</span>
+            </button>
+
+            <button
+              type="button"
               onClick={toggleSound}
               aria-label={
                 soundEnabled
@@ -2137,6 +2151,11 @@ export const App: React.FC = () => {
         discoveredIds={discoveredIds}
         onClose={() => setIsArchiveDialogOpen(false)}
         onResetDiscovered={handleResetDiscovered}
+      />
+
+      <HelpDialog
+        isOpen={isHelpDialogOpen}
+        onClose={() => setIsHelpDialogOpen(false)}
       />
     </div>
   );
