@@ -1786,7 +1786,7 @@ export const App: React.FC = () => {
                   }
                 }}
                 className="appearance-none bg-transparent pl-2.5 pr-7 py-1.5 text-xs leading-4 font-semibold text-amber-50 focus:outline-none cursor-pointer"
-                title="Choose from 5 built-in puzzles or load your own"
+                title={`Choose from ${PUZZLE_LIBRARY.length} built-in puzzles or load your own`}
               >
                 {PUZZLE_LIBRARY.map((entry) => (
                   <option

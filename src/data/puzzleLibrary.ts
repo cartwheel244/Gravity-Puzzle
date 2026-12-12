@@ -142,7 +142,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
   },
   {
     id: 'color-woodland',
-    name: 'Color Woodland',
+    name: 'Woodland Hollow',
     description:
       'Hand-tinted botanical woodcut with emerald dragon, autumn oak leaves, and golden acorns.',
     frontAssetPath: 'assets/color_woodland_5x5_front.jpg',
@@ -161,16 +161,6 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     applyBasswoodTint: false,
     discoveredStorageKey: 'secret_city_discovered_outcomes_v1',
     outcomes: SECRET_CITY_OUTCOMES,
-  },
-  {
-    id: 'greyscale-woodland',
-    name: 'Greyscale Woodland',
-    description: 'Classic monochrome charcoal engraving on pale basswood.',
-    frontAssetPath: 'assets/woodland_hollow_5x5_front.jpg',
-    backAssetPath: 'assets/woodland_hollow_5x5_back.jpg',
-    applyBasswoodTint: true,
-    discoveredStorageKey: 'woodland_hollow_discovered_outcomes_v1',
-    outcomes: ALL_OUTCOMES,
   },
 ] as const;
 
