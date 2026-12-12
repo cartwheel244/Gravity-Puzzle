@@ -50,8 +50,6 @@ import {
   ChevronDown,
 } from 'lucide-react';
 
-const DISCOVERED_STORAGE_KEY = 'woodland_hollow_discovered_outcomes_v1';
-
 interface ActiveDragState {
   pointerId: number;
   tileId: string;
@@ -113,9 +111,9 @@ interface ActiveFlightState {
   phaseStartTime: number;
 }
 
-function loadDiscoveredOutcomes(): Set<OutcomeId> {
+function loadDiscoveredOutcomes(storageKey: string): Set<OutcomeId> {
   try {
-    const raw = localStorage.getItem(DISCOVERED_STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey);
     if (!raw) return new Set<OutcomeId>();
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return new Set<OutcomeId>();
@@ -130,9 +128,12 @@ function loadDiscoveredOutcomes(): Set<OutcomeId> {
   }
 }
 
-function saveDiscoveredOutcomes(ids: ReadonlySet<OutcomeId>): void {
+function saveDiscoveredOutcomes(
+  storageKey: string,
+  ids: ReadonlySet<OutcomeId>
+): void {
   try {
-    localStorage.setItem(DISCOVERED_STORAGE_KEY, JSON.stringify([...ids]));
+    localStorage.setItem(storageKey, JSON.stringify([...ids]));
   } catch {
     // Ignore storage quota / privacy mode errors
   }
@@ -141,6 +142,16 @@ function saveDiscoveredOutcomes(ids: ReadonlySet<OutcomeId>): void {
 export const App: React.FC = () => {
   const [selectedPuzzleId, setSelectedPuzzleId] =
     useState<string>(DEFAULT_PUZZLE_ID);
+  const activePuzzleEntry = useMemo(
+    () =>
+      PUZZLE_LIBRARY.find((p) => p.id === selectedPuzzleId) ||
+      PUZZLE_LIBRARY[0],
+    [selectedPuzzleId]
+  );
+  const activePuzzleEntryRef = useRef<PuzzleLibraryEntry>(activePuzzleEntry);
+  useEffect(() => {
+    activePuzzleEntryRef.current = activePuzzleEntry;
+  }, [activePuzzleEntry]);
   const puzzleCacheRef = useRef<
     Map<string, { tiles: Record<string, TileArtwork>; frontPreviewUrl: string }>
   >(new Map());
@@ -162,8 +173,15 @@ export const App: React.FC = () => {
   const [completedOutcome, setCompletedOutcome] =
     useState<OutcomeDefinition | null>(null);
   const [discoveredIds, setDiscoveredIds] = useState<Set<OutcomeId>>(() =>
-    loadDiscoveredOutcomes()
+    loadDiscoveredOutcomes(PUZZLE_LIBRARY[0].discoveredStorageKey)
   );
+
+  // Sync discovered outcomes whenever the active puzzle's storage key changes
+  useEffect(() => {
+    setDiscoveredIds(
+      loadDiscoveredOutcomes(activePuzzleEntry.discoveredStorageKey)
+    );
+  }, [activePuzzleEntry.discoveredStorageKey]);
 
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [globalFlipWaveId, setGlobalFlipWaveId] = useState(0);
@@ -720,12 +738,17 @@ export const App: React.FC = () => {
         updateFlight(null);
 
         if (updatedBoard.length === 25) {
-          const unveiled = validation.compatibleOutcomes[0] || ALL_OUTCOMES[0];
+          const entry = activePuzzleEntryRef.current;
+          const matchedId =
+            validation.compatibleOutcomes[0]?.id || ALL_OUTCOMES[0].id;
+          const unveiled =
+            entry.outcomes.find((o) => o.id === matchedId) ||
+            entry.outcomes[0];
           setCompletedOutcome(unveiled);
           setDiscoveredIds((prev) => {
             const next = new Set(prev);
             next.add(unveiled.id);
-            saveDiscoveredOutcomes(next);
+            saveDiscoveredOutcomes(entry.discoveredStorageKey, next);
             return next;
           });
           setTimeout(() => {
@@ -1623,10 +1646,10 @@ export const App: React.FC = () => {
   const handleResetDiscovered = useCallback(() => {
     const empty = new Set<OutcomeId>();
     setDiscoveredIds(empty);
-    saveDiscoveredOutcomes(empty);
+    saveDiscoveredOutcomes(activePuzzleEntry.discoveredStorageKey, empty);
     woodAudio.playRotate();
     announce('Discovered outcomes reset to 0 of 4.');
-  }, [announce]);
+  }, [activePuzzleEntry.discoveredStorageKey, announce]);
 
   const handleRestoreDefaultArtwork = useCallback(async () => {
     const entry =
@@ -2119,6 +2142,8 @@ export const App: React.FC = () => {
 
       <DiscoveredDialog
         isOpen={isArchiveDialogOpen}
+        puzzleName={isCustomLoaded ? 'Custom Puzzle' : activePuzzleEntry.name}
+        outcomes={activePuzzleEntry.outcomes}
         discoveredIds={discoveredIds}
         onClose={() => setIsArchiveDialogOpen(false)}
         onResetDiscovered={handleResetDiscovered}

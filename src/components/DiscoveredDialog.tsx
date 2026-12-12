@@ -1,10 +1,11 @@
 import React, { useEffect, useRef } from 'react';
-import { ALL_OUTCOMES } from '../engine/puzzleLogic';
-import type { OutcomeId } from '../types/puzzle';
+import type { OutcomeDefinition, OutcomeId } from '../types/puzzle';
 import { Sparkles, Lock, X, RotateCcw } from 'lucide-react';
 
 export interface DiscoveredDialogProps {
   isOpen: boolean;
+  puzzleName: string;
+  outcomes: readonly OutcomeDefinition[];
   discoveredIds: ReadonlySet<OutcomeId>;
   onClose: () => void;
   onResetDiscovered: () => void;
@@ -12,6 +13,8 @@ export interface DiscoveredDialogProps {
 
 export const DiscoveredDialog: React.FC<DiscoveredDialogProps> = ({
   isOpen,
+  puzzleName,
+  outcomes,
   discoveredIds,
   onClose,
   onResetDiscovered,
@@ -79,7 +82,7 @@ export const DiscoveredDialog: React.FC<DiscoveredDialogProps> = ({
               id="discovered-outcomes-title"
               className="font-display text-lg font-bold text-amber-100"
             >
-              Woodland Archive ({discoveredIds.size} / 4)
+              {puzzleName} Archive ({discoveredIds.size} / 4)
             </h1>
           </div>
           <button
@@ -94,13 +97,13 @@ export const DiscoveredDialog: React.FC<DiscoveredDialogProps> = ({
         </div>
 
         <p className="text-xs text-[#cbb597] mt-3 leading-relaxed">
-          Woodland Hollow conceals four distinct coherent scenes within its 25
+          This puzzle conceals four distinct coherent scenes within its 25
           double-sided tiles. Undiscovered scenes remain veiled until you
           complete them.
         </p>
 
         <div className="mt-4 space-y-2.5">
-          {ALL_OUTCOMES.map((outcome, idx) => {
+          {outcomes.map((outcome, idx) => {
             const unlocked = discoveredIds.has(outcome.id);
             return (
               <div
