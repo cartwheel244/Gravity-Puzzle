@@ -308,13 +308,54 @@ describe('Gravity V-Pockets, ±45° Ridge Terrain & Top-Edge Mobility', () => {
     expect(isExposedTopEdgeTile(1, 1, occ)).toBe(true);
   });
 
-  it('finds exact currently playable Field tiles for Hint without spoiling outcomes', () => {
+  it('finds exact currently playable Field tiles for Hint only when their currently displayed face is valid', () => {
     const { starterTile, fieldTiles } = createShuffledGame();
     const occ = new Set<string>([uvKey(0, 0)]);
     const openPockets = getSupportedOpenPockets(occ, 300, 500, 50);
-    // Open pockets are (u=1,v=0) -> (r=4,c=1) and (u=0,v=1) -> (r=5,c=2)
+    // Open pockets are (u=1,v=0) -> (r=4,c=1) and (u=0,v=1) -> (r=5,c=2) (both Shared tiles: A or B valid)
     const playable = findPlayableFieldTiles([starterTile], fieldTiles, openPockets);
     const ids = playable.map((f) => f.tileId).sort();
     expect(ids).toEqual(['T-4-1', 'T-5-2']);
+
+    // Once OWL_CENTER is committed via T(3,3) Side B, only Side B of T(3,4) is valid at board (2,3).
+    // If T(3,4) is currently showing Side A in the Field, it must NOT be highlighted as a Hint!
+    const boardWithOwl: PlacedTile[] = [
+      starterTile,
+      {
+        tileId: 'T-3-3',
+        homeR: 3,
+        homeC: 3,
+        u: 2,
+        v: 2,
+        boardR: 3,
+        boardC: 3,
+        side: 'B',
+        rotSteps: 0,
+        visualRotSteps: 0,
+        locked: false,
+      },
+    ];
+    const pocketAt23 = [{ r: 2, c: 3 }];
+    const fieldTileSideA = [
+      {
+        tileId: 'T-3-4',
+        homeR: 3,
+        homeC: 4,
+        slotIndex: 0,
+        side: 'A' as const,
+        rotSteps: 0 as const,
+        visualRotSteps: 0,
+      },
+    ];
+    expect(
+      findPlayableFieldTiles(boardWithOwl, fieldTileSideA, pocketAt23)
+    ).toEqual([]);
+
+    const fieldTileSideB = [{ ...fieldTileSideA[0], side: 'B' as const }];
+    expect(
+      findPlayableFieldTiles(boardWithOwl, fieldTileSideB, pocketAt23).map(
+        (f) => f.tileId
+      )
+    ).toEqual(['T-3-4']);
   });
 });

@@ -176,6 +176,8 @@ export const App: React.FC = () => {
   // Interactive cursor / selection / drag / physics states
   const [hoveredTileId, setHoveredTileId] = useState<string | null>(null);
   const [hintedTileId, setHintedTileId] = useState<string | null>(null);
+  const [nudgeFlipAll, setNudgeFlipAll] = useState(false);
+  const nudgeTimerRef = useRef<number | null>(null);
   const [activeDrag, setActiveDrag] = useState<ActiveDragState | null>(null);
   const activeDragRef = useRef<ActiveDragState | null>(null);
   useEffect(() => {
@@ -1364,9 +1366,24 @@ export const App: React.FC = () => {
       fieldTiles,
       openPockets
     );
-    if (playable.length === 0) return;
+    if (playable.length === 0) {
+      // No currently face-up field tile fits an open pocket: gently nudge "Flip All Field Tiles"
+      setHintedTileId(null);
+      setNudgeFlipAll(true);
+      if (nudgeTimerRef.current !== null) {
+        window.clearTimeout(nudgeTimerRef.current);
+      }
+      nudgeTimerRef.current = window.setTimeout(() => {
+        setNudgeFlipAll(false);
+        nudgeTimerRef.current = null;
+      }, 1500);
+      woodAudio.playRejectKnock();
+      announce('No currently face-up tiles can be placed. Try flipping tiles.');
+      return;
+    }
 
-    // Cycle cleanly through playable tiles without spoiling or biasing toward any outcome
+    setNudgeFlipAll(false);
+    // Cycle cleanly through playable face-up tiles without spoiling or biasing toward any outcome
     const currentIdx = playable.findIndex((ft) => ft.tileId === hintedTileId);
     const chosen =
       currentIdx >= 0
@@ -1392,6 +1409,7 @@ export const App: React.FC = () => {
   const handleFlipAllFieldTiles = useCallback(() => {
     if (fieldTiles.length === 0) return;
     setHintedTileId(null);
+    setNudgeFlipAll(false);
     setGlobalFlipWaveId((id) => id + 1);
 
     const waveBeats = Math.min(6, fieldTiles.length);
@@ -1812,7 +1830,12 @@ export const App: React.FC = () => {
               type="button"
               disabled={fieldTiles.length === 0 || Boolean(flight)}
               onClick={handleFlipAllFieldTiles}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:from-amber-600 active:to-amber-700 text-[#1b1108] font-semibold text-xs shadow-[0_2px_10px_rgba(245,158,11,0.28)] transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              className={[
+                'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:from-amber-600 active:to-amber-700 text-[#1b1108] font-semibold text-xs shadow-[0_2px_10px_rgba(245,158,11,0.28)] transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed',
+                nudgeFlipAll ? 'hint-slot-glow ring-2 ring-amber-200' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
             >
               <FlipHorizontal2 className="w-3.5 h-3.5" />
               <span>Flip All Field Tiles</span>

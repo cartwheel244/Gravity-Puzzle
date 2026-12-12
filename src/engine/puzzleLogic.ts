@@ -372,8 +372,9 @@ export function getUpperTerrainPoints(
 }
 
 /**
- * Returns all Field tiles that can legally be placed into at least one currently supported
- * open V-pocket (under either Side A or Side B at rotSteps = 0) without violating any compatible outcome.
+ * Returns all Field tiles whose CURRENTLY DISPLAYED face (`ft.side`) can legally be placed
+ * into at least one currently supported open V-pocket (at rotSteps = 0) without violating
+ * any compatible outcome. Tiles whose valid face is hidden on their back side are excluded.
  */
 export function findPlayableFieldTiles(
   placedTiles: readonly Pick<
@@ -393,15 +394,7 @@ export function findPlayableFieldTiles(
           boardC: pocket.c,
           homeR: ft.homeR,
           homeC: ft.homeC,
-          side: 'A',
-          rotSteps: 0,
-        }).valid ||
-        validateCandidatePlacement(placedTiles, {
-          boardR: pocket.r,
-          boardC: pocket.c,
-          homeR: ft.homeR,
-          homeC: ft.homeC,
-          side: 'B',
+          side: ft.side,
           rotSteps: 0,
         }).valid
     )
