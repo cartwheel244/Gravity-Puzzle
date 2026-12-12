@@ -27,11 +27,11 @@ interface HelpStep {
 const HELP_STEPS: readonly HelpStep[] = [
   {
     id: 0,
-    shortTitle: '1. Select',
-    title: 'Select or Drag a Tile',
+    shortTitle: '1. Drag',
+    title: 'Drag a Tile from the Field',
     description:
-      'Drag any diamond tile directly from the Tile Field Tray, or click it once to pick it up and move it over the Gravity Cradle.',
-    tip: 'Uncovered top-edge tiles already on the board can also be lifted, reoriented, or returned to the tray.',
+      'Press and hold the mouse button on any diamond tile in the Tile Field Tray to drag it over the Gravity Cradle.',
+    tip: 'Uncovered top-edge tiles already on the board can also be dragged out, reoriented, or returned to the tray.',
   },
   {
     id: 1,
@@ -62,7 +62,7 @@ const HELP_STEPS: readonly HelpStep[] = [
     shortTitle: '5. Gravity Drop',
     title: 'Drop by Gravity into the V-Frame',
     description:
-      'Release (or click) above the open mouth of the walnut V-Frame. Gravity pulls the tile down and slides it along the 45° slope into the glowing V-pocket.',
+      'Hold and drag a tile above the open mouth of the walnut V-Frame, then release. Gravity pulls the tile down and slides it along the 45° slope into the glowing V-pocket.',
     tip: 'Valid placements lock with a wooden clack. Mismatches flash crimson, shake, and return to their slot. Complete all 25 tiles to unveil 1 of 4 secret outcomes!',
   },
 ] as const;

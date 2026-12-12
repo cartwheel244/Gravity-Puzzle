@@ -1178,15 +1178,11 @@ export const App: React.FC = () => {
       if (!currDrag || e.pointerId !== currDrag.pointerId) return;
 
       if (!currDrag.isDragging) {
-        // Pure click (< 5px movement)
+        // Pure click (< 5px movement): rotate Field tile +90° clockwise without selecting/holding it
         setActiveDrag(null);
-        const existingHeld = heldTileRef.current;
+        setHeldTile(null);
 
         if (currDrag.origin.type === 'field') {
-          // Every discrete released click on a Field tile selects it and rotates it +90° clockwise
-          if (existingHeld && existingHeld.tileId !== currDrag.tileId) {
-            restoreHeldTileToOrigin(existingHeld);
-          }
           woodAudio.playRotate();
           const nextVisual = currDrag.visualRotSteps + 1;
           const nextRot = normalizeRotSteps(nextVisual);
@@ -1197,41 +1193,7 @@ export const App: React.FC = () => {
                 : ft
             )
           );
-          setHeldTile({
-            tileId: currDrag.tileId,
-            homeR: currDrag.homeR,
-            homeC: currDrag.homeC,
-            side: currDrag.side,
-            rotSteps: nextRot,
-            visualRotSteps: nextVisual,
-            origin: {
-              ...currDrag.origin,
-              rotSteps: nextRot,
-              visualRotSteps: nextVisual,
-            },
-            liftedFromBoard: false,
-          });
-          announce('Tile selected and rotated 90 degrees clockwise.');
-        } else if (existingHeld && existingHeld.tileId === currDrag.tileId) {
-          restoreHeldTileToOrigin(existingHeld);
-          setHeldTile(null);
-        } else {
-          if (existingHeld) {
-            restoreHeldTileToOrigin(existingHeld);
-          }
-          setHeldTile({
-            tileId: currDrag.tileId,
-            homeR: currDrag.homeR,
-            homeC: currDrag.homeC,
-            side: currDrag.side,
-            rotSteps: currDrag.rotSteps,
-            visualRotSteps: currDrag.visualRotSteps,
-            origin: currDrag.origin,
-            liftedFromBoard: false,
-          });
-          announce(
-            'Tile selected. Click above V-Frame mouth to drop, or press R to rotate and F to flip.'
-          );
+          announce('Tile rotated 90 degrees clockwise.');
         }
         return;
       }
@@ -2049,8 +2011,8 @@ export const App: React.FC = () => {
         <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-x-4 gap-y-1">
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5">
             <span>
-              <strong className="text-[#dec7a6]">Drop:</strong> Drag tile (or
-              click to pick up, then click) above V-Frame mouth
+              <strong className="text-[#dec7a6]">Drop:</strong> Drag tile above
+              V-Frame mouth and release
             </span>
             <span className="text-[#4c3421]">•</span>
             <span>
@@ -2058,7 +2020,7 @@ export const App: React.FC = () => {
               <kbd className="px-1 rounded bg-[#24180f] border border-[#3e2a1b] text-[#e6d2b5]">
                 F
               </kbd>{' '}
-              or Flip badge
+              or corner icon
             </span>
             <span className="text-[#4c3421]">•</span>
             <span>
