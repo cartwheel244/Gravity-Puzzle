@@ -274,8 +274,8 @@ export const VFrameStage: React.FC<VFrameStageProps> = ({
           <g
             transform={`translate(${cx0}, ${cy0 - 4 * h}) rotate(-45)`}
             style={{
-              opacity: showReferenceOverlay ? 0.28 : 0,
-              filter: 'saturate(0.28) brightness(0.78) contrast(0.92)',
+              opacity: showReferenceOverlay ? 0.3 : 0,
+              filter: 'saturate(0.78) brightness(0.82) contrast(0.95)',
               transition: 'opacity 240ms ease',
             }}
           >
