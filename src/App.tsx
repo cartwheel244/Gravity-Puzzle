@@ -1044,7 +1044,9 @@ export const App: React.FC = () => {
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
 
-      woodAudio.playPickup();
+      if (heldTileRef.current?.tileId !== tile.tileId) {
+        woodAudio.playPickup();
+      }
       setActiveDrag({
         pointerId: e.pointerId,
         tileId: tile.tileId,
@@ -1091,7 +1093,9 @@ export const App: React.FC = () => {
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
 
-      woodAudio.playPickup();
+      if (heldTileRef.current?.tileId !== tile.tileId) {
+        woodAudio.playPickup();
+      }
       setActiveDrag({
         pointerId: e.pointerId,
         tileId: tile.tileId,
@@ -1174,12 +1178,32 @@ export const App: React.FC = () => {
       if (!currDrag || e.pointerId !== currDrag.pointerId) return;
 
       if (!currDrag.isDragging) {
-        // Pure click (< 5px movement): toggle Held Tile selection cleanly
+        // Pure click (< 5px movement)
         setActiveDrag(null);
         const existingHeld = heldTileRef.current;
         if (existingHeld && existingHeld.tileId === currDrag.tileId) {
-          restoreHeldTileToOrigin(existingHeld);
-          setHeldTile(null);
+          if (existingHeld.origin.type === 'field') {
+            // Discrete click on an already-selected Field tile rotates it +90° clockwise
+            woodAudio.playRotate();
+            const nextVisual = existingHeld.visualRotSteps + 1;
+            const nextRot = normalizeRotSteps(nextVisual);
+            setFieldTiles((prev) =>
+              prev.map((ft) =>
+                ft.tileId === existingHeld.tileId
+                  ? { ...ft, visualRotSteps: nextVisual, rotSteps: nextRot }
+                  : ft
+              )
+            );
+            setHeldTile({
+              ...existingHeld,
+              visualRotSteps: nextVisual,
+              rotSteps: nextRot,
+            });
+            announce('Tile rotated 90 degrees clockwise.');
+          } else {
+            restoreHeldTileToOrigin(existingHeld);
+            setHeldTile(null);
+          }
         } else {
           if (existingHeld) {
             restoreHeldTileToOrigin(existingHeld);
