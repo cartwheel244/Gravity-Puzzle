@@ -39,7 +39,6 @@ import { LoadJpegsDialog } from './components/LoadJpegsDialog';
 import { DiscoveredDialog } from './components/DiscoveredDialog';
 import {
   FlipHorizontal2,
-  Shuffle,
   Volume2,
   VolumeX,
   Award,
@@ -1862,15 +1861,6 @@ export const App: React.FC = () => {
             >
               <FlipHorizontal2 className="w-3.5 h-3.5" />
               <span>Flip All Field Tiles</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => startFreshShuffledGame(false)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2e1f13] hover:bg-[#3f2b1b] border border-[#533823] text-[#efe0c9] font-medium text-xs transition cursor-pointer"
-            >
-              <Shuffle className="w-3.5 h-3.5 text-amber-300/90" />
-              <span>Shuffle Tiles</span>
             </button>
 
             <button

@@ -87,9 +87,9 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
       const cellW = (w - gap * (nextCols - 1) - 16) / nextCols;
       const cellH = (h - gap * (nextRows - 1) - 16) / nextRows;
 
-      // Reserve ~24px at bottom of each cell for the discreet ↺ / Flip / ↻ micro-controls
-      // Diamond bounding box is D = S * √2, so S <= min(cellW - 8, cellH - 28) / √2
-      const maxDiamond = Math.max(44, Math.min(cellW - 6, cellH - 26));
+      // Reserve ~34px at bottom of each cell for the larger ↺ / Flip / ↻ controls
+      // Diamond bounding box is D = S * √2, so S <= min(cellW - 8, cellH - 34) / √2
+      const maxDiamond = Math.max(44, Math.min(cellW - 6, cellH - 34));
       const computedS = Math.max(32, Math.min(72, maxDiamond / Math.SQRT2));
 
       setTileSizePx(computedS);
@@ -275,9 +275,9 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
                 {/* Per-Tile 90° Rotation & 180° Flip Controls */}
                 <div
                   className={[
-                    'mt-1 flex items-center justify-center gap-1 transition-opacity',
+                    'mt-1.5 flex items-center justify-center gap-1.5 transition-opacity',
                     tile && !isHiddenInFlight
-                      ? 'opacity-70 group-hover/slot:opacity-100 focus-within:opacity-100'
+                      ? 'opacity-80 group-hover/slot:opacity-100 focus-within:opacity-100'
                       : 'opacity-0 pointer-events-none',
                   ].join(' ')}
                 >
@@ -291,7 +291,7 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
                     }}
                     title="Rotate ↺ 90° (Q)"
                     aria-label="Rotate tile counter-clockwise 90 degrees"
-                    className="px-1.5 py-0.5 rounded bg-[#2d1e13] hover:bg-[#462f1e] border border-[#4a3220] text-[#e5d0b1] hover:text-amber-200 text-[10px] leading-none font-medium transition cursor-pointer"
+                    className="min-w-[26px] px-2 py-1 rounded-md bg-[#2d1e13] hover:bg-[#462f1e] border border-[#4a3220] text-[#e5d0b1] hover:text-amber-200 text-xs leading-none font-semibold transition cursor-pointer"
                   >
                     ↺
                   </button>
@@ -305,7 +305,7 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
                     }}
                     title="Flip Tile 180° (F)"
                     aria-label="Flip tile to opposite face"
-                    className="px-1.5 py-0.5 rounded bg-[#352315] hover:bg-amber-700/45 border border-[#573b24] hover:border-amber-400/50 text-[#edd9bc] hover:text-amber-100 text-[10px] leading-none font-medium transition cursor-pointer"
+                    className="px-2.5 py-1 rounded-md bg-[#352315] hover:bg-amber-700/45 border border-[#573b24] hover:border-amber-400/50 text-[#edd9bc] hover:text-amber-100 text-xs leading-none font-semibold transition cursor-pointer"
                   >
                     Flip
                   </button>
@@ -319,7 +319,7 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
                     }}
                     title="Rotate ↻ 90° (E / R)"
                     aria-label="Rotate tile clockwise 90 degrees"
-                    className="px-1.5 py-0.5 rounded bg-[#2d1e13] hover:bg-[#462f1e] border border-[#4a3220] text-[#e5d0b1] hover:text-amber-200 text-[10px] leading-none font-medium transition cursor-pointer"
+                    className="min-w-[26px] px-2 py-1 rounded-md bg-[#2d1e13] hover:bg-[#462f1e] border border-[#4a3220] text-[#e5d0b1] hover:text-amber-200 text-xs leading-none font-semibold transition cursor-pointer"
                   >
                     ↻
                   </button>
