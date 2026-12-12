@@ -42,7 +42,6 @@ import {
   Shuffle,
   Volume2,
   VolumeX,
-  ImagePlus,
   Award,
   Lightbulb,
   BookOpen,
@@ -1690,10 +1689,10 @@ export const App: React.FC = () => {
               </div>
               <div>
                 <h1 className="font-display text-base sm:text-lg font-bold tracking-wider text-amber-100 leading-none">
-                  Woodland Hollow
+                  Gravity Puzzle
                 </h1>
                 <p className="text-[10px] text-[#ab9071] tracking-wide hidden sm:block mt-0.5">
-                  A Double-Sided Multi-Outcome Gravity Puzzle
+                  A Multi-Outcome Puzzle with Double-Sided Tiles
                 </p>
               </div>
             </div>
@@ -1735,12 +1734,15 @@ export const App: React.FC = () => {
                 id="puzzle-library-select"
                 value={isCustomLoaded ? 'custom' : selectedPuzzleId}
                 onChange={(e) => {
-                  if (e.target.value !== 'custom') {
-                    handleSelectLibraryPuzzle(e.target.value);
+                  const val = e.target.value;
+                  if (val === '__load_new__') {
+                    setIsLoadDialogOpen(true);
+                  } else if (val !== 'custom') {
+                    handleSelectLibraryPuzzle(val);
                   }
                 }}
                 className="appearance-none bg-transparent pl-7 pr-7 py-1.5 text-xs leading-4 font-medium text-amber-100 focus:outline-none cursor-pointer"
-                title="Choose a puzzle from the pre-loaded library"
+                title="Choose a puzzle from the library or load a new one"
               >
                 {PUZZLE_LIBRARY.map((entry) => (
                   <option
@@ -1753,9 +1755,15 @@ export const App: React.FC = () => {
                 ))}
                 {isCustomLoaded && (
                   <option value="custom" className="bg-[#1e140c] text-amber-200">
-                    Custom Images
+                    Custom Puzzle
                   </option>
                 )}
+                <option
+                  value="__load_new__"
+                  className="bg-[#1e140c] text-amber-300"
+                >
+                  + Load New Puzzle…
+                </option>
               </select>
               <ChevronDown className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-[#bda282]" />
             </div>
@@ -1817,16 +1825,6 @@ export const App: React.FC = () => {
             >
               <Shuffle className="w-3.5 h-3.5 text-amber-300/90" />
               <span>Shuffle Tiles</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsLoadDialogOpen(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#22160d] hover:bg-[#312014] border border-[#3f2b1b] text-[#c7ae8e] hover:text-amber-100 text-xs transition cursor-pointer"
-              title="Load custom Front & Back 5×5 puzzle images"
-            >
-              <ImagePlus className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Load New Puzzle</span>
             </button>
 
             <button
