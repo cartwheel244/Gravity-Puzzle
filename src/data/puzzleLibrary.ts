@@ -47,6 +47,41 @@ const SECRET_CITY_OUTCOMES: readonly OutcomeDefinition[] = [
   },
 ] as const;
 
+const WINTER_VILLAGE_OUTCOMES: readonly OutcomeDefinition[] = [
+  {
+    id: 'UNHATCHED_EGG',
+    title: 'The Candlelit Winter Village',
+    subtitle:
+      'A cozy snowy village beneath its glowing Christmas tree and quiet starry sky.',
+    centerState: 'EGG_CENTER',
+    canopyState: 'WOODLAND_CANOPY',
+  },
+  {
+    id: 'HATCHING_OWL',
+    title: 'The Clockwork Nutcracker',
+    subtitle:
+      'A grand mechanical Nutcracker awakens amid the boughs of the village Christmas tree.',
+    centerState: 'OWL_CENTER',
+    canopyState: 'WOODLAND_CANOPY',
+  },
+  {
+    id: 'GUARDIAN_DRAGON',
+    title: "Santa's Aurora Sky Parade",
+    subtitle:
+      "Santa's reindeer sleigh, airships, and parachuting gifts glide beneath the Northern Lights.",
+    centerState: 'EGG_CENTER',
+    canopyState: 'DRAGON_CANOPY',
+  },
+  {
+    id: 'OWL_AND_DRAGON',
+    title: 'Nutcracker & Aurora Sky Parade',
+    subtitle:
+      'Both holiday wonders come alive together under the glowing Northern Lights.',
+    centerState: 'OWL_CENTER',
+    canopyState: 'DRAGON_CANOPY',
+  },
+] as const;
+
 export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
   {
     id: 'color-woodland',
@@ -79,6 +114,17 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     applyBasswoodTint: false,
     discoveredStorageKey: 'secret_city_discovered_outcomes_v1',
     outcomes: SECRET_CITY_OUTCOMES,
+  },
+  {
+    id: 'winter-village',
+    name: 'Winter Village',
+    description:
+      'Snowy holiday village concealing a giant clockwork Nutcracker and Santa’s aurora sky parade.',
+    frontAssetPath: 'assets/winter_village_5x5_front.jpg',
+    backAssetPath: 'assets/winter_village_5x5_back.jpg',
+    applyBasswoodTint: false,
+    discoveredStorageKey: 'winter_village_discovered_outcomes_v1',
+    outcomes: WINTER_VILLAGE_OUTCOMES,
   },
 ] as const;
 
