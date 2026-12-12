@@ -37,7 +37,6 @@ import { FieldTray } from './components/FieldTray';
 import { DiamondTile } from './components/DiamondTile';
 import { LoadJpegsDialog } from './components/LoadJpegsDialog';
 import { DiscoveredDialog } from './components/DiscoveredDialog';
-import { FrontReferenceDialog } from './components/FrontReferenceDialog';
 import {
   FlipHorizontal2,
   Shuffle,
@@ -48,6 +47,7 @@ import {
   Lightbulb,
   BookOpen,
   Eye,
+  EyeOff,
   ChevronDown,
 } from 'lucide-react';
 
@@ -172,7 +172,7 @@ export const App: React.FC = () => {
 
   const [isLoadDialogOpen, setIsLoadDialogOpen] = useState(false);
   const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
-  const [isFrontRefOpen, setIsFrontRefOpen] = useState(false);
+  const [showReferenceOverlay, setShowReferenceOverlay] = useState(false);
 
   // Interactive cursor / selection / drag / physics states
   const [hoveredTileId, setHoveredTileId] = useState<string | null>(null);
@@ -1418,7 +1418,7 @@ export const App: React.FC = () => {
   // Keyboard shortcuts: F to flip, Q/Left to rotate -90°, E/R/Right to rotate +90°, Esc to cancel selection
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isLoadDialogOpen || isArchiveDialogOpen || isFrontRefOpen) return;
+      if (isLoadDialogOpen || isArchiveDialogOpen) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -1544,7 +1544,6 @@ export const App: React.FC = () => {
   }, [
     isLoadDialogOpen,
     isArchiveDialogOpen,
-    isFrontRefOpen,
     hoveredTileId,
     fieldTiles,
     placedTiles,
@@ -1763,12 +1762,26 @@ export const App: React.FC = () => {
 
             <button
               type="button"
-              disabled={!frontPreviewUrl}
-              onClick={() => setIsFrontRefOpen(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#271b11] hover:bg-[#382718] border border-[#4e3521] text-[#e7d4b8] hover:text-amber-100 font-medium text-xs transition cursor-pointer disabled:opacity-45"
-              title="View the reference image of the puzzle"
+              disabled={!frontPreviewUrl || Boolean(completedOutcome)}
+              aria-pressed={showReferenceOverlay}
+              onClick={() => setShowReferenceOverlay((prev) => !prev)}
+              className={[
+                'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-medium text-xs transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed',
+                showReferenceOverlay
+                  ? 'bg-amber-600/25 hover:bg-amber-600/35 border-amber-400/60 text-amber-100 shadow-[0_0_12px_rgba(245,158,11,0.2)]'
+                  : 'bg-[#271b11] hover:bg-[#382718] border-[#4e3521] text-[#e7d4b8] hover:text-amber-100',
+              ].join(' ')}
+              title={
+                showReferenceOverlay
+                  ? 'Hide translucent reference image overlay'
+                  : 'Overlay translucent reference image behind placed tiles'
+              }
             >
-              <Eye className="w-3.5 h-3.5 text-amber-300/90" />
+              {showReferenceOverlay ? (
+                <EyeOff className="w-3.5 h-3.5 text-amber-300" />
+              ) : (
+                <Eye className="w-3.5 h-3.5 text-amber-300/90" />
+              )}
               <span>Reference Image</span>
             </button>
 
@@ -1887,6 +1900,8 @@ export const App: React.FC = () => {
                 selectedBoardUvKey={selectedBoardUvKey}
                 completedOutcome={completedOutcome}
                 discoveredCount={discoveredIds.size}
+                frontPreviewUrl={frontPreviewUrl}
+                showReferenceOverlay={showReferenceOverlay}
                 onGeometryChange={handleGeometryChange}
                 onBoardTilePointerDown={handleBoardTilePointerDown}
                 onHoverTile={setHoveredTileId}
@@ -2086,18 +2101,6 @@ export const App: React.FC = () => {
         discoveredIds={discoveredIds}
         onClose={() => setIsArchiveDialogOpen(false)}
         onResetDiscovered={handleResetDiscovered}
-      />
-
-      <FrontReferenceDialog
-        isOpen={isFrontRefOpen}
-        puzzleName={
-          isCustomLoaded
-            ? 'Custom Puzzle Images'
-            : (PUZZLE_LIBRARY.find((p) => p.id === selectedPuzzleId)?.name ??
-              'Woodland Hollow')
-        }
-        frontImageUrl={frontPreviewUrl}
-        onClose={() => setIsFrontRefOpen(false)}
       />
     </div>
   );

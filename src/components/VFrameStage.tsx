@@ -34,6 +34,8 @@ export interface VFrameStageProps {
   selectedBoardUvKey: string | null;
   completedOutcome: OutcomeDefinition | null;
   discoveredCount: number;
+  frontPreviewUrl: string | null;
+  showReferenceOverlay: boolean;
   onGeometryChange: (geom: StageGeometry, el: HTMLDivElement | null) => void;
   onBoardTilePointerDown: (
     tile: PlacedTile,
@@ -57,6 +59,8 @@ export const VFrameStage: React.FC<VFrameStageProps> = ({
   selectedBoardUvKey,
   completedOutcome,
   discoveredCount,
+  frontPreviewUrl,
+  showReferenceOverlay,
   onGeometryChange,
   onBoardTilePointerDown,
   onHoverTile,
@@ -264,6 +268,26 @@ export const VFrameStage: React.FC<VFrameStageProps> = ({
           stroke="rgba(180, 134, 84, 0.22)"
           strokeWidth="1.2"
         />
+
+        {/* Translucent Front Reference Image Overlay (pixel-aligned to 5x5 -45° diamond, beneath placed tiles & V-frame rails) */}
+        {frontPreviewUrl && !isCompleted && (
+          <g
+            transform={`translate(${cx0}, ${cy0 - 4 * h}) rotate(-45)`}
+            style={{
+              opacity: showReferenceOverlay ? 0.36 : 0,
+              transition: 'opacity 240ms ease',
+            }}
+          >
+            <image
+              href={frontPreviewUrl}
+              x={-2.5 * S}
+              y={-2.5 * S}
+              width={5 * S}
+              height={5 * S}
+              preserveAspectRatio="none"
+            />
+          </g>
+        )}
 
         {/* Subtle Laser-Scored Empty Lattice Guidelines inside 5x5 Diamond */}
         {!isCompleted &&
