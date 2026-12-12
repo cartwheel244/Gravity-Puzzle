@@ -269,12 +269,13 @@ export const VFrameStage: React.FC<VFrameStageProps> = ({
           strokeWidth="1.2"
         />
 
-        {/* Translucent Front Reference Image Overlay (pixel-aligned to 5x5 -45° diamond, beneath placed tiles & V-frame rails) */}
+        {/* Translucent Ghosted Front Reference Image Underlay (muted & low-contrast so 100%-opaque placed tiles pop unmistakably on top) */}
         {frontPreviewUrl && !isCompleted && (
           <g
             transform={`translate(${cx0}, ${cy0 - 4 * h}) rotate(-45)`}
             style={{
-              opacity: showReferenceOverlay ? 0.7 : 0,
+              opacity: showReferenceOverlay ? 0.28 : 0,
+              filter: 'saturate(0.28) brightness(0.78) contrast(0.92)',
               transition: 'opacity 240ms ease',
             }}
           >
@@ -305,7 +306,16 @@ export const VFrameStage: React.FC<VFrameStageProps> = ({
             const q2y = cy0 - (4 + k) * h;
 
             return (
-              <g key={k} stroke="rgba(205, 162, 110, 0.11)" strokeWidth="1" strokeDasharray="3 4">
+              <g
+                key={k}
+                stroke={
+                  showReferenceOverlay
+                    ? 'rgba(225, 180, 120, 0.26)'
+                    : 'rgba(205, 162, 110, 0.11)'
+                }
+                strokeWidth="1"
+                strokeDasharray="3 4"
+              >
                 <line x1={p1x} y1={p1y} x2={p2x} y2={p2y} />
                 <line x1={q1x} y1={q1y} x2={q2x} y2={q2y} />
               </g>
@@ -471,8 +481,16 @@ export const VFrameStage: React.FC<VFrameStageProps> = ({
         )}
       </svg>
 
-      {/* Pale Basswood Backing Under-Layer behind Occupied Cells (prevents any diagonal GPU AA seam!) */}
-      <div className="pointer-events-none absolute inset-0">
+      {/* Pale Basswood Backing Under-Layer behind Occupied Cells (prevents any diagonal GPU AA seam and casts subtle depth shadow over reference underlay!) */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          filter:
+            showReferenceOverlay && !isCompleted
+              ? 'drop-shadow(0 0 6px rgba(0, 0, 0, 0.85))'
+              : 'none',
+        }}
+      >
         {placedTiles.map((pt) => {
           const { x, y } = cellScreenCenter(pt.u, pt.v, cx0, cy0, h);
           return (
