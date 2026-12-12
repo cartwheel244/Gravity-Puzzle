@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import type { OutcomeDefinition, OutcomeId } from '../types/puzzle';
-import { Sparkles, Lock, X, RotateCcw } from 'lucide-react';
+import { Sparkles, Lock, Unlock, X, RotateCcw } from 'lucide-react';
 
 export interface DiscoveredDialogProps {
   isOpen: boolean;
@@ -98,12 +98,12 @@ export const DiscoveredDialog: React.FC<DiscoveredDialogProps> = ({
 
         <p className="text-xs text-[#cbb597] mt-3 leading-relaxed">
           This puzzle conceals four distinct coherent scenes within its 25
-          double-sided tiles. Undiscovered scenes remain veiled until you
-          complete them.
+          double-sided tiles. Complete each branch of the puzzle to unlock all
+          four outcomes.
         </p>
 
         <div className="mt-4 space-y-2.5">
-          {outcomes.map((outcome, idx) => {
+          {outcomes.map((outcome) => {
             const unlocked = discoveredIds.has(outcome.id);
             return (
               <div
@@ -112,36 +112,53 @@ export const DiscoveredDialog: React.FC<DiscoveredDialogProps> = ({
                   'p-3 rounded-xl border transition',
                   unlocked
                     ? 'bg-[#2b1c11] border-amber-500/45'
-                    : 'bg-[#170f09]/70 border-[#332215]',
+                    : 'bg-[#170f09]/75 border-[#332215]',
                 ].join(' ')}
               >
-                {unlocked ? (
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="font-display text-sm font-bold text-amber-100">
+                <div className="flex items-start gap-2.5">
+                  <div
+                    className={[
+                      'mt-0.5 shrink-0',
+                      unlocked ? 'text-amber-300' : 'text-[#7c654c]',
+                    ].join(' ')}
+                  >
+                    {unlocked ? (
+                      <Unlock className="w-4 h-4" />
+                    ) : (
+                      <Lock className="w-4 h-4" />
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={[
+                          'font-display text-sm font-bold',
+                          unlocked ? 'text-amber-100' : 'text-[#bda485]',
+                        ].join(' ')}
+                      >
                         {outcome.title}
                       </span>
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full">
-                        Unveiled
+                      <span
+                        className={[
+                          'text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0',
+                          unlocked
+                            ? 'text-amber-300 bg-amber-500/15'
+                            : 'text-[#8e7559] bg-[#24180f] border border-[#3a2819]',
+                        ].join(' ')}
+                      >
+                        {unlocked ? 'Unlocked' : 'Locked'}
                       </span>
                     </div>
-                    <p className="text-xs text-[#d6c2a5] mt-1">
+                    <p
+                      className={[
+                        'text-xs mt-1 leading-relaxed',
+                        unlocked ? 'text-[#d6c2a5]' : 'text-[#8e7559]',
+                      ].join(' ')}
+                    >
                       {outcome.subtitle}
                     </p>
                   </div>
-                ) : (
-                  <div className="flex items-center gap-2.5 text-[#8d7459]">
-                    <Lock className="w-4 h-4 shrink-0" />
-                    <div>
-                      <div className="text-xs font-semibold text-[#ad9375]">
-                        Secret Outcome #{idx + 1} — Undiscovered
-                      </div>
-                      <div className="text-[11px] text-[#7c654c]">
-                        Complete a new branch in the puzzle to unveil this scene.
-                      </div>
-                    </div>
-                  </div>
-                )}
+                </div>
               </div>
             );
           })}
