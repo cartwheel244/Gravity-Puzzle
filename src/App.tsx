@@ -1181,29 +1181,40 @@ export const App: React.FC = () => {
         // Pure click (< 5px movement)
         setActiveDrag(null);
         const existingHeld = heldTileRef.current;
-        if (existingHeld && existingHeld.tileId === currDrag.tileId) {
-          if (existingHeld.origin.type === 'field') {
-            // Discrete click on an already-selected Field tile rotates it +90° clockwise
-            woodAudio.playRotate();
-            const nextVisual = existingHeld.visualRotSteps + 1;
-            const nextRot = normalizeRotSteps(nextVisual);
-            setFieldTiles((prev) =>
-              prev.map((ft) =>
-                ft.tileId === existingHeld.tileId
-                  ? { ...ft, visualRotSteps: nextVisual, rotSteps: nextRot }
-                  : ft
-              )
-            );
-            setHeldTile({
-              ...existingHeld,
-              visualRotSteps: nextVisual,
-              rotSteps: nextRot,
-            });
-            announce('Tile rotated 90 degrees clockwise.');
-          } else {
+
+        if (currDrag.origin.type === 'field') {
+          // Every discrete released click on a Field tile selects it and rotates it +90° clockwise
+          if (existingHeld && existingHeld.tileId !== currDrag.tileId) {
             restoreHeldTileToOrigin(existingHeld);
-            setHeldTile(null);
           }
+          woodAudio.playRotate();
+          const nextVisual = currDrag.visualRotSteps + 1;
+          const nextRot = normalizeRotSteps(nextVisual);
+          setFieldTiles((prev) =>
+            prev.map((ft) =>
+              ft.tileId === currDrag.tileId
+                ? { ...ft, visualRotSteps: nextVisual, rotSteps: nextRot }
+                : ft
+            )
+          );
+          setHeldTile({
+            tileId: currDrag.tileId,
+            homeR: currDrag.homeR,
+            homeC: currDrag.homeC,
+            side: currDrag.side,
+            rotSteps: nextRot,
+            visualRotSteps: nextVisual,
+            origin: {
+              ...currDrag.origin,
+              rotSteps: nextRot,
+              visualRotSteps: nextVisual,
+            },
+            liftedFromBoard: false,
+          });
+          announce('Tile selected and rotated 90 degrees clockwise.');
+        } else if (existingHeld && existingHeld.tileId === currDrag.tileId) {
+          restoreHeldTileToOrigin(existingHeld);
+          setHeldTile(null);
         } else {
           if (existingHeld) {
             restoreHeldTileToOrigin(existingHeld);
@@ -1219,7 +1230,7 @@ export const App: React.FC = () => {
             liftedFromBoard: false,
           });
           announce(
-            'Tile selected. Click above V-Frame mouth to drop, or press F to flip and Q or E to rotate.'
+            'Tile selected. Click above V-Frame mouth to drop, or press R to rotate and F to flip.'
           );
         }
         return;
@@ -2008,14 +2019,12 @@ export const App: React.FC = () => {
                 }
                 globalFlipWaveId={globalFlipWaveId}
                 onFieldTilePointerDown={handleFieldTilePointerDown}
-                onRotateFieldTile={rotateFieldTileBySlot}
                 onFlipFieldTile={flipFieldTileBySlot}
                 onEmptySlotClick={(slotIndex) => {
                   if (heldTile) {
                     placeTileIntoFieldSlot(heldTile, slotIndex);
                   }
                 }}
-                onRotateSelected={rotateHeldTile}
                 onFlipSelected={flipHeldTile}
                 onReturnSelectedToField={() => {
                   if (heldTile) {
@@ -2050,23 +2059,8 @@ export const App: React.FC = () => {
             </span>
             <span className="text-[#4c3421]">•</span>
             <span>
-              <strong className="text-[#dec7a6]">Rotate 90°:</strong>{' '}
-              <kbd className="px-1 rounded bg-[#24180f] border border-[#3e2a1b] text-[#e6d2b5]">
-                Q
-              </kbd>
-              /
-              <kbd className="px-1 rounded bg-[#24180f] border border-[#3e2a1b] text-[#e6d2b5]">
-                E
-              </kbd>
-              ,{' '}
-              <kbd className="px-1 rounded bg-[#24180f] border border-[#3e2a1b] text-[#e6d2b5]">
-                ←
-              </kbd>
-              /
-              <kbd className="px-1 rounded bg-[#24180f] border border-[#3e2a1b] text-[#e6d2b5]">
-                →
-              </kbd>
-              , or{' '}
+              <strong className="text-[#dec7a6]">Rotate 90°:</strong> Click tile
+              or{' '}
               <kbd className="px-1 rounded bg-[#24180f] border border-[#3e2a1b] text-[#e6d2b5]">
                 R
               </kbd>

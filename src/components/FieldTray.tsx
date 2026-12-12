@@ -2,8 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { FieldTile, TileArtwork } from '../types/puzzle';
 import { DiamondTile } from './DiamondTile';
 import {
-  RotateCcw,
-  RotateCw,
   FlipHorizontal2,
   CornerDownLeft,
   X,
@@ -26,10 +24,8 @@ export interface FieldTrayProps {
     tile: FieldTile,
     e: React.PointerEvent<HTMLDivElement>
   ) => void;
-  onRotateFieldTile: (slotIndex: number, delta: -1 | 1) => void;
   onFlipFieldTile: (slotIndex: number) => void;
   onEmptySlotClick: (slotIndex: number) => void;
-  onRotateSelected: (delta: -1 | 1) => void;
   onFlipSelected: () => void;
   onReturnSelectedToField: () => void;
   onCancelSelected: () => void;
@@ -48,10 +44,8 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
   activeFlightTileId,
   globalFlipWaveId,
   onFieldTilePointerDown,
-  onRotateFieldTile,
   onFlipFieldTile,
   onEmptySlotClick,
-  onRotateSelected,
   onFlipSelected,
   onReturnSelectedToField,
   onCancelSelected,
@@ -87,10 +81,9 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
       const cellW = (w - gap * (nextCols - 1) - 16) / nextCols;
       const cellH = (h - gap * (nextRows - 1) - 16) / nextRows;
 
-      // Reserve ~34px at bottom of each cell for the larger ↺ / Flip / ↻ controls
-      // Diamond bounding box is D = S * √2, so S <= min(cellW - 8, cellH - 34) / √2
-      const maxDiamond = Math.max(44, Math.min(cellW - 6, cellH - 34));
-      const computedS = Math.max(32, Math.min(72, maxDiamond / Math.SQRT2));
+      // With the clean corner flip icon, the entire slot height is available for the diamond!
+      const maxDiamond = Math.max(48, Math.min(cellW - 8, cellH - 8));
+      const computedS = Math.max(34, Math.min(78, maxDiamond / Math.SQRT2));
 
       setTileSizePx(computedS);
       onFieldTileSizeChange(computedS);
@@ -131,15 +124,9 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
             <span className="text-[11px] text-amber-300 font-medium mr-1">
               Held Tile:
             </span>
-            <button
-              type="button"
-              onClick={() => onRotateSelected(-1)}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#332215] hover:bg-[#452e1d] border border-amber-500/35 text-xs text-amber-100 transition cursor-pointer"
-              title="Rotate -90° (Q or Left Arrow)"
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>90°</span>
-            </button>
+            <span className="text-[11px] text-[#cbb495] mr-1 hidden sm:inline">
+              Click or <kbd className="px-1 py-0.5 rounded bg-[#2b1d13] border border-[#453020] text-[#dcc5a5]">R</kbd> rotate 90°
+            </span>
             <button
               type="button"
               onClick={onFlipSelected}
@@ -148,15 +135,6 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
             >
               <FlipHorizontal2 className="w-3 h-3" />
               <span>Flip</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onRotateSelected(1)}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#332215] hover:bg-[#452e1d] border border-amber-500/35 text-xs text-amber-100 transition cursor-pointer"
-              title="Rotate +90° (E, R, or Right Arrow)"
-            >
-              <RotateCw className="w-3 h-3" />
-              <span>90°</span>
             </button>
             {selectedTile.fromBoard && (
               <button
@@ -182,8 +160,7 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
         ) : (
           <span className="text-[11px] text-[#9b8266]">
             Hover any tile: <kbd className="px-1 py-0.5 rounded bg-[#2b1d13] border border-[#453020] text-[#dcc5a5]">F</kbd> flip •{' '}
-            <kbd className="px-1 py-0.5 rounded bg-[#2b1d13] border border-[#453020] text-[#dcc5a5]">Q</kbd>/
-            <kbd className="px-1 py-0.5 rounded bg-[#2b1d13] border border-[#453020] text-[#dcc5a5]">E</kbd> rotate 90°
+            <kbd className="px-1 py-0.5 rounded bg-[#2b1d13] border border-[#453020] text-[#dcc5a5]">R</kbd> or click to rotate 90°
           </span>
         )}
       </div>
@@ -257,7 +234,7 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
                       onPointerDown={(e) => onFieldTilePointerDown(tile, e)}
                       onPointerEnter={() => onHoverTile(tile.tileId)}
                       onPointerLeave={() => onHoverTile(null)}
-                      ariaLabel="Field puzzle tile. Drag or click to pick up, press F to flip, Q or E to rotate 90 degrees."
+                      ariaLabel="Field puzzle tile. Click to rotate 90 degrees clockwise, drag to drop, press F to flip or R to rotate."
                     />
                   ) : (
                     /* Recessed diamond socket silhouette */
@@ -272,58 +249,29 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
                   )}
                 </div>
 
-                {/* Per-Tile 90° Rotation & 180° Flip Controls */}
-                <div
-                  className={[
-                    'mt-1.5 flex items-center justify-center gap-1.5 transition-opacity',
-                    tile && !isHiddenInFlight
-                      ? 'opacity-80 group-hover/slot:opacity-100 focus-within:opacity-100'
-                      : 'opacity-0 pointer-events-none',
-                  ].join(' ')}
-                >
+                {/* Minimal Corner Flip Icon Badge (tucked cleanly in open bottom-right corner outside the diamond) */}
+                {tile && !isHiddenInFlight && (
                   <button
                     type="button"
-                    disabled={!tile || Boolean(isHiddenInFlight)}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onRotateFieldTile(slotIndex, -1);
-                    }}
-                    title="Rotate ↺ 90° (Q)"
-                    aria-label="Rotate tile counter-clockwise 90 degrees"
-                    className="min-w-[26px] px-2 py-1 rounded-md bg-[#2d1e13] hover:bg-[#462f1e] border border-[#4a3220] text-[#e5d0b1] hover:text-amber-200 text-xs leading-none font-semibold transition cursor-pointer"
-                  >
-                    ↺
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!tile || Boolean(isHiddenInFlight)}
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={(e) => {
                       e.stopPropagation();
                       onFlipFieldTile(slotIndex);
                     }}
-                    title="Flip Tile 180° (F)"
+                    title="Flip tile 180° (F)"
                     aria-label="Flip tile to opposite face"
-                    className="px-2.5 py-1 rounded-md bg-[#352315] hover:bg-amber-700/45 border border-[#573b24] hover:border-amber-400/50 text-[#edd9bc] hover:text-amber-100 text-xs leading-none font-semibold transition cursor-pointer"
+                    className={[
+                      'absolute bottom-1.5 right-1.5 z-20 w-6 h-6 rounded-full flex items-center justify-center',
+                      'bg-[#2a1c12]/90 hover:bg-amber-600/80 border border-[#5a3e26] hover:border-amber-300',
+                      'text-[#dec8a9] hover:text-[#1a1008] shadow-sm transition-all duration-150 cursor-pointer',
+                      isSelected
+                        ? 'opacity-90'
+                        : 'opacity-20 group-hover/slot:opacity-100 focus-visible:opacity-100',
+                    ].join(' ')}
                   >
-                    Flip
+                    <FlipHorizontal2 className="w-3 h-3" />
                   </button>
-                  <button
-                    type="button"
-                    disabled={!tile || Boolean(isHiddenInFlight)}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onRotateFieldTile(slotIndex, 1);
-                    }}
-                    title="Rotate ↻ 90° (E / R)"
-                    aria-label="Rotate tile clockwise 90 degrees"
-                    className="min-w-[26px] px-2 py-1 rounded-md bg-[#2d1e13] hover:bg-[#462f1e] border border-[#4a3220] text-[#e5d0b1] hover:text-amber-200 text-xs leading-none font-semibold transition cursor-pointer"
-                  >
-                    ↻
-                  </button>
-                </div>
+                )}
               </div>
             );
           })}

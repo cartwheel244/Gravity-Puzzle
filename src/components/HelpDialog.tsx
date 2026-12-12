@@ -38,7 +38,7 @@ const HELP_STEPS: readonly HelpStep[] = [
     shortTitle: '2. Rotate & Flip',
     title: 'Rotate 90° & Flip Double-Sided Tiles',
     description:
-      'Click an already-selected Field tile to rotate it 90° clockwise, or use ↺ / ↻ below any tile (Q / E / ← / → / R). Click Flip (or press F) to reveal its opposite side.',
+      'Click any Field tile (or press R while hovering or dragging) to rotate it 90° clockwise. Click the corner flip icon (or press F) to reveal its opposite side.',
     tip: 'Every tile has two faces — flipping reveals alternate secret scenes hidden inside the puzzle.',
   },
   {

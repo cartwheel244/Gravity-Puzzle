@@ -205,7 +205,7 @@ export const VFrameStage: React.FC<VFrameStageProps> = ({
           {isCompleted
             ? 'Woodblock Engraving Complete'
             : isHoldingOrDragging
-              ? 'Release or click above V-Frame mouth to drop by gravity'
+              ? 'Release or click to drop • Press R to rotate 90° • F to flip'
               : 'Gravity Cradle • Drag or click any tile to drop'}
         </div>
       </div>
