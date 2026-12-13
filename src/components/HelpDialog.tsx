@@ -245,6 +245,11 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({ isOpen, onClose }) => {
                       />
                     </div>
 
+                    {/* Subtle corner flip icon matching live Field slots */}
+                    <span className="pointer-events-none absolute bottom-1.5 right-1.5 w-5 h-5 rounded-full bg-[#2a1c12]/80 border border-[#5a3e26]/70 text-[#dec8a9]/50 flex items-center justify-center">
+                      <FlipHorizontal2 className="w-2.5 h-2.5" />
+                    </span>
+
                     {/* Animated cursor dot */}
                     {isTarget && (
                       <div
@@ -266,90 +271,122 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({ isOpen, onClose }) => {
               })}
               <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-medium text-amber-200/90">
                 {phaseTick >= 2 && phaseTick <= 4
-                  ? 'Tile picked up — ready to drop!'
-                  : 'Click or drag any tile in the Field Tray'}
+                  ? 'Holding & dragging tile — release over V-Frame to drop!'
+                  : 'Press and hold any tile in the Field Tray to drag it'}
               </span>
             </div>
           )}
 
-          {/* STEP 2: ROTATE 90° & FLIP 180° */}
+          {/* STEP 2: CLICK TO ROTATE 90° & CORNER ICON TO FLIP 180° */}
           {stepIdx === 1 && (
-            <div className="flex flex-col items-center justify-center gap-4">
-              <div className="tile-perspective">
-                <div
-                  className="w-16 h-16 transition-transform duration-500"
-                  style={{
-                    transform: `rotate(${
-                      -45 + (phaseTick >= 1 ? 90 : 0) + (phaseTick >= 2 ? 90 : 0)
-                    }deg)`,
-                  }}
-                >
+            <div className="flex flex-col items-center justify-center gap-3">
+              {/* Realistic Field Slot Card with corner Flip icon */}
+              <div className="relative w-32 h-32 rounded-xl bg-[#23170e]/85 border border-[#5b3f27] flex items-center justify-center shadow-inner">
+                <div className="tile-perspective">
                   <div
-                    className="tile-flipper transition-transform duration-500"
+                    className="w-16 h-16 transition-transform duration-500"
                     style={{
-                      transform: `rotateY(${phaseTick >= 3 && phaseTick <= 4 ? 180 : 0}deg)`,
+                      transform: `rotate(${
+                        -45 +
+                        (phaseTick >= 1 ? 90 : 0) +
+                        (phaseTick >= 2 ? 90 : 0)
+                      }deg)`,
                     }}
                   >
-                    {/* Front Face A */}
-                    <div className="tile-face tile-face-a rounded-[3px] border-2 border-[#7b5530] bg-gradient-to-br from-[#f6ebd7] to-[#d6b78a] flex items-center justify-center shadow-lg">
-                      <div
-                        className="flex flex-col items-center"
-                        style={{ transform: 'rotate(45deg)' }}
-                      >
-                        <div className="w-5 h-6 rounded-full bg-[#e8d3b3] border-2 border-[#4d331d]" />
-                        <span className="text-[8px] font-bold text-[#3f2916] mt-0.5">
-                          SIDE A
-                        </span>
+                    <div
+                      className="tile-flipper transition-transform duration-500"
+                      style={{
+                        transform: `rotateY(${phaseTick >= 3 && phaseTick <= 4 ? 180 : 0}deg)`,
+                      }}
+                    >
+                      {/* Front Face A */}
+                      <div className="tile-face tile-face-a rounded-[3px] border-2 border-[#7b5530] bg-gradient-to-br from-[#f6ebd7] to-[#d6b78a] flex items-center justify-center shadow-lg">
+                        <div
+                          className="flex flex-col items-center"
+                          style={{ transform: 'rotate(45deg)' }}
+                        >
+                          <div className="w-5 h-6 rounded-full bg-[#e8d3b3] border-2 border-[#4d331d]" />
+                          <span className="text-[8px] font-bold text-[#3f2916] mt-0.5">
+                            SIDE A
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                    {/* Back Face B */}
-                    <div className="tile-face tile-face-b rounded-[3px] border-2 border-emerald-500/80 bg-gradient-to-br from-emerald-100 to-emerald-400 flex items-center justify-center shadow-lg">
-                      <div
-                        className="flex flex-col items-center"
-                        style={{ transform: 'rotate(45deg)' }}
-                      >
-                        <Sparkles className="w-4 h-4 text-emerald-950" />
-                        <span className="text-[8px] font-bold text-emerald-950 mt-0.5">
-                          SIDE B
-                        </span>
+                      {/* Back Face B */}
+                      <div className="tile-face tile-face-b rounded-[3px] border-2 border-emerald-500/80 bg-gradient-to-br from-emerald-100 to-emerald-400 flex items-center justify-center shadow-lg">
+                        <div
+                          className="flex flex-col items-center"
+                          style={{ transform: 'rotate(45deg)' }}
+                        >
+                          <Sparkles className="w-4 h-4 text-emerald-950" />
+                          <span className="text-[8px] font-bold text-emerald-950 mt-0.5">
+                            SIDE B
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
+
+                {/* Circular Corner Flip Icon Badge (bottom-right of slot) */}
+                <span
+                  className={[
+                    'absolute bottom-2 right-2 w-7 h-7 rounded-full border flex items-center justify-center transition-all duration-200',
+                    phaseTick === 3
+                      ? 'bg-amber-500 border-amber-200 text-[#1a1008] scale-115 shadow-[0_0_16px_rgba(245,158,11,0.85)]'
+                      : 'bg-[#2a1c12] border-[#5a3e26] text-[#dec8a9]',
+                  ].join(' ')}
+                >
+                  <FlipHorizontal2 className="w-3.5 h-3.5" />
+                </span>
+
+                {/* Animated Cursor demonstrating Click-Tile (Rotate) -> Click-Corner-Icon (Flip) */}
+                <div
+                  className="pointer-events-none absolute w-4 h-4 rounded-full bg-amber-300/95 border-2 border-[#1a1008] shadow-md transition-all duration-500"
+                  style={{
+                    transform:
+                      phaseTick === 0
+                        ? 'translate(-4px, -4px) scale(1)'
+                        : phaseTick === 1 || phaseTick === 2
+                          ? 'translate(0px, 0px) scale(0.82)'
+                          : phaseTick === 3
+                            ? 'translate(42px, 42px) scale(0.82)'
+                            : phaseTick === 4
+                              ? 'translate(42px, 42px) scale(1)'
+                              : 'translate(-4px, -4px) scale(1)',
+                  }}
+                />
               </div>
 
-              {/* Animated Micro-Controls Bar */}
-              <div className="flex items-center gap-2 mt-2">
-                <span className="px-2.5 py-1 rounded-md bg-[#2d1e13] border border-[#4a3220] text-xs font-semibold text-[#e5d0b1]">
-                  ↺
-                </span>
+              {/* Compact Keyboard Shortcut Pills */}
+              <div className="flex items-center gap-3 text-[11px] text-[#d6c2a5]">
                 <span
                   className={[
-                    'px-3 py-1 rounded-md border text-xs font-semibold transition-all duration-200',
-                    phaseTick === 3
-                      ? 'bg-amber-500 border-amber-300 text-[#1a1008] scale-110 shadow-[0_0_16px_rgba(245,158,11,0.7)]'
-                      : 'bg-[#352315] border-[#573b24] text-[#edd9bc]',
-                  ].join(' ')}
-                >
-                  Flip
-                </span>
-                <span
-                  className={[
-                    'px-2.5 py-1 rounded-md border text-xs font-semibold transition-all duration-200',
+                    'inline-flex items-center gap-1 px-2 py-0.5 rounded border transition-colors',
                     phaseTick === 1 || phaseTick === 2
-                      ? 'bg-amber-500 border-amber-300 text-[#1a1008] scale-110 shadow-[0_0_16px_rgba(245,158,11,0.7)]'
-                      : 'bg-[#2d1e13] border-[#4a3220] text-[#e5d0b1]',
+                      ? 'bg-amber-500/25 border-amber-400/70 text-amber-100'
+                      : 'bg-[#1a110a] border-[#3d291a]',
                   ].join(' ')}
                 >
-                  ↻
+                  Click tile or <kbd className="font-semibold text-amber-200">R</kbd>: Rotate 90°
+                </span>
+                <span
+                  className={[
+                    'inline-flex items-center gap-1 px-2 py-0.5 rounded border transition-colors',
+                    phaseTick === 3 || phaseTick === 4
+                      ? 'bg-amber-500/25 border-amber-400/70 text-amber-100'
+                      : 'bg-[#1a110a] border-[#3d291a]',
+                  ].join(' ')}
+                >
+                  Corner icon or <kbd className="font-semibold text-amber-200">F</kbd>: Flip 180°
                 </span>
               </div>
+
               <span className="text-[11px] font-medium text-amber-200/90">
                 {phaseTick === 1 || phaseTick === 2
-                  ? 'Rotating 90° in diamond orientation…'
+                  ? 'Clicking the tile rotates it 90° clockwise…'
                   : phaseTick >= 3 && phaseTick <= 4
-                    ? 'Flipped 180° to reveal Side B!'
-                    : 'Click ↺ / ↻ to rotate or Flip (F) to turn over'}
+                    ? 'Clicking the corner icon flips 180° to Side B!'
+                    : 'Click a tile to rotate 90°, or tap its corner icon to flip'}
               </span>
             </div>
           )}
