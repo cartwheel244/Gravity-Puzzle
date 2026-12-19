@@ -523,6 +523,21 @@ function buildProceduralBotanicalSheets(): {
   return { frontCanvas, backCanvas };
 }
 
+async function loadFirstAvailableImage(
+  candidateUrls: readonly string[]
+): Promise<{ img: HTMLImageElement; resolvedUrl: string }> {
+  let lastErr: unknown = null;
+  for (const url of candidateUrls) {
+    try {
+      const img = await loadImageElement(url);
+      return { img, resolvedUrl: url };
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr ?? new Error('No candidate image URLs provided');
+}
+
 export async function loadLibraryPuzzleTiles(
   entry: PuzzleLibraryEntry
 ): Promise<{
@@ -532,14 +547,22 @@ export async function loadLibraryPuzzleTiles(
 }> {
   const baseUrl = import.meta.env.BASE_URL || '/';
   const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-  const frontUrl = `${normalizedBase}${entry.frontAssetPath}`;
-  const backUrl = `${normalizedBase}${entry.backAssetPath}`;
+  const frontCandidates = [
+    entry.frontAssetPath,
+    ...(entry.frontAssetAliases ?? []),
+  ].map((p) => `${normalizedBase}${p}`);
+  const backCandidates = [
+    entry.backAssetPath,
+    ...(entry.backAssetAliases ?? []),
+  ].map((p) => `${normalizedBase}${p}`);
 
   try {
-    const [frontImg, backImg] = await Promise.all([
-      loadImageElement(frontUrl),
-      loadImageElement(backUrl),
+    const [frontLoaded, backLoaded] = await Promise.all([
+      loadFirstAvailableImage(frontCandidates),
+      loadFirstAvailableImage(backCandidates),
     ]);
+    const frontImg = frontLoaded.img;
+    const backImg = backLoaded.img;
     const tiles = sliceSheetsIntoTiles(
       frontImg,
       frontImg.naturalWidth,
@@ -549,7 +572,11 @@ export async function loadLibraryPuzzleTiles(
       backImg.naturalHeight,
       { applyBasswoodTint: entry.applyBasswoodTint }
     );
-    return { tiles, frontPreviewUrl: frontUrl, usingFallback: false };
+    return {
+      tiles,
+      frontPreviewUrl: frontLoaded.resolvedUrl,
+      usingFallback: false,
+    };
   } catch {
     const { frontCanvas, backCanvas } = buildProceduralBotanicalSheets();
     const tiles = sliceSheetsIntoTiles(

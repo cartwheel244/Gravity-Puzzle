@@ -6,52 +6,49 @@ import {
   findPlayableFieldTiles,
   getCompatibleOutcomes,
   getSupportedOpenPockets,
-  isDragonZoneCell,
   isExposedTopEdgeTile,
-  isOwlZoneCell,
-  isSharedWoodlandCell,
+  isSharedCell,
+  isZ1Cell,
+  isZ2Cell,
+  isZ3Cell,
   rcToUv,
   resolveTargetPocketForDropX,
   uvKey,
   uvToRc,
   validateCandidatePlacement,
 } from './puzzleLogic';
-import type { OutcomeId, PlacedTile, TileSide } from '../types/puzzle';
+import {
+  NEON_HORIZON_OUTCOMES,
+  PUZZLE_LIBRARY,
+} from '../data/puzzleLibrary';
+import type {
+  OutcomeDefinition,
+  OutcomeTuple,
+  PlacedTile,
+  TileSide,
+} from '../types/puzzle';
 
-function buildCompleteBoardForOutcome(
-  outcomeId: OutcomeId,
-  sharedSide: TileSide = 'A'
-): Array<{
+type PlacementSpec = {
   boardR: number;
   boardC: number;
   homeR: number;
   homeC: number;
   side: TileSide;
   rotSteps: 0;
-}> {
-  const outcome = ALL_OUTCOMES.find((o) => o.id === outcomeId)!;
-  const placements: Array<{
-    boardR: number;
-    boardC: number;
-    homeR: number;
-    homeC: number;
-    side: TileSide;
-    rotSteps: 0;
-  }> = [];
+};
+
+function buildCompleteBoardForZones(
+  zones: OutcomeTuple,
+  sharedSideSelector: (r: number, c: number) => TileSide = () => 'A'
+): PlacementSpec[] {
+  const [z1, z2, z3] = zones;
+  const zoneCount = zones.length;
+  const placements: PlacementSpec[] = [];
 
   for (let r = 1; r <= 5; r++) {
     for (let c = 1; c <= 5; c++) {
-      if (isSharedWoodlandCell(r, c)) {
-        placements.push({
-          boardR: r,
-          boardC: c,
-          homeR: r,
-          homeC: c,
-          side: r === 5 && c === 1 ? 'A' : sharedSide,
-          rotSteps: 0,
-        });
-      } else if (isOwlZoneCell(r, c)) {
-        if (outcome.centerState === 'EGG_CENTER') {
+      if (isZ1Cell(r, c)) {
+        if (z1 === 'A') {
           placements.push({
             boardR: r,
             boardC: c,
@@ -61,7 +58,7 @@ function buildCompleteBoardForOutcome(
             rotSteps: 0,
           });
         } else {
-          // OWL_CENTER cross-paired hinge: (2,3) <-> (3,4)
+          // Z1 cross-paired hinge: (3,3) direct, (2,3)<->(3,4) cross-hinge, (2,4) direct
           const map: Record<string, [number, number]> = {
             '3,3': [3, 3],
             '3,4': [2, 3],
@@ -78,8 +75,8 @@ function buildCompleteBoardForOutcome(
             rotSteps: 0,
           });
         }
-      } else if (isDragonZoneCell(r, c)) {
-        if (outcome.canopyState === 'WOODLAND_CANOPY') {
+      } else if (isZ2Cell(r, c)) {
+        if (z2 === 'A') {
           placements.push({
             boardR: r,
             boardC: c,
@@ -89,7 +86,7 @@ function buildCompleteBoardForOutcome(
             rotSteps: 0,
           });
         } else {
-          // DRAGON_CANOPY cross-paired hinges: (1,3)<->(4,5), (1,4)<->(3,5)
+          // Z2 cross-paired hinges: (1,3)<->(4,5), (1,4)<->(3,5), (2,5) direct, (1,5) direct
           const map: Record<string, [number, number]> = {
             '4,5': [1, 3],
             '1,3': [4, 5],
@@ -108,13 +105,50 @@ function buildCompleteBoardForOutcome(
             rotSteps: 0,
           });
         }
+      } else if (zoneCount === 3 && isZ3Cell(r, c)) {
+        if (z3 === 'A') {
+          placements.push({
+            boardR: r,
+            boardC: c,
+            homeR: r,
+            homeC: c,
+            side: 'A',
+            rotSteps: 0,
+          });
+        } else {
+          // Z3 cross-paired hinge: (4,2)<->(5,3), (4,3) direct, (5,4) direct
+          const map: Record<string, [number, number]> = {
+            '5,3': [4, 2],
+            '4,2': [5, 3],
+            '4,3': [4, 3],
+            '5,4': [5, 4],
+          };
+          const [hr, hc] = map[`${r},${c}`];
+          placements.push({
+            boardR: r,
+            boardC: c,
+            homeR: hr,
+            homeC: hc,
+            side: 'B',
+            rotSteps: 0,
+          });
+        }
+      } else {
+        placements.push({
+          boardR: r,
+          boardC: c,
+          homeR: r,
+          homeC: c,
+          side: r === 5 && c === 1 ? 'A' : sharedSideSelector(r, c),
+          rotSteps: 0,
+        });
       }
     }
   }
   return placements;
 }
 
-describe('Woodland Hollow Board Geometry & Lattice Math', () => {
+describe('Rulebook v4.0 Board Geometry & Zone Partitioning', () => {
   it('maps bottom V-apex (r=5,c=1) to (u=0,v=0) and top peak (r=1,c=5) to (u=4,v=4)', () => {
     expect(rcToUv(5, 1)).toEqual({ u: 0, v: 0 });
     expect(rcToUv(1, 5)).toEqual({ u: 4, v: 4 });
@@ -133,140 +167,335 @@ describe('Woodland Hollow Board Geometry & Lattice Math', () => {
     expect(topPeak.y).toBeCloseTo(500 - 8 * h, 6);
   });
 
-  it('partitions the 25 tiles into 15 Shared + 4 Owl + 6 Dragon disjoint cells', () => {
+  it('partitions 2-zone puzzles into 15 Z_shared + 4 Z1 + 6 Z2 disjoint cells', () => {
     let shared = 0;
-    let owl = 0;
-    let dragon = 0;
+    let z1 = 0;
+    let z2 = 0;
     for (let r = 1; r <= 5; r++) {
       for (let c = 1; c <= 5; c++) {
-        const s = isSharedWoodlandCell(r, c);
-        const o = isOwlZoneCell(r, c);
-        const d = isDragonZoneCell(r, c);
-        expect(Number(s) + Number(o) + Number(d)).toBe(1);
+        const s = isSharedCell(r, c, 2);
+        const a = isZ1Cell(r, c);
+        const b = isZ2Cell(r, c);
+        expect(Number(s) + Number(a) + Number(b)).toBe(1);
         if (s) shared++;
-        if (o) owl++;
-        if (d) dragon++;
+        if (a) z1++;
+        if (b) z2++;
       }
     }
     expect(shared).toBe(15);
-    expect(owl).toBe(4);
-    expect(dragon).toBe(6);
+    expect(z1).toBe(4);
+    expect(z2).toBe(6);
+  });
+
+  it('partitions 3-zone puzzles (Neon Horizon) into 11 Z_shared + 4 Z1 + 6 Z2 + 4 Z3 disjoint cells', () => {
+    let shared = 0;
+    let z1 = 0;
+    let z2 = 0;
+    let z3 = 0;
+    for (let r = 1; r <= 5; r++) {
+      for (let c = 1; c <= 5; c++) {
+        const s = isSharedCell(r, c, 3);
+        const a = isZ1Cell(r, c);
+        const b = isZ2Cell(r, c);
+        const d = isZ3Cell(r, c);
+        expect(Number(s) + Number(a) + Number(b) + Number(d)).toBe(1);
+        if (s) shared++;
+        if (a) z1++;
+        if (b) z2++;
+        if (d) z3++;
+      }
+    }
+    expect(shared).toBe(11);
+    expect(z1).toBe(4);
+    expect(z2).toBe(6);
+    expect(z3).toBe(4);
+    expect(isSharedCell(5, 1, 3)).toBe(true); // Starter T(5,1) remains in Z_shared
   });
 });
 
-describe('Multi-State 4-Outcome Dynamic Validator', () => {
-  it.each([
-    'UNHATCHED_EGG',
-    'HATCHING_OWL',
-    'GUARDIAN_DRAGON',
-    'OWL_AND_DRAGON',
-  ] as OutcomeId[])(
-    'uniquely validates full 25-tile completion for outcome %s (and uses each physical tile once)',
-    (outcomeId) => {
-      const board = buildCompleteBoardForOutcome(outcomeId, 'B'); // Also tests Twin-Face Equivalence with Side B on shared tiles!
-      expect(board).toHaveLength(25);
+describe('(a) Shared Twin-Face Acceptance (2-Zone & 3-Zone Puzzles)', () => {
+  it('accepts BOTH Side A and Side B on every single Z_shared tile (15 in 2-zone, 11 in 3-zone) without pruning outcomes', () => {
+    const { starterTile } = createShuffledGame();
 
-      const uniquePhysicalTiles = new Set(
-        board.map((p) => `${p.homeR},${p.homeC}`)
-      );
-      expect(uniquePhysicalTiles.size).toBe(25);
-
-      const compatible = getCompatibleOutcomes(board);
-      expect(compatible).toHaveLength(1);
-      expect(compatible[0].id).toBe(outcomeId);
+    // Check all 15 Z_shared cells on 2-zone puzzles
+    let count2ZoneShared = 0;
+    for (let r = 1; r <= 5; r++) {
+      for (let c = 1; c <= 5; c++) {
+        if (!isSharedCell(r, c, 2)) continue;
+        count2ZoneShared++;
+        for (const side of ['A', 'B'] as const) {
+          const res = validateCandidatePlacement(
+            r === 5 && c === 1 ? [] : [starterTile],
+            {
+              boardR: r,
+              boardC: c,
+              homeR: r,
+              homeC: c,
+              side,
+              rotSteps: 0,
+            },
+            ALL_OUTCOMES
+          );
+          expect(res.valid).toBe(true);
+          expect(res.compatibleOutcomes).toHaveLength(4);
+        }
+      }
     }
-  );
+    expect(count2ZoneShared).toBe(15);
 
-  it('enforces rotSteps === 0 and rejects incompatible branch mixtures, while allowing dynamic undo & branch switch', () => {
-    const { starterTile, fieldTiles } = createShuffledGame();
-    expect(fieldTiles).toHaveLength(24);
-    expect(starterTile.boardR).toBe(5);
-    expect(starterTile.boardC).toBe(1);
+    // Check all 11 Z_shared cells on 3-zone Neon Horizon
+    let count3ZoneShared = 0;
+    for (let r = 1; r <= 5; r++) {
+      for (let c = 1; c <= 5; c++) {
+        if (!isSharedCell(r, c, 3)) continue;
+        count3ZoneShared++;
+        for (const side of ['A', 'B'] as const) {
+          const res = validateCandidatePlacement(
+            r === 5 && c === 1 ? [] : [starterTile],
+            {
+              boardR: r,
+              boardC: c,
+              homeR: r,
+              homeC: c,
+              side,
+              rotSteps: 0,
+            },
+            NEON_HORIZON_OUTCOMES
+          );
+          expect(res.valid).toBe(true);
+          expect(res.compatibleOutcomes).toHaveLength(5);
+        }
+      }
+    }
+    expect(count3ZoneShared).toBe(11);
+  });
+});
 
-    let board: PlacedTile[] = [starterTile];
-    expect(getCompatibleOutcomes(board)).toHaveLength(4);
+describe('Full Registry Validation & (b) Neon Horizon Disallowed 3-Zone Combination Pruning', () => {
+  it('registers all 6 Rulebook v4.0 puzzles and uniquely validates every allowed outcome (4 for 2-zone, 5 for Neon Horizon)', () => {
+    expect(PUZZLE_LIBRARY).toHaveLength(6);
 
-    // Non-zero rotation is always rejected even for right tile & home cell
-    const badRot = validateCandidatePlacement(board, {
-      boardR: 4,
-      boardC: 1,
-      homeR: 4,
-      homeC: 1,
-      side: 'A',
-      rotSteps: 1,
-    });
-    expect(badRot.valid).toBe(false);
+    for (const puzzle of PUZZLE_LIBRARY) {
+      expect(puzzle.outcomes.length).toBe(puzzle.zoneCount === 3 ? 5 : 4);
 
-    // Commit an OWL_CENTER placement at (3,3) showing Side B -> narrows outcomes to 2 (OWL_CENTER x {WOODLAND, DRAGON})
-    const owlStep = validateCandidatePlacement(board, {
-      boardR: 3,
-      boardC: 3,
-      homeR: 3,
-      homeC: 3,
-      side: 'B',
-      rotSteps: 0,
-    });
-    expect(owlStep.valid).toBe(true);
-    expect(owlStep.compatibleOutcomes.map((o) => o.id).sort()).toEqual([
-      'HATCHING_OWL',
-      'OWL_AND_DRAGON',
-    ]);
+      for (const outcome of puzzle.outcomes) {
+        // Mix Side A and Side B across shared tiles to verify Twin-Face Equivalence simultaneously
+        const board = buildCompleteBoardForZones(outcome.zones, (r, c) =>
+          (r + c) % 2 === 0 ? 'B' : 'A'
+        );
+        expect(board).toHaveLength(25);
 
-    board = [
-      ...board,
-      {
-        tileId: 'T-3-3',
-        homeR: 3,
-        homeC: 3,
-        u: 2,
-        v: 2,
-        boardR: 3,
-        boardC: 3,
-        side: 'B',
-        rotSteps: 0,
-        visualRotSteps: 0,
-        locked: false,
-      },
+        // Bijection invariant: all 25 physical tiles T(1..5, 1..5) used once
+        const uniquePhysicalTiles = new Set(
+          board.map((p) => `${p.homeR},${p.homeC}`)
+        );
+        expect(uniquePhysicalTiles.size).toBe(25);
+
+        const compatible = getCompatibleOutcomes(board, puzzle.outcomes);
+        expect(compatible).toHaveLength(1);
+        expect(compatible[0].id).toBe(outcome.id);
+      }
+    }
+  });
+
+  it('strictly disallows & prunes chimeric 3-zone combinations (B,B,A), (B,A,B), and (A,B,B) on Neon Horizon', () => {
+    const disallowedTuples: readonly [TileSide, TileSide, TileSide][] = [
+      ['B', 'B', 'A'],
+      ['B', 'A', 'B'],
+      ['A', 'B', 'B'],
     ];
 
-    // Now attempting EGG_CENTER tile T(2,3) side A at (2,3) conflicts with T(3,3) side B!
-    const conflictingEgg = validateCandidatePlacement(board, {
-      boardR: 2,
-      boardC: 3,
-      homeR: 2,
-      homeC: 3,
-      side: 'A',
-      rotSteps: 0,
-    });
-    expect(conflictingEgg.valid).toBe(false);
+    // 1. Verify full boards for all 3 disallowed tuples yield 0 compatible outcomes
+    for (const badTuple of disallowedTuples) {
+      const board = buildCompleteBoardForZones(badTuple);
+      expect(getCompatibleOutcomes(board, NEON_HORIZON_OUTCOMES)).toEqual([]);
+    }
 
-    // Whereas cross-paired hinge T(3,4) side B at board (2,3) IS valid!
-    const validOwlCross = validateCandidatePlacement(board, {
-      boardR: 2,
-      boardC: 3,
-      homeR: 3,
-      homeC: 4,
-      side: 'B',
-      rotSteps: 0,
-    });
-    expect(validOwlCross.valid).toBe(true);
+    const { starterTile } = createShuffledGame();
 
-    // Lift/remove T(3,3) from the board -> compatibleOutcomes dynamically re-expands to all 4!
-    board = [starterTile];
-    expect(getCompatibleOutcomes(board)).toHaveLength(4);
-    const nowValidEgg = validateCandidatePlacement(board, {
-      boardR: 2,
-      boardC: 3,
-      homeR: 2,
-      homeC: 3,
-      side: 'A',
-      rotSteps: 0,
-    });
-    expect(nowValidEgg.valid).toBe(true);
+    // 2. Live drop pruning for (B,B,A):
+    // Place Z1=B (T(3,3) Side B at (3,3)) -> compatible: O2(B,A,A), O5(B,B,B)
+    const stepZ1B = validateCandidatePlacement(
+      [starterTile],
+      { boardR: 3, boardC: 3, homeR: 3, homeC: 3, side: 'B', rotSteps: 0 },
+      NEON_HORIZON_OUTCOMES
+    );
+    expect(stepZ1B.valid).toBe(true);
+    expect(stepZ1B.compatibleOutcomes.map((o) => o.code)).toEqual([
+      'O2(B,A,A)',
+      'O5(B,B,B)',
+    ]);
+
+    const boardZ1B = [
+      starterTile,
+      { boardR: 3, boardC: 3, homeR: 3, homeC: 3, side: 'B' as const, rotSteps: 0 as const },
+    ];
+
+    // Place Z2=B (T(2,5) Side B at (2,5)) -> locks into O5(B,B,B) ONLY!
+    const stepZ2B = validateCandidatePlacement(
+      boardZ1B,
+      { boardR: 2, boardC: 5, homeR: 2, homeC: 5, side: 'B', rotSteps: 0 },
+      NEON_HORIZON_OUTCOMES
+    );
+    expect(stepZ2B.valid).toBe(true);
+    expect(stepZ2B.compatibleOutcomes.map((o) => o.code)).toEqual([
+      'O5(B,B,B)',
+    ]);
+
+    const boardZ1B_Z2B = [
+      ...boardZ1B,
+      { boardR: 2, boardC: 5, homeR: 2, homeC: 5, side: 'B' as const, rotSteps: 0 as const },
+    ];
+
+    // Now attempting Z3=A (which would form disallowed (B,B,A)) is strictly REJECTED!
+    const attemptBBA = validateCandidatePlacement(
+      boardZ1B_Z2B,
+      { boardR: 4, boardC: 3, homeR: 4, homeC: 3, side: 'A', rotSteps: 0 },
+      NEON_HORIZON_OUTCOMES
+    );
+    expect(attemptBBA.valid).toBe(false);
+    expect(attemptBBA.compatibleOutcomes).toEqual([]);
+
+    // Whereas Z3=B cross-hinge T(5,3) Side B at (4,2) IS accepted for O5(B,B,B)!
+    const validBBB = validateCandidatePlacement(
+      boardZ1B_Z2B,
+      { boardR: 4, boardC: 2, homeR: 5, homeC: 3, side: 'B', rotSteps: 0 },
+      NEON_HORIZON_OUTCOMES
+    );
+    expect(validBBB.valid).toBe(true);
+    expect(validBBB.compatibleOutcomes.map((o) => o.code)).toEqual([
+      'O5(B,B,B)',
+    ]);
+
+    // 3. Live drop pruning for (B,A,B):
+    // From Z1=B, place Z2=A (T(2,5) Side A at (2,5)) -> locks into O2(B,A,A)
+    const boardZ1B_Z2A = [
+      ...boardZ1B,
+      { boardR: 2, boardC: 5, homeR: 2, homeC: 5, side: 'A' as const, rotSteps: 0 as const },
+    ];
+    expect(
+      getCompatibleOutcomes(boardZ1B_Z2A, NEON_HORIZON_OUTCOMES).map(
+        (o) => o.code
+      )
+    ).toEqual(['O2(B,A,A)']);
+    // Attempting Z3=B (which would form disallowed (B,A,B)) is strictly REJECTED!
+    const attemptBAB = validateCandidatePlacement(
+      boardZ1B_Z2A,
+      { boardR: 4, boardC: 3, homeR: 4, homeC: 3, side: 'B', rotSteps: 0 },
+      NEON_HORIZON_OUTCOMES
+    );
+    expect(attemptBAB.valid).toBe(false);
+
+    // 4. Live drop pruning for (A,B,B):
+    // Place Z2=B + Z1=A -> locks into O3(A,B,A); attempting Z3=B is strictly REJECTED!
+    const boardZ1A_Z2B = [
+      starterTile,
+      { boardR: 3, boardC: 3, homeR: 3, homeC: 3, side: 'A' as const, rotSteps: 0 as const },
+      { boardR: 2, boardC: 5, homeR: 2, homeC: 5, side: 'B' as const, rotSteps: 0 as const },
+    ];
+    expect(
+      getCompatibleOutcomes(boardZ1A_Z2B, NEON_HORIZON_OUTCOMES).map(
+        (o) => o.code
+      )
+    ).toEqual(['O3(A,B,A)']);
+    const attemptABB = validateCandidatePlacement(
+      boardZ1A_Z2B,
+      { boardR: 5, boardC: 4, homeR: 5, homeC: 4, side: 'B', rotSteps: 0 },
+      NEON_HORIZON_OUTCOMES
+    );
+    expect(attemptABB.valid).toBe(false);
   });
 });
 
-describe('Gravity V-Pockets, ±45° Ridge Terrain & Top-Edge Mobility', () => {
+describe('(c) Top-Edge Tile Lift Restores Pruned Outcomes + V-Pocket Physics', () => {
+  it('restores pruned outcomes step-by-step whenever exposed top-edge tiles are lifted on Neon Horizon', () => {
+    const { starterTile } = createShuffledGame();
+
+    // Build a physically supported chain from apex (5,1) into Z3:
+    // (5,1)[u=0,v=0] -> (4,1)[u=1,v=0] -> (5,2)[u=0,v=1] -> (4,2)[u=1,v=1, in Z3!]
+    const t41: PlacedTile = {
+      tileId: 'T-4-1',
+      homeR: 4,
+      homeC: 1,
+      u: 1,
+      v: 0,
+      boardR: 4,
+      boardC: 1,
+      side: 'B', // Z_shared twin face!
+      rotSteps: 0,
+      visualRotSteps: 0,
+      locked: false,
+    };
+    const t52: PlacedTile = {
+      tileId: 'T-5-2',
+      homeR: 5,
+      homeC: 2,
+      u: 0,
+      v: 1,
+      boardR: 5,
+      boardC: 2,
+      side: 'A',
+      rotSteps: 0,
+      visualRotSteps: 0,
+      locked: false,
+    };
+    // Drop Z3 cross-hinge T(5,3) Side B at board (4,2) [u=1,v=1] -> prunes 5 outcomes down to [O4(A,A,B), O5(B,B,B)]
+    const t42Z3B: PlacedTile = {
+      tileId: 'T-5-3',
+      homeR: 5,
+      homeC: 3,
+      u: 1,
+      v: 1,
+      boardR: 4,
+      boardC: 2,
+      side: 'B',
+      rotSteps: 0,
+      visualRotSteps: 0,
+      locked: false,
+    };
+
+    let board: PlacedTile[] = [starterTile, t41, t52, t42Z3B];
+    let occ = new Set(board.map((t) => uvKey(t.u, t.v)));
+
+    expect(
+      getCompatibleOutcomes(board, NEON_HORIZON_OUTCOMES).map(
+        (o: OutcomeDefinition) => o.code
+      )
+    ).toEqual(['O4(A,A,B)', 'O5(B,B,B)']);
+
+    // Verify (4,2) [u=1,v=1] is an exposed top-edge tile while (4,1) and (5,2) beneath it are locked
+    expect(isExposedTopEdgeTile(1, 1, occ)).toBe(true);
+    expect(isExposedTopEdgeTile(1, 0, occ)).toBe(false);
+    expect(isExposedTopEdgeTile(0, 1, occ)).toBe(false);
+
+    // Lift exposed top-edge tile at (4,2) -> all 5 outcomes immediately reopen!
+    board = board.filter((t) => !(t.u === 1 && t.v === 1));
+    occ = new Set(board.map((t) => uvKey(t.u, t.v)));
+    expect(getCompatibleOutcomes(board, NEON_HORIZON_OUTCOMES)).toHaveLength(5);
+    // And (4,1) & (5,2) are now exposed top-edge tiles again!
+    expect(isExposedTopEdgeTile(1, 0, occ)).toBe(true);
+    expect(isExposedTopEdgeTile(0, 1, occ)).toBe(true);
+
+    // Now drop T(4,2) Side A at board (4,2) -> prunes to [O1(A,A,A), O2(B,A,A), O3(A,B,A)]
+    const t42Z3A: PlacedTile = {
+      tileId: 'T-4-2',
+      homeR: 4,
+      homeC: 2,
+      u: 1,
+      v: 1,
+      boardR: 4,
+      boardC: 2,
+      side: 'A',
+      rotSteps: 0,
+      visualRotSteps: 0,
+      locked: false,
+    };
+    board = [...board, t42Z3A];
+    expect(
+      getCompatibleOutcomes(board, NEON_HORIZON_OUTCOMES).map((o) => o.code)
+    ).toEqual(['O1(A,A,A)', 'O2(B,A,A)', 'O3(A,B,A)']);
+  });
+
   it('identifies initial open V-pockets (1,0) and (0,1) separated by ridge peak above starter (0,0)', () => {
     const occ = new Set<string>([uvKey(0, 0)]);
     const cx0 = 300;
@@ -278,48 +507,24 @@ describe('Gravity V-Pockets, ±45° Ridge Terrain & Top-Edge Mobility', () => {
       [1, 0],
       [0, 1],
     ]);
-
-    // Ridge separating (1,0) and (0,1) sits directly at cx0 = 300
     expect(pockets[0].rightRidgeX).toBe(300);
     expect(pockets[1].leftRidgeX).toBe(300);
 
-    // Dropping left of cx0 slides into (1,0); dropping right of cx0 slides into (0,1)
     const leftDrop = resolveTargetPocketForDropX(pockets, 280)!;
     expect([leftDrop.pocket.u, leftDrop.pocket.v]).toEqual([1, 0]);
-    expect(leftDrop.contactY).toBeCloseTo(leftDrop.pocket.y - Math.abs(280 - 250));
+    expect(leftDrop.contactY).toBeCloseTo(
+      leftDrop.pocket.y - Math.abs(280 - 250)
+    );
 
     const rightDrop = resolveTargetPocketForDropX(pockets, 315)!;
     expect([rightDrop.pocket.u, rightDrop.pocket.v]).toEqual([0, 1]);
-
-    // Starter tile (0,0) is permanently locked even when uncovered
     expect(isExposedTopEdgeTile(0, 0, occ)).toBe(false);
   });
 
-  it('locks interior covered tiles and unlocks exposed top-edge tiles', () => {
-    const occ = new Set<string>([
-      uvKey(0, 0),
-      uvKey(1, 0),
-      uvKey(0, 1),
-      uvKey(1, 1),
-    ]);
-    // (1,0) and (0,1) now support (1,1), so neither is movable; (1,1) IS movable
-    expect(isExposedTopEdgeTile(1, 0, occ)).toBe(false);
-    expect(isExposedTopEdgeTile(0, 1, occ)).toBe(false);
-    expect(isExposedTopEdgeTile(1, 1, occ)).toBe(true);
-  });
-
-  it('finds exact currently playable Field tiles for Hint only when their currently displayed face is valid', () => {
-    const { starterTile, fieldTiles } = createShuffledGame();
-    const occ = new Set<string>([uvKey(0, 0)]);
-    const openPockets = getSupportedOpenPockets(occ, 300, 500, 50);
-    // Open pockets are (u=1,v=0) -> (r=4,c=1) and (u=0,v=1) -> (r=5,c=2) (both Shared tiles: A or B valid)
-    const playable = findPlayableFieldTiles([starterTile], fieldTiles, openPockets);
-    const ids = playable.map((f) => f.tileId).sort();
-    expect(ids).toEqual(['T-4-1', 'T-5-2']);
-
-    // Once OWL_CENTER is committed via T(3,3) Side B, only Side B of T(3,4) is valid at board (2,3).
-    // If T(3,4) is currently showing Side A in the Field, it must NOT be highlighted as a Hint!
-    const boardWithOwl: PlacedTile[] = [
+  it('finds playable Field tiles for Hint respecting active puzzle outcomes and face-up orientation', () => {
+    const { starterTile } = createShuffledGame();
+    // On Neon Horizon with Z1=B and Z2=B placed (locked into O5(B,B,B)), pocket at Z3 (4,2) ONLY accepts T(5,3) Side B
+    const boardO5 = [
       starterTile,
       {
         tileId: 'T-3-3',
@@ -329,33 +534,63 @@ describe('Gravity V-Pockets, ±45° Ridge Terrain & Top-Edge Mobility', () => {
         v: 2,
         boardR: 3,
         boardC: 3,
-        side: 'B',
-        rotSteps: 0,
+        side: 'B' as const,
+        rotSteps: 0 as const,
+        visualRotSteps: 0,
+        locked: false,
+      },
+      {
+        tileId: 'T-2-5',
+        homeR: 2,
+        homeC: 5,
+        u: 3,
+        v: 4,
+        boardR: 2,
+        boardC: 5,
+        side: 'B' as const,
+        rotSteps: 0 as const,
         visualRotSteps: 0,
         locked: false,
       },
     ];
-    const pocketAt23 = [{ r: 2, c: 3 }];
-    const fieldTileSideA = [
+    const pocketAt42 = [{ r: 4, c: 2 }];
+    const candidates = [
       {
-        tileId: 'T-3-4',
-        homeR: 3,
-        homeC: 4,
+        tileId: 'T-4-2',
+        homeR: 4,
+        homeC: 2,
         slotIndex: 0,
-        side: 'A' as const,
+        side: 'A' as const, // would form disallowed (B,B,A) -> must NOT be playable!
+        rotSteps: 0 as const,
+        visualRotSteps: 0,
+      },
+      {
+        tileId: 'T-5-3',
+        homeR: 5,
+        homeC: 3,
+        slotIndex: 1,
+        side: 'A' as const, // valid tile is T(5,3), but Side B is hidden on back -> must NOT be hinted!
         rotSteps: 0 as const,
         visualRotSteps: 0,
       },
     ];
     expect(
-      findPlayableFieldTiles(boardWithOwl, fieldTileSideA, pocketAt23)
+      findPlayableFieldTiles(
+        boardO5,
+        candidates,
+        pocketAt42,
+        NEON_HORIZON_OUTCOMES
+      )
     ).toEqual([]);
 
-    const fieldTileSideB = [{ ...fieldTileSideA[0], side: 'B' as const }];
+    const flippedCrossHinge = [{ ...candidates[1], side: 'B' as const }];
     expect(
-      findPlayableFieldTiles(boardWithOwl, fieldTileSideB, pocketAt23).map(
-        (f) => f.tileId
-      )
-    ).toEqual(['T-3-4']);
+      findPlayableFieldTiles(
+        boardO5,
+        flippedCrossHinge,
+        pocketAt42,
+        NEON_HORIZON_OUTCOMES
+      ).map((f) => f.tileId)
+    ).toEqual(['T-5-3']);
   });
 });

@@ -6,36 +6,37 @@ import type {
   RotSteps,
   TileSide,
   VPocket,
+  ZoneCount,
 } from '../types/puzzle';
 
 export const ALL_OUTCOMES: readonly OutcomeDefinition[] = [
   {
     id: 'UNHATCHED_EGG',
+    code: '(A,A)',
     title: 'The Unhatched Woodland Egg',
     subtitle: 'A quiet speckled egg nestled deep within the ancient oak hollow.',
-    centerState: 'EGG_CENTER',
-    canopyState: 'WOODLAND_CANOPY',
+    zones: ['A', 'A'],
   },
   {
     id: 'HATCHING_OWL',
+    code: '(B,A)',
     title: 'The Hatching Baby Owl',
     subtitle: 'Wide-eyed owlet emerging from cracked shell beneath ivy boughs.',
-    centerState: 'OWL_CENTER',
-    canopyState: 'WOODLAND_CANOPY',
+    zones: ['B', 'A'],
   },
   {
     id: 'GUARDIAN_DRAGON',
+    code: '(A,B)',
     title: 'The Winged Guardian Dragon',
     subtitle: 'A scaled woodland guardian keeping watch above the unhatched egg.',
-    centerState: 'EGG_CENTER',
-    canopyState: 'DRAGON_CANOPY',
+    zones: ['A', 'B'],
   },
   {
     id: 'OWL_AND_DRAGON',
+    code: '(B,B)',
     title: 'The Hatching Owl & Guardian Dragon',
     subtitle: 'Both hidden wonders awakened together inside the secret hollow.',
-    centerState: 'OWL_CENTER',
-    canopyState: 'DRAGON_CANOPY',
+    zones: ['B', 'B'],
   },
 ] as const;
 
@@ -84,43 +85,77 @@ export function normalizeRotSteps(visualRotSteps: number): RotSteps {
   return (((visualRotSteps % 4) + 4) % 4) as RotSteps;
 }
 
-const OWL_ZONE = new Set<string>(['3,3', '2,3', '3,4', '2,4']);
-const DRAGON_ZONE = new Set<string>(['1,3', '4,5', '1,4', '3,5', '2,5', '1,5']);
+// Rulebook v4.0 Functional Zones (Back sheet mirrored at column 6 - c):
+// Z1: Central 4 tiles {(3,3), (2,3), (3,4), (2,4)}
+const Z1_CELLS = new Set<string>(['3,3', '2,3', '3,4', '2,4']);
+// Z2: Upper-Right L-zone 6 tiles {(1,3), (4,5), (1,4), (3,5), (2,5), (1,5)}
+const Z2_CELLS = new Set<string>(['1,3', '4,5', '1,4', '3,5', '2,5', '1,5']);
+// Z3: Lower-Center Horizon 4 tiles {(4,2), (4,3), (5,3), (5,4)} (active on 3-zone / 5-outcome puzzles only)
+const Z3_CELLS = new Set<string>(['4,2', '4,3', '5,3', '5,4']);
 
-// Cross-paired hinge requirements for OWL_CENTER: board (r,c) -> required physical tile (homeR, homeC)
-const OWL_CENTER_REQUIRED_TILE: Record<string, { r: number; c: number }> = {
-  '3,3': { r: 3, c: 3 },
-  '3,4': { r: 2, c: 3 }, // T(2,3) sideB at board (3,4)
-  '2,3': { r: 3, c: 4 }, // T(3,4) sideB at board (2,3)
-  '2,4': { r: 2, c: 4 },
+// Cross-paired hinge requirements for Z1 Side B: board (r,c) -> required physical tile (homeR, homeC)
+const Z1_SIDE_B_REQUIRED_TILE: Record<string, { r: number; c: number }> = {
+  '3,3': { r: 3, c: 3 }, // direct
+  '3,4': { r: 2, c: 3 }, // (2,3) <-> (3,4) cross-hinge
+  '2,3': { r: 3, c: 4 }, // (2,3) <-> (3,4) cross-hinge
+  '2,4': { r: 2, c: 4 }, // direct
 };
 
-// Cross-paired hinge requirements for DRAGON_CANOPY: board (r,c) -> required physical tile (homeR, homeC)
-const DRAGON_CANOPY_REQUIRED_TILE: Record<string, { r: number; c: number }> = {
-  '4,5': { r: 1, c: 3 }, // T(1,3) sideB at board (4,5)
-  '1,3': { r: 4, c: 5 }, // T(4,5) sideB at board (1,3)
-  '3,5': { r: 1, c: 4 }, // T(1,4) sideB at board (3,5)
-  '1,4': { r: 3, c: 5 }, // T(3,5) sideB at board (1,4)
-  '2,5': { r: 2, c: 5 }, // T(2,5) sideB at board (2,5)
-  '1,5': { r: 1, c: 5 }, // T(1,5) sideB at board (1,5)
+// Cross-paired hinge requirements for Z2 Side B: board (r,c) -> required physical tile (homeR, homeC)
+const Z2_SIDE_B_REQUIRED_TILE: Record<string, { r: number; c: number }> = {
+  '4,5': { r: 1, c: 3 }, // (1,3) <-> (4,5) hinge 1
+  '1,3': { r: 4, c: 5 }, // (1,3) <-> (4,5) hinge 1
+  '3,5': { r: 1, c: 4 }, // (1,4) <-> (3,5) hinge 2
+  '1,4': { r: 3, c: 5 }, // (1,4) <-> (3,5) hinge 2
+  '2,5': { r: 2, c: 5 }, // direct
+  '1,5': { r: 1, c: 5 }, // direct
 };
 
-export function isOwlZoneCell(r: number, c: number): boolean {
-  return OWL_ZONE.has(coordKey(r, c));
+// Cross-paired hinge requirements for Z3 Side B (3-zone puzzles): board (r,c) -> required physical tile (homeR, homeC)
+const Z3_SIDE_B_REQUIRED_TILE: Record<string, { r: number; c: number }> = {
+  '5,3': { r: 4, c: 2 }, // (4,2) <-> (5,3) cross-hinge
+  '4,2': { r: 5, c: 3 }, // (4,2) <-> (5,3) cross-hinge
+  '4,3': { r: 4, c: 3 }, // direct
+  '5,4': { r: 5, c: 4 }, // direct
+};
+
+export function isZ1Cell(r: number, c: number): boolean {
+  return Z1_CELLS.has(coordKey(r, c));
 }
 
-export function isDragonZoneCell(r: number, c: number): boolean {
-  return DRAGON_ZONE.has(coordKey(r, c));
+export function isZ2Cell(r: number, c: number): boolean {
+  return Z2_CELLS.has(coordKey(r, c));
 }
 
-export function isSharedWoodlandCell(r: number, c: number): boolean {
+export function isZ3Cell(r: number, c: number): boolean {
+  return Z3_CELLS.has(coordKey(r, c));
+}
+
+export function isSharedCell(
+  r: number,
+  c: number,
+  zoneCount: ZoneCount = 2
+): boolean {
   const key = coordKey(r, c);
-  return !OWL_ZONE.has(key) && !DRAGON_ZONE.has(key);
+  if (Z1_CELLS.has(key) || Z2_CELLS.has(key)) return false;
+  if (zoneCount === 3 && Z3_CELLS.has(key)) return false;
+  return true;
+}
+
+// Backwards-compatible aliases
+export const isOwlZoneCell = isZ1Cell;
+export const isDragonZoneCell = isZ2Cell;
+export function isSharedWoodlandCell(r: number, c: number): boolean {
+  return isSharedCell(r, c, 2);
 }
 
 /**
  * Checks whether a single placed tile at board cell (boardR, boardC)
  * with (tileHomeR, tileHomeC, shownSide, rotSteps) is compatible with a specific outcome.
+ *
+ * - Z1, Z2, and (for 3-zone outcomes) Z3 enforce exact face ('A' | 'B') and cross-paired hinge mapping.
+ * - Z_shared (15 tiles for 2-zone; 11 tiles for 3-zone) accepts EITHER Side A or Side B at home (r, c)
+ *   with rotSteps === 0 (Shared Twin-Face Acceptance).
  */
 export function isPlacementValidForOutcome(
   outcome: OutcomeDefinition,
@@ -136,49 +171,62 @@ export function isPlacementValidForOutcome(
   }
 
   const key = coordKey(boardR, boardC);
+  const [z1State, z2State, z3State] = outcome.zones;
 
-  if (OWL_ZONE.has(key)) {
-    if (outcome.centerState === 'EGG_CENTER') {
+  if (Z1_CELLS.has(key)) {
+    if (z1State === 'A') {
       return tileHomeR === boardR && tileHomeC === boardC && shownSide === 'A';
-    } else {
-      const req = OWL_CENTER_REQUIRED_TILE[key];
-      return (
-        Boolean(req) &&
-        tileHomeR === req.r &&
-        tileHomeC === req.c &&
-        shownSide === 'B'
-      );
     }
+    const req = Z1_SIDE_B_REQUIRED_TILE[key];
+    return (
+      Boolean(req) &&
+      tileHomeR === req.r &&
+      tileHomeC === req.c &&
+      shownSide === 'B'
+    );
   }
 
-  if (DRAGON_ZONE.has(key)) {
-    if (outcome.canopyState === 'WOODLAND_CANOPY') {
+  if (Z2_CELLS.has(key)) {
+    if (z2State === 'A') {
       return tileHomeR === boardR && tileHomeC === boardC && shownSide === 'A';
-    } else {
-      const req = DRAGON_CANOPY_REQUIRED_TILE[key];
-      return (
-        Boolean(req) &&
-        tileHomeR === req.r &&
-        tileHomeC === req.c &&
-        shownSide === 'B'
-      );
     }
+    const req = Z2_SIDE_B_REQUIRED_TILE[key];
+    return (
+      Boolean(req) &&
+      tileHomeR === req.r &&
+      tileHomeC === req.c &&
+      shownSide === 'B'
+    );
   }
 
-  // 15 Shared Woodland Tiles: Twin-Face Equivalence Rule (both sideA and sideB valid at home slot with rotSteps === 0)
+  if (outcome.zones.length === 3 && Z3_CELLS.has(key)) {
+    if (z3State === 'A') {
+      return tileHomeR === boardR && tileHomeC === boardC && shownSide === 'A';
+    }
+    const req = Z3_SIDE_B_REQUIRED_TILE[key];
+    return (
+      Boolean(req) &&
+      tileHomeR === req.r &&
+      tileHomeC === req.c &&
+      shownSide === 'B'
+    );
+  }
+
+  // Z_shared Twin-Face Equivalence Rule: both Side A and Side B are valid at home (r, c) with rotSteps === 0
   return tileHomeR === boardR && tileHomeC === boardC;
 }
 
 /**
- * Dynamically computes the subset of the 4 complete outcomes compatible with all tiles currently resting on the board.
+ * Dynamically computes the subset of allowedOutcomes compatible with ALL tiles currently resting on the board.
  */
 export function getCompatibleOutcomes(
   placedTiles: readonly Pick<
     PlacedTile,
     'boardR' | 'boardC' | 'homeR' | 'homeC' | 'side' | 'rotSteps'
-  >[]
+  >[],
+  allowedOutcomes: readonly OutcomeDefinition[] = ALL_OUTCOMES
 ): OutcomeDefinition[] {
-  return ALL_OUTCOMES.filter((outcome) =>
+  return allowedOutcomes.filter((outcome) =>
     placedTiles.every((p) =>
       isPlacementValidForOutcome(
         outcome,
@@ -194,7 +242,9 @@ export function getCompatibleOutcomes(
 }
 
 /**
- * Validates dropping a candidate tile onto board cell (boardR, boardC) given existing resting board tiles.
+ * Validates dropping a candidate tile onto board cell (boardR, boardC) given existing resting board tiles
+ * and the active puzzle's allowed outcome set.
+ * Accepts iff rotSteps === 0 AND compatibleOutcomes.length > 0.
  */
 export function validateCandidatePlacement(
   existingPlacedTiles: readonly Pick<
@@ -208,15 +258,16 @@ export function validateCandidatePlacement(
     homeC: number;
     side: TileSide;
     rotSteps: RotSteps;
-  }
+  },
+  allowedOutcomes: readonly OutcomeDefinition[] = ALL_OUTCOMES
 ): { valid: boolean; compatibleOutcomes: OutcomeDefinition[] } {
   if (candidate.rotSteps !== 0) {
     return { valid: false, compatibleOutcomes: [] };
   }
-  const compatibleOutcomes = getCompatibleOutcomes([
-    ...existingPlacedTiles,
-    candidate,
-  ]);
+  const compatibleOutcomes = getCompatibleOutcomes(
+    [...existingPlacedTiles, candidate],
+    allowedOutcomes
+  );
   return {
     valid: compatibleOutcomes.length > 0,
     compatibleOutcomes,
@@ -278,14 +329,8 @@ export function getSupportedOpenPockets(
   const first = rawPockets[0];
   const last = rawPockets[m - 1];
 
-  // Outer funnel bounds:
-  // If v_1 === 0, left V-rail extends up-left to cx0 - 5.15 * h.
-  // If v_1 > 0, (4, v_1 - 1) is already occupied at top-left rim; its ridge peak sits at cx0 + (v_1 - 5) * h.
   const outerLeftX =
     first.v === 0 ? cx0 - 5.15 * h : cx0 + (first.v - 5) * h;
-
-  // By symmetry: if u_m === 0, right V-rail extends up-right to cx0 + 5.15 * h.
-  // If u_m > 0, (u_m - 1, 4) is occupied at top-right rim; its ridge peak sits at cx0 + (5 - u_m) * h.
   const outerRightX =
     last.u === 0 ? cx0 + 5.15 * h : cx0 + (5 - last.u) * h;
 
@@ -329,8 +374,6 @@ export function resolveTargetPocketForDropX(
     }
   }
 
-  // Within chosen pocket's basin, the ±45° V-trough terrain for tile centers satisfies:
-  // Y_terrain(X) = chosen.y - |X - chosen.x|
   const contactX = clampedDropX;
   const contactY = chosen.y - Math.abs(clampedDropX - chosen.x);
 
@@ -343,7 +386,7 @@ export function resolveTargetPocketForDropX(
 }
 
 /**
- * Builds the piecewise-linear ±45° upper terrain polyline (for tile centers, or shifted by +h in Y for visual top-edge highlight).
+ * Builds the piecewise-linear ±45° upper terrain polyline.
  */
 export function getUpperTerrainPoints(
   pockets: readonly VPocket[]
@@ -374,7 +417,7 @@ export function getUpperTerrainPoints(
 /**
  * Returns all Field tiles whose CURRENTLY DISPLAYED face (`ft.side`) can legally be placed
  * into at least one currently supported open V-pocket (at rotSteps = 0) without violating
- * any compatible outcome. Tiles whose valid face is hidden on their back side are excluded.
+ * any compatible outcome of the active puzzle.
  */
 export function findPlayableFieldTiles(
   placedTiles: readonly Pick<
@@ -382,21 +425,26 @@ export function findPlayableFieldTiles(
     'boardR' | 'boardC' | 'homeR' | 'homeC' | 'side' | 'rotSteps'
   >[],
   fieldTiles: readonly FieldTile[],
-  openPockets: readonly Pick<VPocket, 'r' | 'c'>[]
+  openPockets: readonly Pick<VPocket, 'r' | 'c'>[],
+  allowedOutcomes: readonly OutcomeDefinition[] = ALL_OUTCOMES
 ): FieldTile[] {
   if (openPockets.length === 0 || fieldTiles.length === 0) return [];
 
   return fieldTiles.filter((ft) =>
     openPockets.some(
       (pocket) =>
-        validateCandidatePlacement(placedTiles, {
-          boardR: pocket.r,
-          boardC: pocket.c,
-          homeR: ft.homeR,
-          homeC: ft.homeC,
-          side: ft.side,
-          rotSteps: 0,
-        }).valid
+        validateCandidatePlacement(
+          placedTiles,
+          {
+            boardR: pocket.r,
+            boardC: pocket.c,
+            homeR: ft.homeR,
+            homeC: ft.homeC,
+            side: ft.side,
+            rotSteps: 0,
+          },
+          allowedOutcomes
+        ).valid
     )
   );
 }

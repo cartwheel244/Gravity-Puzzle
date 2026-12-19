@@ -82,7 +82,7 @@ export const DiscoveredDialog: React.FC<DiscoveredDialogProps> = ({
               id="discovered-outcomes-title"
               className="font-display text-lg font-bold text-amber-100"
             >
-              {puzzleName} Archive ({discoveredIds.size} / 4)
+              {puzzleName} Archive ({discoveredIds.size} / {outcomes.length})
             </h1>
           </div>
           <button
@@ -97,9 +97,9 @@ export const DiscoveredDialog: React.FC<DiscoveredDialogProps> = ({
         </div>
 
         <p className="text-xs text-[#cbb597] mt-3 leading-relaxed">
-          This puzzle conceals four distinct coherent scenes within its 25
-          double-sided tiles. Complete each branch of the puzzle to unlock all
-          four outcomes.
+          This puzzle conceals {outcomes.length} distinct coherent scenes within
+          its 25 double-sided tiles. Complete each allowed branch of the puzzle
+          to unlock all {outcomes.length} outcomes.
         </p>
 
         <div className="mt-4 space-y-2.5">
@@ -130,14 +130,19 @@ export const DiscoveredDialog: React.FC<DiscoveredDialogProps> = ({
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={[
-                          'font-display text-sm font-bold',
-                          unlocked ? 'text-amber-100' : 'text-[#bda485]',
-                        ].join(' ')}
-                      >
-                        {outcome.title}
-                      </span>
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#18100a] border border-[#3e2a1a] text-amber-300/90 shrink-0">
+                          {outcome.code}
+                        </span>
+                        <span
+                          className={[
+                            'font-display text-sm font-bold truncate',
+                            unlocked ? 'text-amber-100' : 'text-[#bda485]',
+                          ].join(' ')}
+                        >
+                          {outcome.title}
+                        </span>
+                      </div>
                       <span
                         className={[
                           'text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0',
@@ -172,7 +177,7 @@ export const DiscoveredDialog: React.FC<DiscoveredDialogProps> = ({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-950/45 hover:bg-red-900/60 border border-red-500/35 text-xs font-medium text-red-200 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Reset to 0 / 4
+            Reset to 0 / {outcomes.length}
           </button>
 
           <button

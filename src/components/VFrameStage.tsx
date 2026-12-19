@@ -34,6 +34,7 @@ export interface VFrameStageProps {
   selectedBoardUvKey: string | null;
   completedOutcome: OutcomeDefinition | null;
   discoveredCount: number;
+  totalOutcomes: number;
   frontPreviewUrl: string | null;
   showReferenceOverlay: boolean;
   isTouchUI?: boolean;
@@ -60,6 +61,7 @@ export const VFrameStage: React.FC<VFrameStageProps> = ({
   selectedBoardUvKey,
   completedOutcome,
   discoveredCount,
+  totalOutcomes,
   frontPreviewUrl,
   showReferenceOverlay,
   isTouchUI = false,
@@ -600,7 +602,9 @@ export const VFrameStage: React.FC<VFrameStageProps> = ({
               >
                 <Eye className="w-3.5 h-3.5 text-amber-300" />
                 <span>{completedOutcome.title}</span>
-                <span className="text-amber-300/80">• {discoveredCount} / 4</span>
+                <span className="text-amber-300/80">
+                  • {discoveredCount} / {totalOutcomes}
+                </span>
               </button>
             </div>
           ) : (
@@ -615,7 +619,7 @@ export const VFrameStage: React.FC<VFrameStageProps> = ({
                 </span>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-amber-200/90 bg-[#3a2718] px-2.5 py-0.5 rounded-full border border-amber-500/30">
-                    Discovered: {discoveredCount} / 4
+                    Discovered: {discoveredCount} / {totalOutcomes}
                   </span>
                   <button
                     type="button"

@@ -1,21 +1,20 @@
 export type TileSide = 'A' | 'B';
 export type RotSteps = 0 | 1 | 2 | 3;
 
-export type CenterState = 'EGG_CENTER' | 'OWL_CENTER';
-export type CanopyState = 'WOODLAND_CANOPY' | 'DRAGON_CANOPY';
+export type ZoneState = 'A' | 'B';
+export type ZoneCount = 2 | 3;
+export type OutcomeTuple =
+  | readonly [ZoneState, ZoneState]
+  | readonly [ZoneState, ZoneState, ZoneState];
 
-export type OutcomeId =
-  | 'UNHATCHED_EGG'
-  | 'HATCHING_OWL'
-  | 'GUARDIAN_DRAGON'
-  | 'OWL_AND_DRAGON';
+export type OutcomeId = string;
 
 export interface OutcomeDefinition {
   id: OutcomeId;
+  code: string; // e.g. "(A,A)" or "O1(A,A,A)"
   title: string;
   subtitle: string;
-  centerState: CenterState;
-  canopyState: CanopyState;
+  zones: OutcomeTuple; // [Z1State, Z2State] or [Z1State, Z2State, Z3State]
 }
 
 export interface TileArtwork {

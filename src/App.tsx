@@ -4,6 +4,7 @@ import {
   cellScreenCenter,
   createShuffledGame,
   findPlayableFieldTiles,
+  getCompatibleOutcomes,
   getSupportedOpenPockets,
   normalizeRotSteps,
   resolveTargetPocketForDropX,
@@ -114,13 +115,16 @@ interface ActiveFlightState {
   phaseStartTime: number;
 }
 
-function loadDiscoveredOutcomes(storageKey: string): Set<OutcomeId> {
+function loadDiscoveredOutcomes(
+  storageKey: string,
+  validOutcomes: readonly OutcomeDefinition[]
+): Set<OutcomeId> {
   try {
     const raw = localStorage.getItem(storageKey);
     if (!raw) return new Set<OutcomeId>();
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return new Set<OutcomeId>();
-    const validIds = new Set<OutcomeId>(ALL_OUTCOMES.map((o) => o.id));
+    const validIds = new Set<OutcomeId>(validOutcomes.map((o) => o.id));
     return new Set(
       parsed.filter((item): item is OutcomeId =>
         validIds.has(item as OutcomeId)
@@ -166,6 +170,16 @@ export const App: React.FC = () => {
   const [usingFallback, setUsingFallback] = useState(false);
   const [isCustomLoaded, setIsCustomLoaded] = useState(false);
 
+  const activeOutcomes = useMemo<readonly OutcomeDefinition[]>(
+    () => (isCustomLoaded ? ALL_OUTCOMES : activePuzzleEntry.outcomes),
+    [isCustomLoaded, activePuzzleEntry]
+  );
+  const activeOutcomesRef =
+    useRef<readonly OutcomeDefinition[]>(activeOutcomes);
+  useEffect(() => {
+    activeOutcomesRef.current = activeOutcomes;
+  }, [activeOutcomes]);
+
   const [placedTiles, setPlacedTiles] = useState<PlacedTile[]>([]);
   const placedTilesRef = useRef<PlacedTile[]>([]);
   useEffect(() => {
@@ -176,15 +190,21 @@ export const App: React.FC = () => {
   const [completedOutcome, setCompletedOutcome] =
     useState<OutcomeDefinition | null>(null);
   const [discoveredIds, setDiscoveredIds] = useState<Set<OutcomeId>>(() =>
-    loadDiscoveredOutcomes(PUZZLE_LIBRARY[0].discoveredStorageKey)
+    loadDiscoveredOutcomes(
+      activePuzzleEntry.discoveredStorageKey,
+      activePuzzleEntry.outcomes
+    )
   );
 
-  // Sync discovered outcomes whenever the active puzzle's storage key changes
+  // Sync discovered outcomes whenever the active puzzle changes
   useEffect(() => {
     setDiscoveredIds(
-      loadDiscoveredOutcomes(activePuzzleEntry.discoveredStorageKey)
+      loadDiscoveredOutcomes(
+        activePuzzleEntry.discoveredStorageKey,
+        activePuzzleEntry.outcomes
+      )
     );
-  }, [activePuzzleEntry.discoveredStorageKey]);
+  }, [activePuzzleEntry.discoveredStorageKey, activePuzzleEntry.outcomes]);
 
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [globalFlipWaveId, setGlobalFlipWaveId] = useState(0);
@@ -344,11 +364,13 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  // Initial load of default library puzzle (Winter Village)
+  // Initial load of default library puzzle
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const defaultEntry = PUZZLE_LIBRARY[0];
+      const defaultEntry =
+        PUZZLE_LIBRARY.find((p) => p.id === DEFAULT_PUZZLE_ID) ||
+        PUZZLE_LIBRARY[0];
       setIsArtworkLoading(true);
       const {
         tiles,
@@ -742,14 +764,19 @@ export const App: React.FC = () => {
       const remainingBoard = placedTilesRef.current.filter(
         (pt) => pt.tileId !== curr.tileId
       );
-      const validation = validateCandidatePlacement(remainingBoard, {
-        boardR: pocket.r,
-        boardC: pocket.c,
-        homeR: curr.homeR,
-        homeC: curr.homeC,
-        side: curr.side,
-        rotSteps: curr.rotSteps,
-      });
+      const allowedOutcomes = activeOutcomesRef.current;
+      const validation = validateCandidatePlacement(
+        remainingBoard,
+        {
+          boardR: pocket.r,
+          boardC: pocket.c,
+          homeR: curr.homeR,
+          homeC: curr.homeC,
+          side: curr.side,
+          rotSteps: curr.rotSteps,
+        },
+        allowedOutcomes
+      );
 
       if (validation.valid) {
         woodAudio.playSettleClack();
@@ -774,11 +801,8 @@ export const App: React.FC = () => {
 
         if (updatedBoard.length === 25) {
           const entry = activePuzzleEntryRef.current;
-          const matchedId =
-            validation.compatibleOutcomes[0]?.id || ALL_OUTCOMES[0].id;
           const unveiled =
-            entry.outcomes.find((o) => o.id === matchedId) ||
-            entry.outcomes[0];
+            validation.compatibleOutcomes[0] || allowedOutcomes[0];
           setCompletedOutcome(unveiled);
           setDiscoveredIds((prev) => {
             const next = new Set(prev);
@@ -1455,7 +1479,8 @@ export const App: React.FC = () => {
     const playable = findPlayableFieldTiles(
       effectivePlacedTilesForPhysics,
       fieldTiles,
-      openPockets
+      openPockets,
+      activeOutcomes
     );
     if (playable.length === 0) {
       // No currently face-up field tile fits an open pocket: gently nudge "Flip All Field Tiles"
@@ -1492,6 +1517,7 @@ export const App: React.FC = () => {
     fieldTiles,
     effectivePlacedTilesForPhysics,
     openPockets,
+    activeOutcomes,
     hintedTileId,
     announce,
   ]);
@@ -1717,8 +1743,12 @@ export const App: React.FC = () => {
     setDiscoveredIds(empty);
     saveDiscoveredOutcomes(activePuzzleEntry.discoveredStorageKey, empty);
     woodAudio.playRotate();
-    announce('Discovered outcomes reset to 0 of 4.');
-  }, [activePuzzleEntry.discoveredStorageKey, announce]);
+    announce(`Discovered outcomes reset to 0 of ${activeOutcomes.length}.`);
+  }, [
+    activePuzzleEntry.discoveredStorageKey,
+    activeOutcomes.length,
+    announce,
+  ]);
 
   const handleRestoreDefaultArtwork = useCallback(async () => {
     const entry =
@@ -1737,6 +1767,16 @@ export const App: React.FC = () => {
   );
 
   const restingBoardCount = effectivePlacedTilesForPhysics.length;
+  const totalOutcomes = activeOutcomes.length;
+  const compatibleOutcomes = useMemo(
+    () =>
+      getCompatibleOutcomes(effectivePlacedTilesForPhysics, activeOutcomes),
+    [effectivePlacedTilesForPhysics, activeOutcomes]
+  );
+  const compatibleOutcomeIds = useMemo(
+    () => new Set(compatibleOutcomes.map((o) => o.id)),
+    [compatibleOutcomes]
+  );
   const boardTileSize = stageGeom.tileSize;
   const selectedBoardUvKey =
     heldTile && !heldTile.liftedFromBoard && heldTile.origin.type === 'board'
@@ -1801,7 +1841,7 @@ export const App: React.FC = () => {
                 <h1 className="font-display text-sm sm:text-lg font-bold tracking-wider text-amber-100 leading-none">
                   Gravity Puzzle
                 </h1>
-                <p className="text-[10px] text-[#ab9071] tracking-wide hidden sm:block mt-0.5">
+                <p className="text-[10px] text-[#ab9071] tracking-wide hidden sm:block xl:whitespace-nowrap mt-0.5">
                   A Multi-Outcome Puzzle with Double-Sided Tiles
                 </p>
               </div>
@@ -1830,7 +1870,7 @@ export const App: React.FC = () => {
                 <Award className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                 <span className="hidden sm:inline">Discovered:</span>
                 <span className="font-semibold text-amber-300 tabular-nums">
-                  {discoveredIds.size}/4
+                  {discoveredIds.size}/{totalOutcomes}
                 </span>
               </button>
 
@@ -1893,7 +1933,7 @@ export const App: React.FC = () => {
                     handleSelectLibraryPuzzle(val);
                   }
                 }}
-                className="w-full sm:w-auto appearance-none bg-transparent pl-2 pr-7 py-1.5 text-xs leading-4 font-semibold text-amber-50 truncate focus:outline-none cursor-pointer"
+                className="w-full sm:w-auto appearance-none bg-transparent pl-2.5 pr-8 py-1.5 text-xs leading-4 font-semibold text-amber-50 truncate focus:outline-none cursor-pointer"
                 title={`Choose from ${PUZZLE_LIBRARY.length} built-in puzzles or load your own`}
               >
                 {PUZZLE_LIBRARY.map((entry) => (
@@ -2015,6 +2055,76 @@ export const App: React.FC = () => {
             </button>
           </div>
         </div>
+
+        {/* Live Dynamic Outcome Filtering HUD Strip — Updates on Every Tile Drop & Lift */}
+        <div
+          aria-label="Reachable Outcomes Live HUD"
+          className="max-w-[1600px] mx-auto mt-1.5 pt-1.5 border-t border-[#2f1f13]/90 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+        >
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#b69a79] shrink-0 mr-0.5">
+            Reachable ({compatibleOutcomes.length}/{totalOutcomes}):
+          </span>
+          {activeOutcomes.map((outcome) => {
+            const isReachable = compatibleOutcomeIds.has(outcome.id);
+            const isLockedBranch =
+              isReachable && compatibleOutcomes.length === 1;
+            const isUnlockedInArchive = discoveredIds.has(outcome.id);
+            return (
+              <div
+                key={outcome.id}
+                data-outcome-id={outcome.id}
+                data-reachable={isReachable ? 'true' : 'false'}
+                title={`${outcome.code} ${outcome.title} — ${
+                  isReachable
+                    ? isLockedBranch
+                      ? 'Active target branch'
+                      : 'Reachable from current board'
+                    : 'Pruned by placed zone tiles (lift top-edge tile to reopen)'
+                }`}
+                className={[
+                  'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[10px] sm:text-[11px] whitespace-nowrap shrink-0 transition-all duration-200',
+                  isLockedBranch
+                    ? 'bg-amber-500/20 border-amber-400/80 text-amber-100 shadow-[0_0_10px_rgba(245,158,11,0.25)]'
+                    : isReachable
+                      ? 'bg-[#25180e] border-amber-500/40 text-[#f1dfc5]'
+                      : 'bg-[#140d08]/70 border-[#2a1c12] text-[#6d5841] opacity-55',
+                ].join(' ')}
+              >
+                <span
+                  className={[
+                    'w-1.5 h-1.5 rounded-full shrink-0 transition-colors',
+                    isLockedBranch
+                      ? 'bg-amber-300 shadow-[0_0_6px_rgba(252,211,77,0.95)]'
+                      : isReachable
+                        ? 'bg-emerald-400 shadow-[0_0_5px_rgba(52,211,153,0.75)]'
+                        : 'bg-[#4b3826]',
+                  ].join(' ')}
+                />
+                <span className="font-mono text-[9.5px] sm:text-[10px] font-semibold text-amber-300/90">
+                  {outcome.code}
+                </span>
+                <span
+                  className={[
+                    'font-medium max-w-[130px] sm:max-w-[210px] truncate',
+                    !isReachable ? 'line-through decoration-[#6d5841]/80' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  {outcome.title}
+                </span>
+                {isUnlockedInArchive && (
+                  <span
+                    className="text-[9px] text-amber-300/85"
+                    aria-label="Previously discovered"
+                  >
+                    ★
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </header>
 
       {/* Main Responsive Stage: Portrait Phone Split (V-Frame Top / 2-Page Touch Tray Bottom) & Desktop Two-Column */}
@@ -2058,6 +2168,7 @@ export const App: React.FC = () => {
                 selectedBoardUvKey={selectedBoardUvKey}
                 completedOutcome={completedOutcome}
                 discoveredCount={discoveredIds.size}
+                totalOutcomes={totalOutcomes}
                 frontPreviewUrl={frontPreviewUrl}
                 showReferenceOverlay={showReferenceOverlay}
                 isTouchUI={isTouchUI}
@@ -2246,7 +2357,7 @@ export const App: React.FC = () => {
       <DiscoveredDialog
         isOpen={isArchiveDialogOpen}
         puzzleName={isCustomLoaded ? 'Custom Puzzle' : activePuzzleEntry.name}
-        outcomes={activePuzzleEntry.outcomes}
+        outcomes={activeOutcomes}
         discoveredIds={discoveredIds}
         onClose={() => setIsArchiveDialogOpen(false)}
         onResetDiscovered={handleResetDiscovered}
