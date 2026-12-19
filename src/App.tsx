@@ -20,6 +20,7 @@ import {
   type PuzzleLibraryEntry,
 } from './data/puzzleLibrary';
 import { woodAudio } from './engine/woodAudio';
+import { initNativeChrome } from './engine/haptics';
 import type {
   DropResolution,
   FieldTile,
@@ -33,7 +34,7 @@ import type {
   VPocket,
 } from './types/puzzle';
 import { VFrameStage, type StageGeometry } from './components/VFrameStage';
-import { FieldTray } from './components/FieldTray';
+import { FieldTray, type TouchTapMode } from './components/FieldTray';
 import { DiamondTile } from './components/DiamondTile';
 import { LoadJpegsDialog } from './components/LoadJpegsDialog';
 import { DiscoveredDialog } from './components/DiscoveredDialog';
@@ -53,6 +54,7 @@ import {
 
 interface ActiveDragState {
   pointerId: number;
+  pointerType: string;
   tileId: string;
   homeR: number;
   homeC: number;
@@ -198,6 +200,21 @@ export const App: React.FC = () => {
   const [hintedTileId, setHintedTileId] = useState<string | null>(null);
   const [nudgeFlipAll, setNudgeFlipAll] = useState(false);
   const nudgeTimerRef = useRef<number | null>(null);
+  const [isTouchUI, setIsTouchUI] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(pointer: coarse)').matches ||
+        window.innerWidth < 1024
+      : false
+  );
+  const [touchTapMode, setTouchTapMode] = useState<TouchTapMode>('rotate');
+  const touchTapModeRef = useRef<TouchTapMode>('rotate');
+  useEffect(() => {
+    touchTapModeRef.current = touchTapMode;
+  }, [touchTapMode]);
+  const [lastReturnedSlotIndex, setLastReturnedSlotIndex] = useState<
+    number | null
+  >(null);
+  const fieldTraySectionRef = useRef<HTMLElement | null>(null);
   const [activeDrag, setActiveDrag] = useState<ActiveDragState | null>(null);
   const activeDragRef = useRef<ActiveDragState | null>(null);
   useEffect(() => {
@@ -311,7 +328,23 @@ export const App: React.FC = () => {
     [startFreshShuffledGame, announce]
   );
 
-  // Initial load of default library puzzle (Color Woodland)
+  // Initialize native Android StatusBar & monitor touch/mobile UI mode
+  useEffect(() => {
+    void initNativeChrome();
+    const mq = window.matchMedia('(pointer: coarse)');
+    const updateTouch = () => {
+      setIsTouchUI(mq.matches || window.innerWidth < 1024);
+    };
+    updateTouch();
+    mq.addEventListener('change', updateTouch);
+    window.addEventListener('resize', updateTouch);
+    return () => {
+      mq.removeEventListener('change', updateTouch);
+      window.removeEventListener('resize', updateTouch);
+    };
+  }, []);
+
+  // Initial load of default library puzzle (Winter Village)
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -965,6 +998,7 @@ export const App: React.FC = () => {
           preferredSlotIndex !== undefined &&
           !occupiedSlots.has(preferredSlotIndex)
         ) {
+          setLastReturnedSlotIndex(preferredSlotIndex);
           return [
             ...withoutSelf,
             {
@@ -985,6 +1019,7 @@ export const App: React.FC = () => {
           tile.origin.type === 'field'
         ) {
           const originSlot = tile.origin.slotIndex;
+          setLastReturnedSlotIndex(preferredSlotIndex);
           return withoutSelf
             .map((f) =>
               f.slotIndex === preferredSlotIndex
@@ -1009,6 +1044,7 @@ export const App: React.FC = () => {
             break;
           }
         }
+        setLastReturnedSlotIndex(firstOpen);
         return [
           ...withoutSelf,
           {
@@ -1049,6 +1085,7 @@ export const App: React.FC = () => {
       }
       setActiveDrag({
         pointerId: e.pointerId,
+        pointerType: e.pointerType || 'mouse',
         tileId: tile.tileId,
         homeR: tile.homeR,
         homeC: tile.homeC,
@@ -1098,6 +1135,7 @@ export const App: React.FC = () => {
       }
       setActiveDrag({
         pointerId: e.pointerId,
+        pointerType: e.pointerType || 'mouse',
         tileId: tile.tileId,
         homeR: tile.homeR,
         homeC: tile.homeC,
@@ -1156,11 +1194,16 @@ export const App: React.FC = () => {
       const dx = e.clientX - currDrag.startClientX;
       const dy = e.clientY - currDrag.startClientY;
       const dist = Math.hypot(dx, dy);
-      const nowDragging = currDrag.isDragging || dist > 5;
+      const threshold = currDrag.pointerType === 'touch' ? 7 : 5;
+      const nowDragging = currDrag.isDragging || dist > threshold;
 
       if (nowDragging && heldTileRef.current) {
         setHeldTile(null);
       }
+
+      // Lift tile slightly above fingertip on touch screens so thumb doesn't occlude artwork & drop pocket
+      const touchLiftY =
+        nowDragging && currDrag.pointerType === 'touch' ? -46 : 0;
 
       setActiveDrag((prev) => {
         if (!prev) return null;
@@ -1168,7 +1211,7 @@ export const App: React.FC = () => {
           ...prev,
           isDragging: nowDragging,
           currentClientX: e.clientX - prev.grabOffsetX,
-          currentClientY: e.clientY - prev.grabOffsetY,
+          currentClientY: e.clientY - prev.grabOffsetY + touchLiftY,
         };
       });
     };
@@ -1178,29 +1221,44 @@ export const App: React.FC = () => {
       if (!currDrag || e.pointerId !== currDrag.pointerId) return;
 
       if (!currDrag.isDragging) {
-        // Pure click (< 5px movement): rotate Field tile +90° clockwise without selecting/holding it
+        // Pure tap/click: either rotate +90° clockwise OR flip 180° (when mobile Tap: Flip mode is active), without leaving tile selected
         setActiveDrag(null);
         setHeldTile(null);
 
         if (currDrag.origin.type === 'field') {
-          woodAudio.playRotate();
-          const nextVisual = currDrag.visualRotSteps + 1;
-          const nextRot = normalizeRotSteps(nextVisual);
-          setFieldTiles((prev) =>
-            prev.map((ft) =>
-              ft.tileId === currDrag.tileId
-                ? { ...ft, visualRotSteps: nextVisual, rotSteps: nextRot }
-                : ft
-            )
-          );
-          announce('Tile rotated 90 degrees clockwise.');
+          if (touchTapModeRef.current === 'flip') {
+            woodAudio.playFlip();
+            const nextSide: TileSide = currDrag.side === 'A' ? 'B' : 'A';
+            setFieldTiles((prev) =>
+              prev.map((ft) =>
+                ft.tileId === currDrag.tileId ? { ...ft, side: nextSide } : ft
+              )
+            );
+            setHintedTileId((prev) =>
+              prev === currDrag.tileId ? null : prev
+            );
+            announce('Tile flipped to opposite side.');
+          } else {
+            woodAudio.playRotate();
+            const nextVisual = currDrag.visualRotSteps + 1;
+            const nextRot = normalizeRotSteps(nextVisual);
+            setFieldTiles((prev) =>
+              prev.map((ft) =>
+                ft.tileId === currDrag.tileId
+                  ? { ...ft, visualRotSteps: nextVisual, rotSteps: nextRot }
+                  : ft
+              )
+            );
+            announce('Tile rotated 90 degrees clockwise.');
+          }
         }
         return;
       }
 
-      // Drag finished! Determine release zone:
+      // Drag finished! Use the visual floating tile center (including touch finger-lift offset) for drop targeting:
+      const touchLiftY = currDrag.pointerType === 'touch' ? -46 : 0;
       const releaseCenterX = e.clientX - currDrag.grabOffsetX;
-      const releaseCenterY = e.clientY - currDrag.grabOffsetY;
+      const releaseCenterY = e.clientY - currDrag.grabOffsetY + touchLiftY;
 
       if (
         !completedOutcome &&
@@ -1219,11 +1277,22 @@ export const App: React.FC = () => {
         return;
       }
 
+      // Return dragged top-edge Board tile to Field tray in BOTH portrait (below stage) and desktop (right of stage) layouts!
+      const trayRect = fieldTraySectionRef.current?.getBoundingClientRect();
       const stageRect = stageElRef.current?.getBoundingClientRect();
+      const droppedOverTray =
+        trayRect &&
+        e.clientX >= trayRect.left - 12 &&
+        e.clientX <= trayRect.right + 12 &&
+        e.clientY >= trayRect.top - 12 &&
+        e.clientY <= trayRect.bottom + 24;
+      const droppedPastStage =
+        stageRect &&
+        (e.clientX > stageRect.right || e.clientY > stageRect.bottom);
+
       if (
         currDrag.origin.type === 'board' &&
-        stageRect &&
-        e.clientX > stageRect.right
+        (droppedOverTray || droppedPastStage)
       ) {
         placeTileIntoFieldSlot(currDrag);
         return;
@@ -1710,26 +1779,26 @@ export const App: React.FC = () => {
   ]);
 
   return (
-    <div className="min-h-dvh lg:h-dvh w-full flex flex-col bg-[#150f0a] text-[#f3e7d3] overflow-x-hidden lg:overflow-hidden">
+    <div className="h-dvh w-full flex flex-col bg-[#150f0a] text-[#f3e7d3] overflow-hidden safe-top safe-bottom">
       {/* Screen-reader polite status live region */}
       <div className="sr-only-live" aria-live="polite">
         {liveAnnouncement}
       </div>
 
-      {/* Top Craftsman Workbench Header & Non-Spoiler Controls */}
-      <header className="shrink-0 px-4 py-2.5 border-b border-[#342316] bg-[linear-gradient(180deg,#23170f_0%,#19100a_100%)] shadow-md z-30">
-        <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-          {/* Brand Emblem & Placed Counter */}
-          <div className="flex items-center gap-3.5">
-            <div className="flex items-center gap-2.5">
+      {/* Top Craftsman Header — Compact 2-Row Thumb Bar on Phones, Single-Row on Desktop */}
+      <header className="shrink-0 px-2.5 sm:px-4 py-1.5 sm:py-2.5 border-b border-[#342316] bg-[linear-gradient(180deg,#23170f_0%,#19100a_100%)] shadow-md z-30">
+        <div className="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-1.5 lg:gap-3">
+          {/* Row 1 on Mobile / Left Cluster on Desktop: Brand + Placed + Discovered + Mobile Utility Icons */}
+          <div className="flex items-center justify-between lg:justify-start gap-2 sm:gap-3.5">
+            <div className="flex items-center gap-2">
               <div
-                className="w-6 h-6 rounded-[3px] bg-gradient-to-br from-[#f5ebd6] to-[#cfa974] border border-amber-900/70 shadow-inner flex items-center justify-center shrink-0"
+                className="w-5 h-5 sm:w-6 sm:h-6 rounded-[3px] bg-gradient-to-br from-[#f5ebd6] to-[#cfa974] border border-amber-900/70 shadow-inner flex items-center justify-center shrink-0"
                 style={{ transform: 'rotate(-45deg)' }}
               >
-                <div className="w-2.5 h-2.5 border border-[#2a1a0e]" />
+                <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 border border-[#2a1a0e]" />
               </div>
               <div>
-                <h1 className="font-display text-base sm:text-lg font-bold tracking-wider text-amber-100 leading-none">
+                <h1 className="font-display text-sm sm:text-lg font-bold tracking-wider text-amber-100 leading-none">
                   Gravity Puzzle
                 </h1>
                 <p className="text-[10px] text-[#ab9071] tracking-wide hidden sm:block mt-0.5">
@@ -1738,38 +1807,77 @@ export const App: React.FC = () => {
               </div>
             </div>
 
-            <div className="h-5 w-px bg-[#3b2819] hidden sm:block" />
+            <div className="h-5 w-px bg-[#3b2819] hidden lg:block" />
 
-            {/* Strict Non-Spoiler Progress Pill */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#120b07] border border-[#442f1e] text-xs font-medium">
-              <span className="text-[#bca182]">Tiles Placed:</span>
-              <span className="font-semibold text-amber-300 tabular-nums">
-                {restingBoardCount} / 25
-              </span>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {/* Strict Non-Spoiler Progress Pill */}
+              <div className="inline-flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1 rounded-full bg-[#120b07] border border-[#442f1e] text-[11px] sm:text-xs font-medium">
+                <span className="text-[#bca182] hidden sm:inline">
+                  Tiles Placed:
+                </span>
+                <span className="font-semibold text-amber-300 tabular-nums">
+                  {restingBoardCount}/25
+                </span>
+              </div>
+
+              {/* Secret Outcomes Discovered Counter */}
+              <button
+                type="button"
+                onClick={() => setIsArchiveDialogOpen(true)}
+                className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 rounded-full bg-[#26190f] hover:bg-[#342315] border border-amber-500/30 text-[11px] sm:text-xs font-medium text-amber-200/90 transition cursor-pointer"
+                title="View discovered secret outcomes"
+              >
+                <Award className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span className="hidden sm:inline">Discovered:</span>
+                <span className="font-semibold text-amber-300 tabular-nums">
+                  {discoveredIds.size}/4
+                </span>
+              </button>
+
+              {/* Mobile-only compact Help & Sound icons on Row 1 */}
+              <button
+                type="button"
+                onClick={() => setIsHelpDialogOpen(true)}
+                aria-label="How to Play"
+                className="lg:hidden p-1.5 rounded-lg bg-[#271b11] active:bg-[#382718] border border-[#4e3521] text-amber-200 transition cursor-pointer"
+              >
+                <HelpCircle className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleSound}
+                aria-label={
+                  soundEnabled
+                    ? 'Mute wooden tile sounds'
+                    : 'Enable wooden tile sounds'
+                }
+                className={[
+                  'lg:hidden p-1.5 rounded-lg border transition cursor-pointer',
+                  soundEnabled
+                    ? 'bg-[#2a1c11] border-[#4e3521] text-amber-200'
+                    : 'bg-[#1a110a] border-[#332215] text-[#7f684f]',
+                ].join(' ')}
+              >
+                {soundEnabled ? (
+                  <Volume2 className="w-4 h-4" />
+                ) : (
+                  <VolumeX className="w-4 h-4" />
+                )}
+              </button>
             </div>
-
-            {/* Secret Outcomes Discovered Counter */}
-            <button
-              type="button"
-              onClick={() => setIsArchiveDialogOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#26190f] hover:bg-[#342315] border border-amber-500/30 text-xs font-medium text-amber-200/90 transition cursor-pointer"
-              title="View discovered secret outcomes"
-            >
-              <Award className="w-3.5 h-3.5 text-amber-400" />
-              <span>Discovered:</span>
-              <span className="font-semibold text-amber-300 tabular-nums">
-                {discoveredIds.size} / 4
-              </span>
-            </button>
           </div>
 
-          {/* Primary Action Toolbar */}
-          <div className="flex items-center gap-2 flex-wrap">
+          {/* Row 2 on Mobile / Right Action Toolbar on Desktop */}
+          <div className="flex items-center justify-between lg:justify-end gap-1.5 sm:gap-2">
             {/* Prominent Pre-Loaded Puzzle Library Selector */}
-            <div className="relative inline-flex items-center rounded-lg bg-gradient-to-b from-[#3d2815] to-[#27180c] hover:from-[#4a311a] hover:to-[#311f10] border border-amber-400/70 shadow-[0_0_16px_rgba(245,158,11,0.2)] transition">
-              <span className="pointer-events-none inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1.5 border-r border-amber-400/25 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+            <div className="relative flex-1 sm:flex-initial min-w-0 inline-flex items-center rounded-lg bg-gradient-to-b from-[#3d2815] to-[#27180c] hover:from-[#4a311a] hover:to-[#311f10] border border-amber-400/70 shadow-[0_0_16px_rgba(245,158,11,0.2)] transition">
+              <span className="pointer-events-none inline-flex items-center gap-1 pl-2 pr-1.5 py-1.5 border-r border-amber-400/25 text-[10px] font-bold uppercase tracking-wider text-amber-300 shrink-0">
                 <BookOpen className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                <span>Puzzles ({PUZZLE_LIBRARY.length})</span>
+                <span className="hidden xs:inline sm:inline">
+                  Puzzles ({PUZZLE_LIBRARY.length})
+                </span>
+                <span className="sm:hidden">({PUZZLE_LIBRARY.length})</span>
               </span>
               <label htmlFor="puzzle-library-select" className="sr-only">
                 Select Puzzle
@@ -1785,7 +1893,7 @@ export const App: React.FC = () => {
                     handleSelectLibraryPuzzle(val);
                   }
                 }}
-                className="appearance-none bg-transparent pl-2.5 pr-7 py-1.5 text-xs leading-4 font-semibold text-amber-50 focus:outline-none cursor-pointer"
+                className="w-full sm:w-auto appearance-none bg-transparent pl-2 pr-7 py-1.5 text-xs leading-4 font-semibold text-amber-50 truncate focus:outline-none cursor-pointer"
                 title={`Choose from ${PUZZLE_LIBRARY.length} built-in puzzles or load your own`}
               >
                 {PUZZLE_LIBRARY.map((entry) => (
@@ -1809,7 +1917,7 @@ export const App: React.FC = () => {
                   + Load New Puzzle…
                 </option>
               </select>
-              <ChevronDown className="pointer-events-none absolute right-2 w-3.5 h-3.5 text-amber-300" />
+              <ChevronDown className="pointer-events-none absolute right-1.5 w-3.5 h-3.5 text-amber-300" />
             </div>
 
             <button
@@ -1818,7 +1926,7 @@ export const App: React.FC = () => {
               aria-pressed={showReferenceOverlay}
               onClick={() => setShowReferenceOverlay((prev) => !prev)}
               className={[
-                'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-medium text-xs transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed',
+                'inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-lg border font-medium text-xs shrink-0 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed',
                 showReferenceOverlay
                   ? 'bg-amber-600/25 hover:bg-amber-600/35 border-amber-400/60 text-amber-100 shadow-[0_0_12px_rgba(245,158,11,0.2)]'
                   : 'bg-[#271b11] hover:bg-[#382718] border-[#4e3521] text-[#e7d4b8] hover:text-amber-100',
@@ -1834,7 +1942,8 @@ export const App: React.FC = () => {
               ) : (
                 <Eye className="w-3.5 h-3.5 text-amber-300/90" />
               )}
-              <span>Reference Image</span>
+              <span className="hidden sm:inline">Reference Image</span>
+              <span className="sm:hidden">Ref</span>
             </button>
 
             <button
@@ -1845,8 +1954,8 @@ export const App: React.FC = () => {
                 Boolean(completedOutcome)
               }
               onClick={handleRequestHint}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2e2212] hover:bg-[#423018] border border-amber-400/45 text-amber-200 hover:text-amber-100 font-medium text-xs transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-              title="Highlight a currently playable tile in the Field tray (H)"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#2e2212] hover:bg-[#423018] border border-amber-400/45 text-amber-200 hover:text-amber-100 font-medium text-xs shrink-0 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              title="Highlight a currently playable tile in the Field tray"
             >
               <Lightbulb className="w-3.5 h-3.5 text-amber-300" />
               <span>Hint</span>
@@ -1857,20 +1966,21 @@ export const App: React.FC = () => {
               disabled={fieldTiles.length === 0 || Boolean(flight)}
               onClick={handleFlipAllFieldTiles}
               className={[
-                'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:from-amber-600 active:to-amber-700 text-[#1b1108] font-semibold text-xs shadow-[0_2px_10px_rgba(245,158,11,0.28)] transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed',
+                'inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:from-amber-600 active:to-amber-700 text-[#1b1108] font-semibold text-xs shrink-0 shadow-[0_2px_10px_rgba(245,158,11,0.28)] transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed',
                 nudgeFlipAll ? 'hint-slot-glow ring-2 ring-amber-200' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
             >
               <FlipHorizontal2 className="w-3.5 h-3.5" />
-              <span>Flip All Field Tiles</span>
+              <span className="hidden sm:inline">Flip All Field Tiles</span>
+              <span className="sm:hidden">Flip All</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsHelpDialogOpen(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#271b11] hover:bg-[#382718] border border-[#4e3521] text-[#e7d4b8] hover:text-amber-100 font-medium text-xs transition cursor-pointer"
+              className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#271b11] hover:bg-[#382718] border border-[#4e3521] text-[#e7d4b8] hover:text-amber-100 font-medium text-xs transition cursor-pointer"
               title="Animated guide: how to play Gravity Puzzle"
             >
               <HelpCircle className="w-3.5 h-3.5 text-amber-300/90" />
@@ -1891,7 +2001,7 @@ export const App: React.FC = () => {
                   : 'Wooden clack audio: OFF'
               }
               className={[
-                'p-1.5 rounded-lg border text-xs transition cursor-pointer',
+                'hidden lg:inline-flex p-1.5 rounded-lg border text-xs transition cursor-pointer',
                 soundEnabled
                   ? 'bg-[#2a1c11] hover:bg-[#3a2718] border-[#4e3521] text-amber-200'
                   : 'bg-[#1a110a] hover:bg-[#271a10] border-[#332215] text-[#7f684f]',
@@ -1907,8 +2017,8 @@ export const App: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Two-Column Workbench Stage */}
-      <main className="flex-1 min-h-0 max-w-[1600px] w-full mx-auto p-3 flex flex-col lg:flex-row gap-3">
+      {/* Main Responsive Stage: Portrait Phone Split (V-Frame Top / 2-Page Touch Tray Bottom) & Desktop Two-Column */}
+      <main className="flex-1 min-h-0 max-w-[1600px] w-full mx-auto p-1.5 sm:p-3 flex flex-col lg:flex-row gap-1.5 sm:gap-3">
         {isArtworkLoading ? (
           <div className="w-full flex-1 flex items-center justify-center">
             <div className="text-center space-y-2">
@@ -1923,10 +2033,10 @@ export const App: React.FC = () => {
           </div>
         ) : (
           <>
-            {/* Left / Center: Vertical V-Frame Stand */}
+            {/* Top (Portrait Phone) / Left (Desktop): Vertical V-Frame Stand */}
             <section
               aria-label="Vertical V-Frame Puzzle Board"
-              className="w-full lg:w-[48%] xl:w-[46%] h-[540px] sm:h-[620px] lg:h-full shrink-0"
+              className="w-full flex-[1.14] min-h-0 lg:flex-none lg:w-[48%] xl:w-[46%] lg:h-full"
             >
               <VFrameStage
                 tilesArtwork={tilesArtwork}
@@ -1950,6 +2060,7 @@ export const App: React.FC = () => {
                 discoveredCount={discoveredIds.size}
                 frontPreviewUrl={frontPreviewUrl}
                 showReferenceOverlay={showReferenceOverlay}
+                isTouchUI={isTouchUI}
                 onGeometryChange={handleGeometryChange}
                 onBoardTilePointerDown={handleBoardTilePointerDown}
                 onHoverTile={setHoveredTileId}
@@ -1960,10 +2071,11 @@ export const App: React.FC = () => {
               />
             </section>
 
-            {/* Right: Organized 24-Slot Diamond Field Tray */}
+            {/* Bottom (Portrait Phone) / Right (Desktop): Organized Diamond Field Tray */}
             <section
+              ref={fieldTraySectionRef}
               aria-label="Diamond Field Tile Tray"
-              className="w-full lg:flex-1 min-h-[460px] lg:min-h-0 lg:h-full"
+              className="w-full flex-1 min-h-0 lg:h-full"
             >
               <FieldTray
                 tilesArtwork={tilesArtwork}
@@ -1983,6 +2095,10 @@ export const App: React.FC = () => {
                   null
                 }
                 globalFlipWaveId={globalFlipWaveId}
+                isTouchUI={isTouchUI}
+                touchTapMode={touchTapMode}
+                lastReturnedSlotIndex={lastReturnedSlotIndex}
+                onTouchTapModeChange={setTouchTapMode}
                 onFieldTilePointerDown={handleFieldTilePointerDown}
                 onFlipFieldTile={flipFieldTileBySlot}
                 onEmptySlotClick={(slotIndex) => {
@@ -2006,8 +2122,8 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      {/* Compact Controls Hint Bar */}
-      <footer className="shrink-0 px-4 py-1.5 border-t border-[#2d1e13] bg-[#140d08] text-[11px] text-[#a78d6e]">
+      {/* Compact Desktop Keyboard Controls Hint Bar (hidden on touch/mobile phones!) */}
+      <footer className="hidden lg:block shrink-0 px-4 py-1.5 border-t border-[#2d1e13] bg-[#140d08] text-[11px] text-[#a78d6e]">
         <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-x-4 gap-y-1">
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5">
             <span>

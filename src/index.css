@@ -12,9 +12,13 @@
     height: 100%;
     margin: 0;
     padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
     font-family: var(--font-sans);
     background-color: #16100b;
     color: #f4e8d3;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
   }
 }
 
@@ -153,6 +157,22 @@
 
 .hint-slot-glow {
   animation: hint-slot-pulse 1.35s ease-in-out infinite;
+}
+
+/* Safe-area insets for native Android / notch phones */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* On touch devices without hover, always make the corner flip button clearly visible */
+@media (hover: none), (pointer: coarse) {
+  .touch-flip-btn {
+    opacity: 0.92 !important;
+  }
 }
 
 /* Subtle completion golden sheen sweep across the 5x5 diamond */

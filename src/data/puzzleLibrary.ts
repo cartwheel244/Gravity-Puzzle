@@ -123,8 +123,8 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     name: 'Winter Village',
     description:
       'Snowy holiday village concealing a giant clockwork Nutcracker and Santa’s aurora sky parade.',
-    frontAssetPath: 'assets/winter_village_5x5_front.jpg',
-    backAssetPath: 'assets/winter_village_5x5_back.jpg',
+    frontAssetPath: 'assets/winter_village_front.jpeg',
+    backAssetPath: 'assets/winter_village_back.jpeg',
     applyBasswoodTint: false,
     discoveredStorageKey: 'winter_village_discovered_outcomes_v1',
     outcomes: WINTER_VILLAGE_OUTCOMES,
@@ -145,8 +145,8 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     name: 'Woodland Hollow',
     description:
       'Hand-tinted botanical woodcut with emerald dragon, autumn oak leaves, and golden acorns.',
-    frontAssetPath: 'assets/color_woodland_5x5_front.jpg',
-    backAssetPath: 'assets/color_woodland_5x5_back.jpg',
+    frontAssetPath: 'assets/woodland_hollow_front.jpeg',
+    backAssetPath: 'assets/woodland_hollow_back.jpeg',
     applyBasswoodTint: false,
     discoveredStorageKey: 'woodland_hollow_discovered_outcomes_v1',
     outcomes: ALL_OUTCOMES,
@@ -156,8 +156,8 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     name: 'Secret City',
     description:
       'Retro sci-fi crater metropolis concealing a giant robot and an orbital space train.',
-    frontAssetPath: 'assets/secret_city_5x5_front.jpg',
-    backAssetPath: 'assets/secret_city_5x5_back.jpg',
+    frontAssetPath: 'assets/secret_city_front.jpeg',
+    backAssetPath: 'assets/secret_city_back.jpeg',
     applyBasswoodTint: false,
     discoveredStorageKey: 'secret_city_discovered_outcomes_v1',
     outcomes: SECRET_CITY_OUTCOMES,

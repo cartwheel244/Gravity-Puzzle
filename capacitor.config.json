@@ -1,0 +1,9 @@
+{
+  "appId": "com.cartwheel244.gravitypuzzle",
+  "appName": "Gravity Puzzle",
+  "webDir": "dist",
+  "backgroundColor": "#150f0a",
+  "android": {
+    "backgroundColor": "#150f0a"
+  }
+}

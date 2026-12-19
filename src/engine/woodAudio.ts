@@ -1,3 +1,10 @@
+import {
+  hapticLight,
+  hapticMedium,
+  hapticReject,
+  hapticSuccess,
+} from './haptics';
+
 class WoodAudioEngine {
   private ctx: AudioContext | null = null;
   private enabled = true;
@@ -81,14 +88,17 @@ class WoodAudioEngine {
   }
 
   public playPickup(): void {
+    hapticLight();
     this.playWoodTap(620, 0.055, 0.12, 0, 8);
   }
 
   public playRotate(): void {
+    hapticLight();
     this.playWoodTap(790, 0.045, 0.1, 0, 10);
   }
 
   public playFlip(delaySec = 0): void {
+    if (delaySec === 0) hapticLight();
     this.playWoodTap(540, 0.06, 0.095, delaySec, 7);
     this.playWoodTap(710, 0.045, 0.065, delaySec + 0.045, 9);
   }
@@ -98,24 +108,28 @@ class WoodAudioEngine {
   }
 
   public playSettleClack(): void {
+    hapticMedium();
     // Crisp primary hardwood clack + subtle micro-rebound
     this.playWoodTap(470, 0.085, 0.24, 0, 11);
     this.playWoodTap(685, 0.055, 0.15, 0.018, 12);
   }
 
   public playRejectKnock(): void {
+    hapticReject();
     // Hollow low double-knock on invalid placement
     this.playWoodTap(230, 0.095, 0.2, 0, 6);
     this.playWoodTap(195, 0.11, 0.18, 0.11, 6);
   }
 
   public playHint(): void {
+    hapticLight();
     // Gentle warm two-note wooden chime for hint highlight
     this.playWoodTap(587.33, 0.16, 0.13, 0, 14);
     this.playWoodTap(880.0, 0.22, 0.14, 0.065, 16);
   }
 
   public playCompletionChord(): void {
+    hapticSuccess();
     // Warm pentatonic marimba/woodwind flourish
     const notes = [392.0, 493.88, 587.33, 783.99, 987.77];
     notes.forEach((freq, idx) => {

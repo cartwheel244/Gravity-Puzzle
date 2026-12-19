@@ -28,18 +28,18 @@ const HELP_STEPS: readonly HelpStep[] = [
   {
     id: 0,
     shortTitle: '1. Drag',
-    title: 'Drag a Tile from the Field',
+    title: 'Drag a Tile from the Tray',
     description:
-      'Press and hold the mouse button on any diamond tile in the Tile Field Tray to drag it over the Gravity Cradle.',
-    tip: 'Uncovered top-edge tiles already on the board can also be dragged out, reoriented, or returned to the tray.',
+      'Touch and drag (or click and hold) any diamond tile from the Tile Field Tray up over the Gravity Cradle.',
+    tip: 'Uncovered top-edge tiles already on the board can also be dragged back down to the tray anytime.',
   },
   {
     id: 1,
     shortTitle: '2. Rotate & Flip',
-    title: 'Rotate 90° & Flip Double-Sided Tiles',
+    title: 'Tap to Rotate 90° & Flip Sides',
     description:
-      'Click any Field tile (or press R while hovering or dragging) to rotate it 90° clockwise. Click the corner flip icon (or press F) to reveal its opposite side.',
-    tip: 'Every tile has two faces — flipping reveals alternate secret scenes hidden inside the puzzle.',
+      'Tap any tile in the tray to rotate it 90° clockwise. Tap its bottom-right circular flip icon (or switch to "Tap: Flip" mode on mobile) to flip 180° to its hidden back side.',
+    tip: 'Every tile is double-sided — flipping reveals alternate secret scenes hidden inside the puzzle.',
   },
   {
     id: 2,
@@ -54,8 +54,8 @@ const HELP_STEPS: readonly HelpStep[] = [
     shortTitle: '4. Hint',
     title: 'Use a Non-Spoiler Hint',
     description:
-      'Stuck? Click "Hint" (or press H) to highlight a tile in the tray whose currently displayed face can be placed right now.',
-    tip: 'Click Hint again to cycle through other playable tiles. If no face-up tile fits, the Flip All button pulses.',
+      'Stuck? Tap "Hint" to highlight a tile in the tray whose currently displayed face can be placed right now.',
+    tip: 'Tap Hint again to cycle through other playable tiles. If no face-up tile fits, the Flip All button pulses.',
   },
   {
     id: 4,

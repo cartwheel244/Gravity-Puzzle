@@ -36,6 +36,7 @@ export interface VFrameStageProps {
   discoveredCount: number;
   frontPreviewUrl: string | null;
   showReferenceOverlay: boolean;
+  isTouchUI?: boolean;
   onGeometryChange: (geom: StageGeometry, el: HTMLDivElement | null) => void;
   onBoardTilePointerDown: (
     tile: PlacedTile,
@@ -61,6 +62,7 @@ export const VFrameStage: React.FC<VFrameStageProps> = ({
   discoveredCount,
   frontPreviewUrl,
   showReferenceOverlay,
+  isTouchUI = false,
   onGeometryChange,
   onBoardTilePointerDown,
   onHoverTile,
@@ -93,19 +95,18 @@ export const VFrameStage: React.FC<VFrameStageProps> = ({
 
     const compute = () => {
       const rect = el.getBoundingClientRect();
-      const w = Math.max(320, rect.width);
-      const hgt = Math.max(380, rect.height);
+      const w = Math.max(260, rect.width);
+      const hgt = Math.max(230, rect.height);
+      const compact = w < 500 || hgt < 430;
 
-      // Total horizontal span needed for walnut V-frame rails: ~11.8 * h
-      // Total vertical span needed (drop mouth above top peak + 10*h diamond + walnut stand base): ~12.4 * h
-      const maxHFromWidth = w / 11.85;
-      const maxHFromHeight = hgt / 12.35;
-      const halfDiag = Math.max(24, Math.min(58, maxHFromWidth, maxHFromHeight));
+      // Compact portrait phone uses tighter margins so the 5x5 V-frame fills the upper half crisply
+      const maxHFromWidth = w / (compact ? 11.05 : 11.85);
+      const maxHFromHeight = hgt / (compact ? 11.35 : 12.35);
+      const halfDiag = Math.max(16, Math.min(58, maxHFromWidth, maxHFromHeight));
       const tileSize = halfDiag * Math.SQRT2;
 
       const cx0 = w / 2;
-      // Bottom inner V-apex is at cy0 + halfDiag; leave ~1.55 * halfDiag below inner apex for walnut frame stand
-      const cy0 = hgt - 2.55 * halfDiag;
+      const cy0 = hgt - (compact ? 2.15 : 2.55) * halfDiag;
 
       const nextGeom: StageGeometry = {
         width: w,
@@ -189,23 +190,25 @@ export const VFrameStage: React.FC<VFrameStageProps> = ({
     >
       {/* Subtle drop-zone prompt at the top mouth of the V-frame when holding a tile */}
       <div
-        className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap transition-all duration-200"
+        className="pointer-events-none absolute top-2 sm:top-3 left-1/2 -translate-x-1/2 z-20 max-w-[94%] whitespace-nowrap transition-all duration-200"
         style={{
-          opacity: isHoldingOrDragging && !isCompleted ? 1 : 0.45,
+          opacity: isHoldingOrDragging && !isCompleted ? 1 : 0.55,
         }}
       >
         <div
           className={[
-            'px-3.5 py-1 rounded-full text-xs tracking-wide font-medium border backdrop-blur-sm transition-colors',
+            'px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full text-[11px] sm:text-xs tracking-wide font-medium border backdrop-blur-sm truncate transition-colors',
             isHoldingOrDragging && activeDropResolution
-              ? 'bg-amber-900/55 border-amber-400/60 text-amber-100 shadow-[0_0_20px_rgba(245,158,11,0.25)]'
-              : 'bg-[#22170f]/75 border-[#4b3421]/60 text-[#cbb597]',
+              ? 'bg-amber-900/65 border-amber-400/70 text-amber-100 shadow-[0_0_20px_rgba(245,158,11,0.28)]'
+              : 'bg-[#22170f]/80 border-[#4b3421]/60 text-[#cbb597]',
           ].join(' ')}
         >
           {isCompleted
-            ? 'Woodblock Engraving Complete'
+            ? 'Puzzle Engraving Complete'
             : isHoldingOrDragging
-              ? 'Release to drop • Press R to rotate 90° • F to flip'
+              ? isTouchUI
+                ? 'Release to drop into glowing V-pocket'
+                : 'Release to drop • Press R to rotate 90° • F to flip'
               : 'Gravity Cradle • Drag any tile here to drop'}
         </div>
       </div>
