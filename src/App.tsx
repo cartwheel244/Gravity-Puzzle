@@ -2057,7 +2057,7 @@ export const App: React.FC = () => {
                 key={outcome.id}
                 data-outcome-id={outcome.id}
                 data-reachable={isReachable ? 'true' : 'false'}
-                title={`${outcome.code} ${outcome.title} — ${
+                title={`${outcome.title} — ${
                   isReachable
                     ? isLockedBranch
                       ? 'Active target branch'
@@ -2065,7 +2065,7 @@ export const App: React.FC = () => {
                     : 'Pruned by placed zone tiles (lift top-edge tile to reopen)'
                 }`}
                 className={[
-                  'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[10px] sm:text-[11px] whitespace-nowrap shrink-0 transition-all duration-200',
+                  'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] sm:text-[11px] whitespace-nowrap shrink-0 transition-all duration-200',
                   isLockedBranch
                     ? 'bg-amber-500/20 border-amber-400/80 text-amber-100 shadow-[0_0_10px_rgba(245,158,11,0.25)]'
                     : isReachable
@@ -2083,12 +2083,9 @@ export const App: React.FC = () => {
                         : 'bg-[#4b3826]',
                   ].join(' ')}
                 />
-                <span className="font-mono text-[9.5px] sm:text-[10px] font-semibold text-amber-300/90">
-                  {outcome.code}
-                </span>
                 <span
                   className={[
-                    'font-medium max-w-[130px] sm:max-w-[210px] truncate',
+                    'font-medium max-w-[150px] sm:max-w-[245px] truncate',
                     !isReachable ? 'line-through decoration-[#6d5841]/80' : '',
                   ]
                     .filter(Boolean)
