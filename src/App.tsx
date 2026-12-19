@@ -41,7 +41,6 @@ import { LoadJpegsDialog } from './components/LoadJpegsDialog';
 import { DiscoveredDialog } from './components/DiscoveredDialog';
 import { HelpDialog } from './components/HelpDialog';
 import {
-  FlipHorizontal2,
   Volume2,
   VolumeX,
   Award,
@@ -2003,22 +2002,6 @@ export const App: React.FC = () => {
 
             <button
               type="button"
-              disabled={fieldTiles.length === 0 || Boolean(flight)}
-              onClick={handleFlipAllFieldTiles}
-              className={[
-                'inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:from-amber-600 active:to-amber-700 text-[#1b1108] font-semibold text-xs shrink-0 shadow-[0_2px_10px_rgba(245,158,11,0.28)] transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed',
-                nudgeFlipAll ? 'hint-slot-glow ring-2 ring-amber-200' : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-            >
-              <FlipHorizontal2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Flip All Field Tiles</span>
-              <span className="sm:hidden">Flip All</span>
-            </button>
-
-            <button
-              type="button"
               onClick={() => setIsHelpDialogOpen(true)}
               className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#271b11] hover:bg-[#382718] border border-[#4e3521] text-[#e7d4b8] hover:text-amber-100 font-medium text-xs transition cursor-pointer"
               title="Animated guide: how to play Gravity Puzzle"
@@ -2209,6 +2192,9 @@ export const App: React.FC = () => {
                 isTouchUI={isTouchUI}
                 touchTapMode={touchTapMode}
                 lastReturnedSlotIndex={lastReturnedSlotIndex}
+                canFlipAll={fieldTiles.length > 0 && !flight}
+                nudgeFlipAll={nudgeFlipAll}
+                onFlipAllFieldTiles={handleFlipAllFieldTiles}
                 onTouchTapModeChange={setTouchTapMode}
                 onFieldTilePointerDown={handleFieldTilePointerDown}
                 onFlipFieldTile={flipFieldTileBySlot}

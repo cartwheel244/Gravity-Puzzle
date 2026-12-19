@@ -46,7 +46,7 @@ const HELP_STEPS: readonly HelpStep[] = [
     shortTitle: '3. Flip All',
     title: 'Flip All Field Tiles at Once',
     description:
-      'Click "Flip All Field Tiles" in the top bar to flip every tile remaining in the tray simultaneously in a smooth wave.',
+      'Click "Flip All Field Tiles" in the Tile Field Tray bar to flip every tile remaining in the tray simultaneously in a smooth wave.',
     tip: 'Great for quickly scanning the opposite faces of all your remaining pieces.',
   },
   {
@@ -63,7 +63,7 @@ const HELP_STEPS: readonly HelpStep[] = [
     title: 'Drop by Gravity into the V-Frame',
     description:
       'Hold and drag a tile above the open mouth of the walnut V-Frame, then release. Gravity pulls the tile down and slides it along the 45° slope into the glowing V-pocket.',
-    tip: 'Valid placements lock with a wooden clack. Mismatches flash crimson, shake, and return to their slot. Complete all 25 tiles to unveil 1 of 4 secret outcomes!',
+    tip: 'Valid placements lock with a wooden clack. Mismatches flash crimson, shake, and return to their slot. Complete all 25 tiles to unveil one of the puzzle’s secret outcomes!',
   },
 ] as const;
 

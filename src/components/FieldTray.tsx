@@ -26,6 +26,9 @@ export interface FieldTrayProps {
   isTouchUI: boolean;
   touchTapMode: TouchTapMode;
   lastReturnedSlotIndex: number | null;
+  canFlipAll: boolean;
+  nudgeFlipAll: boolean;
+  onFlipAllFieldTiles: () => void;
   onTouchTapModeChange: (mode: TouchTapMode) => void;
   onFieldTilePointerDown: (
     tile: FieldTile,
@@ -54,6 +57,9 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
   isTouchUI,
   touchTapMode,
   lastReturnedSlotIndex,
+  canFlipAll,
+  nudgeFlipAll,
+  onFlipAllFieldTiles,
   onTouchTapModeChange,
   onFieldTilePointerDown,
   onFlipFieldTile,
@@ -150,8 +156,8 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
 
   return (
     <div className="w-full h-full flex flex-col rounded-2xl border border-[#3a281a]/80 bg-[linear-gradient(180deg,#21160e_0%,#170f09_100%)] shadow-[inset_0_1px_0_rgba(255,225,180,0.06),0_20px_50px_rgba(0,0,0,0.6)] overflow-hidden">
-      {/* Tray Header: Mobile Page Tabs + Tap Mode Toggle OR Desktop Hover Hints */}
-      <div className="px-2.5 sm:px-4 py-1.5 sm:py-2 border-b border-[#342316] bg-[#1c120b]/90 flex flex-wrap items-center justify-between gap-1.5 min-h-[40px] sm:min-h-[44px]">
+      {/* Tray Header: Mobile Page Tabs + Tap Mode Toggle + Flip All OR Desktop Tray Title + Hints + Flip All */}
+      <div className="px-2 sm:px-4 py-1.5 sm:py-2 border-b border-[#342316] bg-[#1c120b]/90 flex flex-wrap items-center justify-between gap-1.5 min-h-[40px] sm:min-h-[44px]">
         {isPagedMobile ? (
           <>
             {/* Mobile Tray Page Switcher (Tray 1/2 & 2/2) */}
@@ -166,7 +172,7 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
                 aria-selected={mobilePage === 0}
                 onClick={() => setMobilePage(0)}
                 className={[
-                  'px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer',
+                  'px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer',
                   mobilePage === 0
                     ? 'bg-amber-600/30 text-amber-100 border border-amber-400/50'
                     : 'text-[#a88e70] hover:text-amber-100',
@@ -180,7 +186,7 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
                 aria-selected={mobilePage === 1}
                 onClick={() => setMobilePage(1)}
                 className={[
-                  'px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer',
+                  'px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer',
                   mobilePage === 1
                     ? 'bg-amber-600/30 text-amber-100 border border-amber-400/50'
                     : 'text-[#a88e70] hover:text-amber-100',
@@ -190,39 +196,57 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
               </button>
             </div>
 
-            {/* One-Handed Touch Tap Action Mode Switcher (Tap to Rotate vs Tap to Flip!) */}
-            <div
-              role="group"
-              aria-label="Tile tap action"
-              className="inline-flex items-center p-0.5 rounded-lg bg-[#120b07] border border-[#3f2b1b]"
-            >
+            <div className="flex items-center gap-1.5">
+              {/* One-Handed Touch Tap Action Mode Switcher (Rotate vs Flip) */}
+              <div
+                role="group"
+                aria-label="Tile tap action"
+                className="inline-flex items-center p-0.5 rounded-lg bg-[#120b07] border border-[#3f2b1b]"
+              >
+                <button
+                  type="button"
+                  onClick={() => onTouchTapModeChange('rotate')}
+                  className={[
+                    'inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer',
+                    touchTapMode === 'rotate'
+                      ? 'bg-[#3b2717] text-amber-100 border border-amber-500/40'
+                      : 'text-[#9e8466]',
+                  ].join(' ')}
+                  title="Tapping a tile rotates it 90° clockwise"
+                >
+                  <RotateCw className="w-3 h-3 text-amber-300" />
+                  <span>Rotate</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onTouchTapModeChange('flip')}
+                  className={[
+                    'inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer',
+                    touchTapMode === 'flip'
+                      ? 'bg-amber-600/30 text-amber-100 border border-amber-400/55'
+                      : 'text-[#9e8466]',
+                  ].join(' ')}
+                  title="Tapping a tile flips it 180° to its other side"
+                >
+                  <FlipHorizontal2 className="w-3 h-3 text-amber-300" />
+                  <span>Flip</span>
+                </button>
+              </div>
+
+              {/* Mobile Flip All Field Tiles Button inside Tray Header */}
               <button
                 type="button"
-                onClick={() => onTouchTapModeChange('rotate')}
+                disabled={!canFlipAll}
+                onClick={onFlipAllFieldTiles}
                 className={[
-                  'inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer',
-                  touchTapMode === 'rotate'
-                    ? 'bg-[#3b2717] text-amber-100 border border-amber-500/40'
-                    : 'text-[#9e8466]',
-                ].join(' ')}
-                title="Tapping a tile rotates it 90° clockwise"
+                  'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:from-amber-600 active:to-amber-700 text-[#1b1108] font-semibold text-[11px] shrink-0 shadow-[0_2px_10px_rgba(245,158,11,0.28)] transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed',
+                  nudgeFlipAll ? 'hint-slot-glow ring-2 ring-amber-200' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
               >
-                <RotateCw className="w-3 h-3 text-amber-300" />
-                <span>Tap: Rotate</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onTouchTapModeChange('flip')}
-                className={[
-                  'inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer',
-                  touchTapMode === 'flip'
-                    ? 'bg-amber-600/30 text-amber-100 border border-amber-400/55'
-                    : 'text-[#9e8466]',
-                ].join(' ')}
-                title="Tapping a tile flips it 180° to its other side"
-              >
-                <FlipHorizontal2 className="w-3 h-3 text-amber-300" />
-                <span>Tap: Flip</span>
+                <FlipHorizontal2 className="w-3.5 h-3.5" />
+                <span>Flip All</span>
               </button>
             </div>
           </>
@@ -238,58 +262,76 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
               </span>
             </div>
 
-            {selectedTile ? (
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[11px] text-amber-300 font-medium mr-1">
-                  Held Tile:
-                </span>
-                <button
-                  type="button"
-                  onClick={onFlipSelected}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-600/25 hover:bg-amber-500/35 border border-amber-400/50 text-xs text-amber-100 font-medium transition cursor-pointer"
-                  title="Flip Tile 180°"
-                >
-                  <FlipHorizontal2 className="w-3 h-3" />
-                  <span>Flip</span>
-                </button>
-                {selectedTile.fromBoard && (
+            <div className="flex items-center gap-2.5 flex-wrap justify-end">
+              {selectedTile ? (
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[11px] text-amber-300 font-medium mr-1">
+                    Held Tile:
+                  </span>
                   <button
                     type="button"
-                    onClick={onReturnSelectedToField}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-900/45 hover:bg-emerald-800/55 border border-emerald-500/40 text-xs text-emerald-100 transition cursor-pointer"
-                    title="Place tile back into Field tray"
+                    onClick={onFlipSelected}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-600/25 hover:bg-amber-500/35 border border-amber-400/50 text-xs text-amber-100 font-medium transition cursor-pointer"
+                    title="Flip Tile 180°"
                   >
-                    <CornerDownLeft className="w-3 h-3" />
-                    <span>To Tray</span>
+                    <FlipHorizontal2 className="w-3 h-3" />
+                    <span>Flip</span>
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={onCancelSelected}
-                  className="inline-flex items-center p-1 rounded bg-[#2a1c12] hover:bg-[#3c281a] text-[#bca182] hover:text-amber-100 transition cursor-pointer"
-                  title="Deselect"
-                  aria-label="Deselect held tile"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ) : isTouchUI ? (
-              <span className="text-[11px] text-[#9b8266]">
-                Tap tile to rotate 90° • Tap corner icon to flip • Drag to drop
-              </span>
-            ) : (
-              <span className="text-[11px] text-[#9b8266]">
-                Hover any tile:{' '}
-                <kbd className="px-1 py-0.5 rounded bg-[#2b1d13] border border-[#453020] text-[#dcc5a5]">
-                  F
-                </kbd>{' '}
-                flip •{' '}
-                <kbd className="px-1 py-0.5 rounded bg-[#2b1d13] border border-[#453020] text-[#dcc5a5]">
-                  R
-                </kbd>{' '}
-                or click to rotate 90°
-              </span>
-            )}
+                  {selectedTile.fromBoard && (
+                    <button
+                      type="button"
+                      onClick={onReturnSelectedToField}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-900/45 hover:bg-emerald-800/55 border border-emerald-500/40 text-xs text-emerald-100 transition cursor-pointer"
+                      title="Place tile back into Field tray"
+                    >
+                      <CornerDownLeft className="w-3 h-3" />
+                      <span>To Tray</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={onCancelSelected}
+                    className="inline-flex items-center p-1 rounded bg-[#2a1c12] hover:bg-[#3c281a] text-[#bca182] hover:text-amber-100 transition cursor-pointer"
+                    title="Deselect"
+                    aria-label="Deselect held tile"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : isTouchUI ? (
+                <span className="text-[11px] text-[#9b8266] hidden xl:inline">
+                  Tap tile to rotate 90° • Tap corner icon to flip
+                </span>
+              ) : (
+                <span className="text-[11px] text-[#9b8266] hidden xl:inline">
+                  Hover any tile:{' '}
+                  <kbd className="px-1 py-0.5 rounded bg-[#2b1d13] border border-[#453020] text-[#dcc5a5]">
+                    F
+                  </kbd>{' '}
+                  flip •{' '}
+                  <kbd className="px-1 py-0.5 rounded bg-[#2b1d13] border border-[#453020] text-[#dcc5a5]">
+                    R
+                  </kbd>{' '}
+                  or click to rotate 90°
+                </span>
+              )}
+
+              {/* Primary Flip All Field Tiles Action inside Tile Field Tray */}
+              <button
+                type="button"
+                disabled={!canFlipAll}
+                onClick={onFlipAllFieldTiles}
+                className={[
+                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:from-amber-600 active:to-amber-700 text-[#1b1108] font-semibold text-xs shrink-0 shadow-[0_2px_10px_rgba(245,158,11,0.28)] transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed',
+                  nudgeFlipAll ? 'hint-slot-glow ring-2 ring-amber-200' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              >
+                <FlipHorizontal2 className="w-3.5 h-3.5" />
+                <span>Flip All Field Tiles</span>
+              </button>
+            </div>
           </>
         )}
       </div>
