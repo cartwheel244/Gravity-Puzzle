@@ -2,7 +2,7 @@ import type { TileArtwork } from '../types/puzzle';
 import type { PuzzleLibraryEntry } from '../data/puzzleLibrary';
 import { makeTileId } from './puzzleLogic';
 
-const TILE_CANVAS_SIZE = 256;
+const TILE_CANVAS_SIZE = 300; // Matches 1500x1500 v2 sheets (300x300 px per tile) 1:1 with zero downsampling blur
 
 // Warm pale basswood tint multipliers (turns stark #ffffff JPEG paper into pale laser-etched basswood #f6ebd7 uniformly across all edges)
 const BASSWOOD_R = 246 / 255;
@@ -605,8 +605,8 @@ export async function loadDefaultPuzzleTiles(): Promise<{
 }> {
   const baseUrl = import.meta.env.BASE_URL || '/';
   const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-  const frontUrl = `${normalizedBase}assets/woodland_hollow_5x5_front.jpg`;
-  const backUrl = `${normalizedBase}assets/woodland_hollow_5x5_back.jpg`;
+  const frontUrl = `${normalizedBase}assets/woodland_hollow_color_v2_front.jpg`;
+  const backUrl = `${normalizedBase}assets/woodland_hollow_color_v2_back.jpg`;
 
   try {
     const [frontImg, backImg] = await Promise.all([

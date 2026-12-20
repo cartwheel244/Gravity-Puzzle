@@ -16,37 +16,39 @@ export interface PuzzleLibraryEntry {
   outcomes: readonly OutcomeDefinition[];
 }
 
+export const WOODLAND_HOLLOW_OUTCOMES = ALL_OUTCOMES;
+
 export const SECRET_CITY_OUTCOMES: readonly OutcomeDefinition[] = [
   {
     id: 'UNHATCHED_EGG',
-    code: '(A,A)',
-    title: 'The Geodesic Crater City',
+    code: 'O1 (A, A)',
+    title: 'Closed Geodesic Citadel',
     subtitle:
-      'A bustling subterranean metropolis nestled beneath its gleaming glass dome and starry skyway.',
+      'A subterranean sci-fi citadel sealed beneath its gleaming geodesic dome and desert canyon rim.',
     zones: ['A', 'A'],
   },
   {
     id: 'HATCHING_OWL',
-    code: '(B,A)',
-    title: 'The Giant Retro Robot',
+    code: 'O2 (B, A)',
+    title: 'Citadel Mecha-Robot',
     subtitle:
-      'A towering clockwork automaton rises from the heart of the secret crater city.',
+      'A towering retro mecha-robot rises from the central core of the geodesic crater citadel.',
     zones: ['B', 'A'],
   },
   {
     id: 'GUARDIAN_DRAGON',
-    code: '(A,B)',
-    title: 'The Orbital Space Train',
+    code: 'O3 (A, B)',
+    title: 'Galactic Monorail & Spaceport Hangar',
     subtitle:
-      'An interplanetary express streaks across the constellations above the glass dome.',
+      'An orbital monorail express and busy spaceport hangar bustle across the starry skyway above.',
     zones: ['A', 'B'],
   },
   {
     id: 'OWL_AND_DRAGON',
-    code: '(B,B)',
-    title: 'Giant Robot & Orbital Express',
+    code: 'O4 (B, B)',
+    title: 'Mecha-Robot & Galactic Monorail',
     subtitle:
-      'Both hidden marvels awaken together across the subterranean metropolis and starry sky.',
+      'Both retro-futuristic marvels awaken together across the subterranean citadel and spaceport sky.',
     zones: ['B', 'B'],
   },
 ] as const;
@@ -54,34 +56,34 @@ export const SECRET_CITY_OUTCOMES: readonly OutcomeDefinition[] = [
 export const YULETIDE_MANOR_OUTCOMES: readonly OutcomeDefinition[] = [
   {
     id: 'UNHATCHED_EGG',
-    code: '(A,A)',
-    title: 'The Candlelit Yuletide Manor',
+    code: 'O1 (A, A)',
+    title: 'Evergreen Manor & Chapel',
     subtitle:
-      'A cozy snow-draped Tudor manor beneath its glowing Christmas tree and quiet starry sky.',
+      'A snow-draped Tudor manor, candlelit Christmas tree, and hillside chapel beneath a quiet winter sky.',
     zones: ['A', 'A'],
   },
   {
     id: 'HATCHING_OWL',
-    code: '(B,A)',
-    title: 'The Clockwork Nutcracker',
+    code: 'O2 (B, A)',
+    title: 'Pipe-Organ Nutcracker Theatre',
     subtitle:
-      'A grand mechanical Nutcracker awakens amid the boughs above the Yuletide manor.',
+      'A golden pipe-organ and grand clockwork Nutcracker stage open at the heart of the manor.',
     zones: ['B', 'A'],
   },
   {
     id: 'GUARDIAN_DRAGON',
-    code: '(A,B)',
-    title: "Santa's Aurora Sky Parade",
+    code: 'O3 (A, B)',
+    title: 'Santa Dirigible, Astrolabe & Hot-Air Balloon',
     subtitle:
-      "Santa's reindeer sleigh, airships, and parachuting gifts glide beneath the Northern Lights.",
+      'A festive Santa dirigible, brass celestial astrolabe, and hot-air balloons glide across the aurora.',
     zones: ['A', 'B'],
   },
   {
     id: 'OWL_AND_DRAGON',
-    code: '(B,B)',
-    title: 'Nutcracker & Aurora Sky Parade',
+    code: 'O4 (B, B)',
+    title: 'Grand Clockwork Christmas Eve',
     subtitle:
-      'Both clockwork holiday wonders come alive together under the glowing Northern Lights.',
+      'Pipe-organ Nutcracker theatre, brass astrolabe, and Santa’s aurora sky fleet celebrate together.',
     zones: ['B', 'B'],
   },
 ] as const;
@@ -89,82 +91,82 @@ export const YULETIDE_MANOR_OUTCOMES: readonly OutcomeDefinition[] = [
 export const IMPOSSIBLE_ATRIUM_OUTCOMES: readonly OutcomeDefinition[] = [
   {
     id: 'ATRIUM_AA',
-    code: '(A,A)',
-    title: 'Penrose Courtyard + Sky & Water',
+    code: 'O1 (A, A)',
+    title: 'Penrose Courtyard & Sky-Bird Tessellation',
     subtitle:
-      'Paradoxical stone staircases frame an Escherian Penrose courtyard beneath tessellated birds and fish.',
+      'Paradoxical Escherian staircases frame a tranquil Penrose courtyard beneath tessellated sky-birds.',
     zones: ['A', 'A'],
   },
   {
     id: 'ATRIUM_BA',
-    code: '(B,A)',
-    title: 'Metamorphosis Vortex + Sky & Water',
+    code: 'O2 (B, A)',
+    title: 'Metamorphosis Geckos & Sky-Birds',
     subtitle:
-      'A spiraling architectural vortex opens at the atrium core while Sky & Water tessellations soar overhead.',
+      'Interlocking golden geckos and a Möbius lantern ring emerge below the tessellated sky-birds.',
     zones: ['B', 'A'],
   },
   {
     id: 'ATRIUM_AB',
-    code: '(A,B)',
-    title: 'Penrose Courtyard + Inverted Pendulum Clocktower',
+    code: 'O3 (A, B)',
+    title: 'Penrose Courtyard & Inverted Gear Clocktower',
     subtitle:
-      'Gravity-defying gears and an inverted pendulum clocktower loom above the tranquil Penrose courtyard.',
+      'Gravity-defying arches and an inverted gear clocktower loom above the tranquil Penrose courtyard.',
     zones: ['A', 'B'],
   },
   {
     id: 'ATRIUM_BB',
-    code: '(B,B)',
-    title: 'Metamorphosis Vortex + Inverted Pendulum Clocktower',
+    code: 'O4 (B, B)',
+    title: 'Metamorphosis Geckos & Inverted Gear Clocktower',
     subtitle:
-      'Both Escherian illusions unite as the metamorphosis vortex swirls beneath the inverted pendulum clocktower.',
+      'Both Escherian illusions unite as metamorphosis geckos swirl beneath the inverted gear clocktower.',
     zones: ['B', 'B'],
   },
 ] as const;
 
 /**
  * 3-Zone, 5-Outcome configuration for Neon Horizon (Retro Synthwave).
- * Allowed: O1(A,A,A), O2(B,A,A), O3(A,B,A), O4(A,A,B), O5(B,B,B).
- * Disallowed chimeric combinations (B,B,A), (B,A,B), and (A,B,B) are omitted and pruned live.
+ * Allowed: O1 (A, A, A), O2 (B, A, A), O3 (A, B, A), O4 (A, A, B), O5 (B, B, B).
+ * Disallowed combinations (B, B, A), (B, A, B), and (A, B, B) are omitted so O_live prunes them dynamically.
  */
 export const NEON_HORIZON_OUTCOMES: readonly OutcomeDefinition[] = [
   {
     id: 'NEON_O1_AAA',
-    code: 'O1(A,A,A)',
+    code: 'O1 (A, A, A)',
     title: 'Classic Outrun',
     subtitle:
-      'Magenta laser grid highway racing toward a striped synthwave sunset and chrome skyline.',
+      'Laser-grid synthwave highway racing between wireframe mountains and chrome skyline toward a striped sun.',
     zones: ['A', 'A', 'A'],
   },
   {
     id: 'NEON_O2_BAA',
-    code: 'O2(B,A,A)',
+    code: 'O2 (B, A, A)',
     title: 'Cyber Dusk',
     subtitle:
-      'Electric cyan portal rings pulse at the core of the synthwave sun above the classic highway.',
+      'An eclipsed neon cyan solar ring glows above the classic outrun horizon.',
     zones: ['B', 'A', 'A'],
   },
   {
     id: 'NEON_O3_ABA',
-    code: 'O3(A,B,A)',
-    title: 'Emerald Drift',
+    code: 'O3 (A, B, A)',
+    title: 'Emerald Orbital Megacity',
     subtitle:
-      'Emerald digital rain and matrix light-streams cascade across the upper synthwave sky.',
+      'Emerald spacecraft and an orbital ring megastructure soar across the upper synthwave sky.',
     zones: ['A', 'B', 'A'],
   },
   {
     id: 'NEON_O4_AAB',
-    code: 'O4(A,A,B)',
-    title: 'Golden Ridge',
+    code: 'O4 (A, A, B)',
+    title: 'Golden Sky-Ramp',
     subtitle:
-      'Sunlit amber megastructures and golden ridge towers illuminate the lower horizon.',
+      'A golden gull-wing turbo coupe launches up an amber sky-ramp past glowing horizon crystals.',
     zones: ['A', 'A', 'B'],
   },
   {
     id: 'NEON_O5_BBB',
-    code: 'O5(B,B,B)',
+    code: 'O5 (B, B, B)',
     title: 'Full Matrix Overdrive',
     subtitle:
-      'All three synthwave zones ignite simultaneously in cyan portal rings, emerald sky, and golden ridge.',
+      'All three synthwave zones ignite together: eclipsed cyber sun, emerald orbital megacity, and golden sky-ramp.',
     zones: ['B', 'B', 'B'],
   },
 ] as const;
@@ -175,42 +177,36 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     name: 'Woodland Hollow (Monochrome)',
     zoneCount: 2,
     description:
-      'Laser-etched monochrome woodcut hollow concealing a hatching owlet and winged guardian dragon.',
-    frontAssetPath: 'assets/greyscale_woodland_hollow_front.jpeg',
-    backAssetPath: 'assets/greyscale_woodland_hollow_back.jpeg',
-    frontAssetAliases: ['assets/woodland_hollow_gray_v2_front.jpg'],
-    backAssetAliases: ['assets/woodland_hollow_gray_v2_back.jpg'],
-    assetCacheKey: 'v4.0',
+      'Laser-etched monochrome woodcut hollow concealing a hatching owlet, guardian dragon, and brass lantern.',
+    frontAssetPath: 'assets/woodland_hollow_gray_v2_front.jpg',
+    backAssetPath: 'assets/woodland_hollow_gray_v2_back.jpg',
+    assetCacheKey: 'v4.2-v2sheets',
     applyBasswoodTint: true,
     discoveredStorageKey: 'woodland_hollow_gray_v2_discovered_outcomes',
-    outcomes: ALL_OUTCOMES,
+    outcomes: WOODLAND_HOLLOW_OUTCOMES,
   },
   {
     id: 'color-woodland',
     name: 'Woodland Hollow (Color)',
     zoneCount: 2,
     description:
-      'Hand-tinted botanical woodcut with emerald dragon, autumn oak leaves, and golden acorns.',
-    frontAssetPath: 'assets/woodland_hollow_front.jpeg',
-    backAssetPath: 'assets/woodland_hollow_back.jpeg',
-    frontAssetAliases: ['assets/woodland_hollow_color_v2_front.jpg'],
-    backAssetAliases: ['assets/woodland_hollow_color_v2_back.jpg'],
-    assetCacheKey: 'v4.0',
+      'Hand-tinted botanical woodcut with emerald dragon, brass lantern, autumn oak leaves, and golden acorns.',
+    frontAssetPath: 'assets/woodland_hollow_color_v2_front.jpg',
+    backAssetPath: 'assets/woodland_hollow_color_v2_back.jpg',
+    assetCacheKey: 'v4.2-v2sheets',
     applyBasswoodTint: false,
     discoveredStorageKey: 'woodland_hollow_discovered_outcomes_v1',
-    outcomes: ALL_OUTCOMES,
+    outcomes: WOODLAND_HOLLOW_OUTCOMES,
   },
   {
     id: 'secret-city',
     name: 'Secret City',
     zoneCount: 2,
     description:
-      'Retro sci-fi crater metropolis concealing a giant robot and an orbital space train.',
-    frontAssetPath: 'assets/secret_city_front.jpeg',
-    backAssetPath: 'assets/secret_city_back.jpeg',
-    frontAssetAliases: ['assets/secret_city_v2_front.jpg'],
-    backAssetAliases: ['assets/secret_city_v2_back.jpg'],
-    assetCacheKey: 'v4.0',
+      'Retro sci-fi geodesic citadel concealing a towering mecha-robot and galactic monorail spaceport.',
+    frontAssetPath: 'assets/secret_city_v2_front.jpg',
+    backAssetPath: 'assets/secret_city_v2_back.jpg',
+    assetCacheKey: 'v4.2-v2sheets',
     applyBasswoodTint: false,
     discoveredStorageKey: 'secret_city_discovered_outcomes_v1',
     outcomes: SECRET_CITY_OUTCOMES,
@@ -220,42 +216,36 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     name: 'The Clockwork Yuletide Manor',
     zoneCount: 2,
     description:
-      'Snowy Tudor holiday manor concealing a giant clockwork Nutcracker and Santa’s aurora sky parade.',
-    frontAssetPath: 'assets/winter_village_front.jpeg',
-    backAssetPath: 'assets/winter_village_back.jpeg',
-    frontAssetAliases: ['assets/yuletide_manor_v2_front.jpg'],
-    backAssetAliases: ['assets/yuletide_manor_v2_back.jpg'],
-    assetCacheKey: 'v4.0',
+      'Snowy Tudor holiday manor concealing a pipe-organ Nutcracker theatre, brass astrolabe, and Santa dirigible.',
+    frontAssetPath: 'assets/yuletide_manor_v2_front.jpg',
+    backAssetPath: 'assets/yuletide_manor_v2_back.jpg',
+    assetCacheKey: 'v4.2-v2sheets',
     applyBasswoodTint: false,
     discoveredStorageKey: 'winter_village_discovered_outcomes_v1',
     outcomes: YULETIDE_MANOR_OUTCOMES,
   },
   {
     id: 'impossible-atrium',
-    name: 'Impossible Atrium',
+    name: 'Impossible Atrium (M.C. Escher)',
     zoneCount: 2,
     description:
-      'M.C. Escher-inspired architectural labyrinth with a Penrose courtyard, metamorphosis vortex, and inverted clocktower.',
-    frontAssetPath: 'assets/impossible_atrium_front.jpeg',
-    backAssetPath: 'assets/impossible_atrium_back.jpeg',
-    frontAssetAliases: ['assets/impossible_atrium_v2_front.jpg'],
-    backAssetAliases: ['assets/impossible_atrium_v2_back.jpg'],
-    assetCacheKey: 'v4.0',
+      'Escher-inspired architectural labyrinth with a Penrose courtyard, metamorphosis geckos, and inverted gear clocktower.',
+    frontAssetPath: 'assets/impossible_atrium_v2_front.jpg',
+    backAssetPath: 'assets/impossible_atrium_v2_back.jpg',
+    assetCacheKey: 'v4.2-v2sheets',
     applyBasswoodTint: false,
     discoveredStorageKey: 'impossible_atrium_discovered_outcomes_v1',
     outcomes: IMPOSSIBLE_ATRIUM_OUTCOMES,
   },
   {
     id: 'neon-horizon',
-    name: 'Neon Horizon',
+    name: 'Neon Horizon (Retro Synthwave)',
     zoneCount: 3,
     description:
-      '3-Zone, 5-Outcome upright-diamond retro synthwave horizon with live branch filtering across Cyber Dusk, Emerald Drift, Golden Ridge, and Full Matrix Overdrive.',
-    frontAssetPath: 'assets/neon_horizon_front.jpeg',
-    backAssetPath: 'assets/neon_horizon_back.jpeg',
-    frontAssetAliases: ['assets/neon_horizon_diamond_v2_front.jpg'],
-    backAssetAliases: ['assets/neon_horizon_diamond_v2_back.jpg'],
-    assetCacheKey: 'v4.1-diamond',
+      '3-Zone, 5-Outcome upright-diamond synthwave horizon across Cyber Dusk, Emerald Orbital Megacity, Golden Sky-Ramp, and Matrix Overdrive.',
+    frontAssetPath: 'assets/neon_horizon_diamond_v2_front.jpg',
+    backAssetPath: 'assets/neon_horizon_diamond_v2_back.jpg',
+    assetCacheKey: 'v4.2-v2sheets',
     applyBasswoodTint: false,
     discoveredStorageKey: 'neon_horizon_discovered_outcomes_v1',
     outcomes: NEON_HORIZON_OUTCOMES,

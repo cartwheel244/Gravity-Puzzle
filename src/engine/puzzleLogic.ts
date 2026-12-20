@@ -12,30 +12,34 @@ import type {
 export const ALL_OUTCOMES: readonly OutcomeDefinition[] = [
   {
     id: 'UNHATCHED_EGG',
-    code: '(A,A)',
-    title: 'The Unhatched Woodland Egg',
-    subtitle: 'A quiet speckled egg nestled deep within the ancient oak hollow.',
+    code: 'O1 (A, A)',
+    title: 'Dormant Egg & Oak Hollow',
+    subtitle:
+      'A quiet speckled egg nestled deep within the ancient mossy oak hollow.',
     zones: ['A', 'A'],
   },
   {
     id: 'HATCHING_OWL',
-    code: '(B,A)',
-    title: 'The Hatching Baby Owl',
-    subtitle: 'Wide-eyed owlet emerging from cracked shell beneath ivy boughs.',
+    code: 'O2 (B, A)',
+    title: 'Hatching Baby Owl',
+    subtitle:
+      'A wide-eyed owlet emerges from its cracked shell beneath the woodland ivy boughs.',
     zones: ['B', 'A'],
   },
   {
     id: 'GUARDIAN_DRAGON',
-    code: '(A,B)',
-    title: 'The Winged Guardian Dragon',
-    subtitle: 'A scaled woodland guardian keeping watch above the unhatched egg.',
+    code: 'O3 (A, B)',
+    title: 'Guardian Dragon & Brass Lantern',
+    subtitle:
+      'A scaled woodland dragon and glowing brass lantern keep watch above the dormant egg.',
     zones: ['A', 'B'],
   },
   {
     id: 'OWL_AND_DRAGON',
-    code: '(B,B)',
-    title: 'The Hatching Owl & Guardian Dragon',
-    subtitle: 'Both hidden wonders awakened together inside the secret hollow.',
+    code: 'O4 (B, B)',
+    title: 'Hatching Owl, Dragon & Brass Lantern',
+    subtitle:
+      'Owlet, guardian dragon, and warm brass lantern all awaken together inside the secret hollow.',
     zones: ['B', 'B'],
   },
 ] as const;
@@ -65,8 +69,8 @@ export function uvToRc(u: number, v: number): { r: number; c: number } {
 }
 
 /**
- * Exact screen center of board cell (u, v) relative to bottom apex (cx0, cy0),
- * where h = S / Math.SQRT2.
+ * Exact sub-pixel screen center of board cell (u, v) relative to bottom apex (cx0, cy0),
+ * where h = S / Math.SQRT2 (no premature Math.round so rotated tiles abut flush).
  */
 export function cellScreenCenter(
   u: number,
@@ -85,50 +89,58 @@ export function normalizeRotSteps(visualRotSteps: number): RotSteps {
   return (((visualRotSteps % 4) + 4) % 4) as RotSteps;
 }
 
-// Rulebook v4.0 Functional Zones (Back sheet mirrored at column 6 - c):
-// Z1: Central 4 tiles {(3,3), (2,3), (3,4), (2,4)}
-const Z1_CELLS = new Set<string>(['3,3', '2,3', '3,4', '2,4']);
-// Z2: Upper-Right L-zone 6 tiles {(1,3), (4,5), (1,4), (3,5), (2,5), (1,5)}
-const Z2_CELLS = new Set<string>(['1,3', '4,5', '1,4', '3,5', '2,5', '1,5']);
-// Z3: Lower-Center Horizon 4 tiles {(4,2), (4,3), (5,3), (5,4)} (active on 3-zone / 5-outcome puzzles only)
-const Z3_CELLS = new Set<string>(['4,2', '4,3', '5,3', '5,4']);
+export interface ZoneTopology {
+  cells: ReadonlySet<string>;
+  sideBRequiredTile: Readonly<Record<string, { r: number; c: number }>>;
+}
 
-// Cross-paired hinge requirements for Z1 Side B: board (r,c) -> required physical tile (homeR, homeC)
-const Z1_SIDE_B_REQUIRED_TILE: Record<string, { r: number; c: number }> = {
-  '3,3': { r: 3, c: 3 }, // direct
-  '3,4': { r: 2, c: 3 }, // (2,3) <-> (3,4) cross-hinge
-  '2,3': { r: 3, c: 4 }, // (2,3) <-> (3,4) cross-hinge
-  '2,4': { r: 2, c: 4 }, // direct
-};
-
-// Cross-paired hinge requirements for Z2 Side B: board (r,c) -> required physical tile (homeR, homeC)
-const Z2_SIDE_B_REQUIRED_TILE: Record<string, { r: number; c: number }> = {
-  '4,5': { r: 1, c: 3 }, // (1,3) <-> (4,5) hinge 1
-  '1,3': { r: 4, c: 5 }, // (1,3) <-> (4,5) hinge 1
-  '3,5': { r: 1, c: 4 }, // (1,4) <-> (3,5) hinge 2
-  '1,4': { r: 3, c: 5 }, // (1,4) <-> (3,5) hinge 2
-  '2,5': { r: 2, c: 5 }, // direct
-  '1,5': { r: 1, c: 5 }, // direct
-};
-
-// Cross-paired hinge requirements for Z3 Side B (3-zone puzzles): board (r,c) -> required physical tile (homeR, homeC)
-const Z3_SIDE_B_REQUIRED_TILE: Record<string, { r: number; c: number }> = {
-  '5,3': { r: 4, c: 2 }, // (4,2) <-> (5,3) cross-hinge
-  '4,2': { r: 5, c: 3 }, // (4,2) <-> (5,3) cross-hinge
-  '4,3': { r: 4, c: 3 }, // direct
-  '5,4': { r: 5, c: 4 }, // direct
-};
+// Rulebook v4.0 Generalized K-Zone Topologies & Cross-Paired Involution Hinges
+// (Back sheet mirrored at column 6 - c):
+export const ZONE_TOPOLOGIES: readonly ZoneTopology[] = [
+  // Z1 (4 tiles — Central Focal Diamond): (3,3), (2,3)<->(3,4), (2,4)
+  {
+    cells: new Set<string>(['3,3', '2,3', '3,4', '2,4']),
+    sideBRequiredTile: {
+      '3,3': { r: 3, c: 3 },
+      '3,4': { r: 2, c: 3 }, // cross-hinge
+      '2,3': { r: 3, c: 4 }, // cross-hinge
+      '2,4': { r: 2, c: 4 },
+    },
+  },
+  // Z2 (6 tiles — Upper-Right Crown L-Zone): (1,3)<->(4,5), (1,4)<->(3,5), (2,5), (1,5)
+  {
+    cells: new Set<string>(['1,3', '4,5', '1,4', '3,5', '2,5', '1,5']),
+    sideBRequiredTile: {
+      '4,5': { r: 1, c: 3 }, // cross-hinge 1
+      '1,3': { r: 4, c: 5 }, // cross-hinge 1
+      '3,5': { r: 1, c: 4 }, // cross-hinge 2
+      '1,4': { r: 3, c: 5 }, // cross-hinge 2
+      '2,5': { r: 2, c: 5 },
+      '1,5': { r: 1, c: 5 },
+    },
+  },
+  // Z3 (4 tiles — Lower-Center Horizon Deck, active when K >= 3): (4,2)<->(5,3), (4,3), (5,4)
+  {
+    cells: new Set<string>(['4,2', '4,3', '5,3', '5,4']),
+    sideBRequiredTile: {
+      '5,3': { r: 4, c: 2 }, // cross-hinge
+      '4,2': { r: 5, c: 3 }, // cross-hinge
+      '4,3': { r: 4, c: 3 },
+      '5,4': { r: 5, c: 4 },
+    },
+  },
+] as const;
 
 export function isZ1Cell(r: number, c: number): boolean {
-  return Z1_CELLS.has(coordKey(r, c));
+  return ZONE_TOPOLOGIES[0].cells.has(coordKey(r, c));
 }
 
 export function isZ2Cell(r: number, c: number): boolean {
-  return Z2_CELLS.has(coordKey(r, c));
+  return ZONE_TOPOLOGIES[1].cells.has(coordKey(r, c));
 }
 
 export function isZ3Cell(r: number, c: number): boolean {
-  return Z3_CELLS.has(coordKey(r, c));
+  return ZONE_TOPOLOGIES[2].cells.has(coordKey(r, c));
 }
 
 export function isSharedCell(
@@ -137,8 +149,10 @@ export function isSharedCell(
   zoneCount: ZoneCount = 2
 ): boolean {
   const key = coordKey(r, c);
-  if (Z1_CELLS.has(key) || Z2_CELLS.has(key)) return false;
-  if (zoneCount === 3 && Z3_CELLS.has(key)) return false;
+  const activeZones = Math.min(zoneCount, ZONE_TOPOLOGIES.length);
+  for (let k = 0; k < activeZones; k++) {
+    if (ZONE_TOPOLOGIES[k].cells.has(key)) return false;
+  }
   return true;
 }
 
@@ -149,53 +163,88 @@ export function isSharedWoodlandCell(r: number, c: number): boolean {
   return isSharedCell(r, c, 2);
 }
 
+const SHARED_ALLOWED_SIDES: readonly TileSide[] = ['A', 'B'];
+const SIDE_A_ONLY: readonly TileSide[] = ['A'];
+const SIDE_B_ONLY: readonly TileSide[] = ['B'];
+
 /**
- * Returns the exact physical tile (homeR, homeC) and canonical face ('A' | 'B')
- * required at board cell (boardR, boardC) to display a specific outcome scene.
- * (For Z_shared cells, Side A and Side B depict identical twin artwork; 'A' is returned as canonical.)
+ * Generalized K-zone cell requirement resolver for outcome O_m at board cell (boardR, boardC):
+ * - Active zone Z_k (0 <= k < outcome.zones.length):
+ *   - State 'A': expectedTileId = T(r,c), allowedSides = ['A']
+ *   - State 'B': expectedTileId = T(hinge(r,c)), allowedSides = ['B']
+ * - Shared tile Z_shared:
+ *   - expectedTileId = T(r,c), allowedSides = ['A', 'B'] (Twin-Face Equivalence)
  */
 export function getRequiredTileForOutcomeCell(
   outcome: OutcomeDefinition,
   boardR: number,
   boardC: number
-): { homeR: number; homeC: number; side: TileSide; isShared: boolean } {
+): {
+  expectedTileId: string;
+  homeR: number;
+  homeC: number;
+  side: TileSide;
+  allowedSides: readonly TileSide[];
+  isShared: boolean;
+} {
   const key = coordKey(boardR, boardC);
-  const [z1State, z2State, z3State] = outcome.zones;
+  const activeZones = Math.min(outcome.zones.length, ZONE_TOPOLOGIES.length);
 
-  if (Z1_CELLS.has(key)) {
-    if (z1State === 'A') {
-      return { homeR: boardR, homeC: boardC, side: 'A', isShared: false };
+  for (let k = 0; k < activeZones; k++) {
+    const topology = ZONE_TOPOLOGIES[k];
+    if (topology.cells.has(key)) {
+      const zoneState = outcome.zones[k];
+      if (zoneState === 'A') {
+        return {
+          expectedTileId: makeTileId(boardR, boardC),
+          homeR: boardR,
+          homeC: boardC,
+          side: 'A',
+          allowedSides: SIDE_A_ONLY,
+          isShared: false,
+        };
+      }
+      const req = topology.sideBRequiredTile[key];
+      return {
+        expectedTileId: makeTileId(req.r, req.c),
+        homeR: req.r,
+        homeC: req.c,
+        side: 'B',
+        allowedSides: SIDE_B_ONLY,
+        isShared: false,
+      };
     }
-    const req = Z1_SIDE_B_REQUIRED_TILE[key];
-    return { homeR: req.r, homeC: req.c, side: 'B', isShared: false };
   }
 
-  if (Z2_CELLS.has(key)) {
-    if (z2State === 'A') {
-      return { homeR: boardR, homeC: boardC, side: 'A', isShared: false };
-    }
-    const req = Z2_SIDE_B_REQUIRED_TILE[key];
-    return { homeR: req.r, homeC: req.c, side: 'B', isShared: false };
-  }
+  return {
+    expectedTileId: makeTileId(boardR, boardC),
+    homeR: boardR,
+    homeC: boardC,
+    side: 'A',
+    allowedSides: SHARED_ALLOWED_SIDES,
+    isShared: true,
+  };
+}
 
-  if (outcome.zones.length === 3 && Z3_CELLS.has(key)) {
-    if (z3State === 'A') {
-      return { homeR: boardR, homeC: boardC, side: 'A', isShared: false };
-    }
-    const req = Z3_SIDE_B_REQUIRED_TILE[key];
-    return { homeR: req.r, homeC: req.c, side: 'B', isShared: false };
-  }
+export function expectedTileId(
+  outcome: OutcomeDefinition,
+  boardR: number,
+  boardC: number
+): string {
+  return getRequiredTileForOutcomeCell(outcome, boardR, boardC).expectedTileId;
+}
 
-  return { homeR: boardR, homeC: boardC, side: 'A', isShared: true };
+export function allowedSides(
+  outcome: OutcomeDefinition,
+  boardR: number,
+  boardC: number
+): readonly TileSide[] {
+  return getRequiredTileForOutcomeCell(outcome, boardR, boardC).allowedSides;
 }
 
 /**
- * Checks whether a single placed tile at board cell (boardR, boardC)
- * with (tileHomeR, tileHomeC, shownSide, rotSteps) is compatible with a specific outcome.
- *
- * - Z1, Z2, and (for 3-zone outcomes) Z3 enforce exact face ('A' | 'B') and cross-paired hinge mapping.
- * - Z_shared (15 tiles for 2-zone; 11 tiles for 3-zone) accepts EITHER Side A or Side B at home (r, c)
- *   with rotSteps === 0 (Shared Twin-Face Acceptance).
+ * Single-cell compatibility check `compat(p, (r,c), O_m)`:
+ * True iff rotSteps === 0 && tileId === expectedTileId(O_m, r, c) && allowedSides(O_m, r, c).includes(shownSide).
  */
 export function isPlacementValidForOutcome(
   outcome: OutcomeDefinition,
@@ -211,20 +260,16 @@ export function isPlacementValidForOutcome(
   }
 
   const req = getRequiredTileForOutcomeCell(outcome, boardR, boardC);
-  if (tileHomeR !== req.homeR || tileHomeC !== req.homeC) {
-    return false;
-  }
-
-  // Z_shared Twin-Face Equivalence Rule: both Side A and Side B are valid at home (r, c)
-  if (req.isShared) {
-    return true;
-  }
-
-  return shownSide === req.side;
+  return (
+    tileHomeR === req.homeR &&
+    tileHomeC === req.homeC &&
+    req.allowedSides.includes(shownSide)
+  );
 }
 
 /**
- * Dynamically computes the subset of allowedOutcomes compatible with ALL tiles currently resting on the board.
+ * Order-independent global compatibility set `O_live(B)`:
+ * Filters the puzzle's allowed outcomes catalog `O` to those consistent with every placed tile on board `B`.
  */
 export function getCompatibleOutcomes(
   placedTiles: readonly Pick<
@@ -249,9 +294,8 @@ export function getCompatibleOutcomes(
 }
 
 /**
- * Validates dropping a candidate tile onto board cell (boardR, boardC) given existing resting board tiles
- * and the active puzzle's allowed outcome set.
- * Accepts iff rotSteps === 0 AND compatibleOutcomes.length > 0.
+ * Computes `O_next = O_live(B ∪ {candidate})` for dropping a candidate tile into board cell (boardR, boardC).
+ * Accepts iff candidate.rotSteps === 0 && O_next.length > 0.
  */
 export function validateCandidatePlacement(
   existingPlacedTiles: readonly Pick<
@@ -423,8 +467,7 @@ export function getUpperTerrainPoints(
 
 /**
  * Returns all Field tiles whose CURRENTLY DISPLAYED face (`ft.side`) can legally be placed
- * into at least one currently supported open V-pocket (at rotSteps = 0) without violating
- * any compatible outcome of the active puzzle.
+ * into at least one currently supported open V-pocket (at rotSteps = 0) without emptying `O_live`.
  */
 export function findPlayableFieldTiles(
   placedTiles: readonly Pick<

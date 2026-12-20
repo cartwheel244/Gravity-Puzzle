@@ -3,18 +3,16 @@ export type RotSteps = 0 | 1 | 2 | 3;
 
 export type ZoneState = 'A' | 'B';
 export type ZoneCount = 2 | 3;
-export type OutcomeTuple =
-  | readonly [ZoneState, ZoneState]
-  | readonly [ZoneState, ZoneState, ZoneState];
+export type OutcomeTuple = readonly ZoneState[];
 
 export type OutcomeId = string;
 
 export interface OutcomeDefinition {
   id: OutcomeId;
-  code: string; // e.g. "(A,A)" or "O1(A,A,A)"
+  code: string; // e.g. "O1 (A, A)" or "O1 (A, A, A)"
   title: string;
   subtitle: string;
-  zones: OutcomeTuple; // [Z1State, Z2State] or [Z1State, Z2State, Z3State]
+  zones: OutcomeTuple; // [Z1State, Z2State] or [Z1State, Z2State, Z3State] (generalized K-zone tuple)
 }
 
 export interface TileArtwork {
