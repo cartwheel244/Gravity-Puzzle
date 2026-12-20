@@ -191,7 +191,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
       '2-Zone, 4-Outcome Full Cartesian midnight clocktower square — all outcomes read 12:00 with trumpeters and fireworks.',
     frontAssetPath: 'assets/new_years_front.jpg',
     backAssetPath: 'assets/new_years_back.jpg',
-    assetCacheKey: 'v5.0',
+    assetCacheKey: 'v5.1-ny-hd',
     applyBasswoodTint: false,
     discoveredStorageKey: 'midnight_belltower_discovered_outcomes_v1',
     outcomes: MIDNIGHT_BELLTOWER_OUTCOMES,
