@@ -5,6 +5,7 @@ import {
   createShuffledGame,
   findPlayableFieldTiles,
   getCompatibleOutcomes,
+  getRequiredTileForOutcomeCell,
   getSupportedOpenPockets,
   isExposedTopEdgeTile,
   isSharedCell,
@@ -321,6 +322,28 @@ describe('Full Registry Validation & (b) Neon Horizon Disallowed 3-Zone Combinat
         const compatible = getCompatibleOutcomes(board, puzzle.outcomes);
         expect(compatible).toHaveLength(1);
         expect(compatible[0].id).toBe(outcome.id);
+
+        // Also verify getRequiredTileForOutcomeCell (used to compose any Reachable Outcome Reference Image)
+        const refBoard: PlacementSpec[] = [];
+        for (let r = 1; r <= 5; r++) {
+          for (let c = 1; c <= 5; c++) {
+            const req = getRequiredTileForOutcomeCell(outcome, r, c);
+            refBoard.push({
+              boardR: r,
+              boardC: c,
+              homeR: req.homeR,
+              homeC: req.homeC,
+              side: req.side,
+              rotSteps: 0,
+            });
+          }
+        }
+        expect(
+          new Set(refBoard.map((p) => `${p.homeR},${p.homeC}`)).size
+        ).toBe(25);
+        const refCompatible = getCompatibleOutcomes(refBoard, puzzle.outcomes);
+        expect(refCompatible).toHaveLength(1);
+        expect(refCompatible[0].id).toBe(outcome.id);
       }
     }
   });

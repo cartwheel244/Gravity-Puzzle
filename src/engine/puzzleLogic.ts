@@ -150,6 +150,46 @@ export function isSharedWoodlandCell(r: number, c: number): boolean {
 }
 
 /**
+ * Returns the exact physical tile (homeR, homeC) and canonical face ('A' | 'B')
+ * required at board cell (boardR, boardC) to display a specific outcome scene.
+ * (For Z_shared cells, Side A and Side B depict identical twin artwork; 'A' is returned as canonical.)
+ */
+export function getRequiredTileForOutcomeCell(
+  outcome: OutcomeDefinition,
+  boardR: number,
+  boardC: number
+): { homeR: number; homeC: number; side: TileSide; isShared: boolean } {
+  const key = coordKey(boardR, boardC);
+  const [z1State, z2State, z3State] = outcome.zones;
+
+  if (Z1_CELLS.has(key)) {
+    if (z1State === 'A') {
+      return { homeR: boardR, homeC: boardC, side: 'A', isShared: false };
+    }
+    const req = Z1_SIDE_B_REQUIRED_TILE[key];
+    return { homeR: req.r, homeC: req.c, side: 'B', isShared: false };
+  }
+
+  if (Z2_CELLS.has(key)) {
+    if (z2State === 'A') {
+      return { homeR: boardR, homeC: boardC, side: 'A', isShared: false };
+    }
+    const req = Z2_SIDE_B_REQUIRED_TILE[key];
+    return { homeR: req.r, homeC: req.c, side: 'B', isShared: false };
+  }
+
+  if (outcome.zones.length === 3 && Z3_CELLS.has(key)) {
+    if (z3State === 'A') {
+      return { homeR: boardR, homeC: boardC, side: 'A', isShared: false };
+    }
+    const req = Z3_SIDE_B_REQUIRED_TILE[key];
+    return { homeR: req.r, homeC: req.c, side: 'B', isShared: false };
+  }
+
+  return { homeR: boardR, homeC: boardC, side: 'A', isShared: true };
+}
+
+/**
  * Checks whether a single placed tile at board cell (boardR, boardC)
  * with (tileHomeR, tileHomeC, shownSide, rotSteps) is compatible with a specific outcome.
  *
@@ -170,50 +210,17 @@ export function isPlacementValidForOutcome(
     return false;
   }
 
-  const key = coordKey(boardR, boardC);
-  const [z1State, z2State, z3State] = outcome.zones;
-
-  if (Z1_CELLS.has(key)) {
-    if (z1State === 'A') {
-      return tileHomeR === boardR && tileHomeC === boardC && shownSide === 'A';
-    }
-    const req = Z1_SIDE_B_REQUIRED_TILE[key];
-    return (
-      Boolean(req) &&
-      tileHomeR === req.r &&
-      tileHomeC === req.c &&
-      shownSide === 'B'
-    );
+  const req = getRequiredTileForOutcomeCell(outcome, boardR, boardC);
+  if (tileHomeR !== req.homeR || tileHomeC !== req.homeC) {
+    return false;
   }
 
-  if (Z2_CELLS.has(key)) {
-    if (z2State === 'A') {
-      return tileHomeR === boardR && tileHomeC === boardC && shownSide === 'A';
-    }
-    const req = Z2_SIDE_B_REQUIRED_TILE[key];
-    return (
-      Boolean(req) &&
-      tileHomeR === req.r &&
-      tileHomeC === req.c &&
-      shownSide === 'B'
-    );
+  // Z_shared Twin-Face Equivalence Rule: both Side A and Side B are valid at home (r, c)
+  if (req.isShared) {
+    return true;
   }
 
-  if (outcome.zones.length === 3 && Z3_CELLS.has(key)) {
-    if (z3State === 'A') {
-      return tileHomeR === boardR && tileHomeC === boardC && shownSide === 'A';
-    }
-    const req = Z3_SIDE_B_REQUIRED_TILE[key];
-    return (
-      Boolean(req) &&
-      tileHomeR === req.r &&
-      tileHomeC === req.c &&
-      shownSide === 'B'
-    );
-  }
-
-  // Z_shared Twin-Face Equivalence Rule: both Side A and Side B are valid at home (r, c) with rotSteps === 0
-  return tileHomeR === boardR && tileHomeC === boardC;
+  return shownSide === req.side;
 }
 
 /**

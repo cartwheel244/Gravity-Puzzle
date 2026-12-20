@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   cellScreenCenter,
+  getRequiredTileForOutcomeCell,
   isExposedTopEdgeTile,
+  makeTileId,
   uvKey,
 } from '../engine/puzzleLogic';
 import type {
@@ -35,6 +37,7 @@ export interface VFrameStageProps {
   completedOutcome: OutcomeDefinition | null;
   discoveredCount: number;
   totalOutcomes: number;
+  referenceOutcome: OutcomeDefinition | null;
   frontPreviewUrl: string | null;
   showReferenceOverlay: boolean;
   isTouchUI?: boolean;
@@ -62,6 +65,7 @@ export const VFrameStage: React.FC<VFrameStageProps> = ({
   completedOutcome,
   discoveredCount,
   totalOutcomes,
+  referenceOutcome,
   frontPreviewUrl,
   showReferenceOverlay,
   isTouchUI = false,
@@ -274,8 +278,8 @@ export const VFrameStage: React.FC<VFrameStageProps> = ({
           strokeWidth="1.2"
         />
 
-        {/* Translucent Ghosted Front Reference Image Underlay (muted & low-contrast so 100%-opaque placed tiles pop unmistakably on top) */}
-        {frontPreviewUrl && !isCompleted && (
+        {/* Translucent Ghosted Reference Image Underlay for Selected Reachable Outcome (muted & low-contrast so 100%-opaque placed tiles pop unmistakably on top) */}
+        {(referenceOutcome || frontPreviewUrl) && !isCompleted && (
           <g
             transform={`translate(${cx0}, ${cy0 - 4 * h}) rotate(-45)`}
             style={{
@@ -284,14 +288,41 @@ export const VFrameStage: React.FC<VFrameStageProps> = ({
               transition: 'opacity 240ms ease',
             }}
           >
-            <image
-              href={frontPreviewUrl}
-              x={-2.5 * S}
-              y={-2.5 * S}
-              width={5 * S}
-              height={5 * S}
-              preserveAspectRatio="none"
-            />
+            {referenceOutcome && tilesArtwork[makeTileId(5, 1)] ? (
+              [1, 2, 3, 4, 5].map((r) =>
+                [1, 2, 3, 4, 5].map((c) => {
+                  const req = getRequiredTileForOutcomeCell(
+                    referenceOutcome,
+                    r,
+                    c
+                  );
+                  const art = tilesArtwork[makeTileId(req.homeR, req.homeC)];
+                  const href =
+                    req.side === 'A' ? art?.sideAUrl : art?.sideBUrl;
+                  if (!href) return null;
+                  return (
+                    <image
+                      key={`ref-${r}-${c}`}
+                      href={href}
+                      x={(-2.5 + (c - 1)) * S}
+                      y={(-2.5 + (r - 1)) * S}
+                      width={c < 5 ? S + 0.45 : S}
+                      height={r < 5 ? S + 0.45 : S}
+                      preserveAspectRatio="none"
+                    />
+                  );
+                })
+              )
+            ) : frontPreviewUrl ? (
+              <image
+                href={frontPreviewUrl}
+                x={-2.5 * S}
+                y={-2.5 * S}
+                width={5 * S}
+                height={5 * S}
+                preserveAspectRatio="none"
+              />
+            ) : null}
           </g>
         )}
 

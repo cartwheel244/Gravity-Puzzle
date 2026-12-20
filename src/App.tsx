@@ -213,6 +213,8 @@ export const App: React.FC = () => {
   const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
   const [showReferenceOverlay, setShowReferenceOverlay] = useState(false);
+  const [referenceOutcomeId, setReferenceOutcomeId] =
+    useState<OutcomeId | null>(null);
 
   // Interactive cursor / selection / drag / physics states
   const [hoveredTileId, setHoveredTileId] = useState<string | null>(null);
@@ -291,6 +293,7 @@ export const App: React.FC = () => {
       setPlacedTiles([starterTile]);
       setFieldTiles(shuffledField);
       setCompletedOutcome(null);
+      setReferenceOutcomeId(null);
       setActiveDrag(null);
       setHeldTile(null);
       setHintedTileId(null);
@@ -1780,6 +1783,13 @@ export const App: React.FC = () => {
     () => new Set(compatibleOutcomes.map((o) => o.id)),
     [compatibleOutcomes]
   );
+  const activeReferenceOutcome = useMemo<OutcomeDefinition | null>(() => {
+    if (compatibleOutcomes.length === 0) return activeOutcomes[0] ?? null;
+    return (
+      compatibleOutcomes.find((o) => o.id === referenceOutcomeId) ??
+      compatibleOutcomes[0]
+    );
+  }, [compatibleOutcomes, referenceOutcomeId, activeOutcomes]);
   const boardTileSize = stageGeom.tileSize;
   const selectedBoardUvKey =
     heldTile && !heldTile.liftedFromBoard && heldTile.origin.type === 'board'
@@ -1963,31 +1973,83 @@ export const App: React.FC = () => {
               <ChevronDown className="pointer-events-none absolute right-1.5 w-3.5 h-3.5 text-amber-300" />
             </div>
 
-            <button
-              type="button"
-              disabled={!frontPreviewUrl || Boolean(completedOutcome)}
-              aria-pressed={showReferenceOverlay}
-              onClick={() => setShowReferenceOverlay((prev) => !prev)}
+            {/* Compound Reference Image Toggle + Available Reachable Outcome Picker */}
+            <div
               className={[
-                'inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-lg border font-medium text-xs shrink-0 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed',
-                showReferenceOverlay
-                  ? 'bg-amber-600/25 hover:bg-amber-600/35 border-amber-400/60 text-amber-100 shadow-[0_0_12px_rgba(245,158,11,0.2)]'
-                  : 'bg-[#271b11] hover:bg-[#382718] border-[#4e3521] text-[#e7d4b8] hover:text-amber-100',
+                'inline-flex items-center rounded-lg border text-xs shrink-0 transition',
+                Boolean(completedOutcome) || !frontPreviewUrl
+                  ? 'opacity-45 pointer-events-none bg-[#271b11] border-[#4e3521]'
+                  : showReferenceOverlay
+                    ? 'bg-amber-600/20 border-amber-400/65 shadow-[0_0_12px_rgba(245,158,11,0.2)]'
+                    : 'bg-[#271b11] border-[#4e3521]',
               ].join(' ')}
-              title={
-                showReferenceOverlay
-                  ? 'Hide translucent reference image overlay'
-                  : 'Overlay translucent reference image behind placed tiles'
-              }
             >
-              {showReferenceOverlay ? (
-                <EyeOff className="w-3.5 h-3.5 text-amber-300" />
-              ) : (
-                <Eye className="w-3.5 h-3.5 text-amber-300/90" />
-              )}
-              <span className="hidden sm:inline">Reference Image</span>
-              <span className="sm:hidden">Ref</span>
-            </button>
+              <button
+                type="button"
+                disabled={!frontPreviewUrl || Boolean(completedOutcome)}
+                aria-pressed={showReferenceOverlay}
+                onClick={() => setShowReferenceOverlay((prev) => !prev)}
+                className={[
+                  'inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-l-lg font-medium transition cursor-pointer disabled:cursor-not-allowed',
+                  showReferenceOverlay
+                    ? 'text-amber-100 hover:bg-amber-500/15'
+                    : 'text-[#e7d4b8] hover:text-amber-100 hover:bg-[#382718]',
+                ].join(' ')}
+                title={
+                  showReferenceOverlay
+                    ? 'Hide translucent reference image overlay'
+                    : `Show translucent reference image (${activeReferenceOutcome?.title ?? 'Front'})`
+                }
+              >
+                {showReferenceOverlay ? (
+                  <EyeOff className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                ) : (
+                  <Eye className="w-3.5 h-3.5 text-amber-300/90 shrink-0" />
+                )}
+                <span className="hidden sm:inline">Reference</span>
+                <span className="sm:hidden">Ref</span>
+              </button>
+
+              <div className="relative inline-flex items-center border-l border-[#4e3521]/85">
+                <label htmlFor="reference-outcome-select" className="sr-only">
+                  Select Reachable Outcome Reference Image
+                </label>
+                <select
+                  id="reference-outcome-select"
+                  disabled={
+                    !frontPreviewUrl ||
+                    Boolean(completedOutcome) ||
+                    compatibleOutcomes.length === 0
+                  }
+                  value={activeReferenceOutcome?.id ?? ''}
+                  onChange={(e) => {
+                    const nextId = e.target.value;
+                    setReferenceOutcomeId(nextId);
+                    setShowReferenceOverlay(true);
+                    woodAudio.playRotate();
+                    const picked = compatibleOutcomes.find(
+                      (o) => o.id === nextId
+                    );
+                    if (picked) {
+                      announce(`Reference image set to ${picked.title}.`);
+                    }
+                  }}
+                  className="appearance-none bg-transparent pl-2 pr-6 py-1.5 text-[11px] sm:text-xs leading-4 font-medium text-amber-100 max-w-[104px] sm:max-w-[175px] truncate focus:outline-none cursor-pointer disabled:cursor-not-allowed"
+                  title="Choose any currently reachable outcome to preview as the reference image"
+                >
+                  {compatibleOutcomes.map((outcome) => (
+                    <option
+                      key={outcome.id}
+                      value={outcome.id}
+                      className="bg-[#1e140c] text-[#f3e7d3]"
+                    >
+                      {outcome.title}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-1.5 w-3 h-3 text-amber-300/90" />
+              </div>
+            </div>
 
             <button
               type="button"
@@ -2056,37 +2118,63 @@ export const App: React.FC = () => {
             const isLockedBranch =
               isReachable && compatibleOutcomes.length === 1;
             const isUnlockedInArchive = discoveredIds.has(outcome.id);
+            const isPreviewedAsReference =
+              showReferenceOverlay &&
+              !completedOutcome &&
+              isReachable &&
+              activeReferenceOutcome?.id === outcome.id;
             return (
-              <div
+              <button
                 key={outcome.id}
+                type="button"
+                disabled={!isReachable || Boolean(completedOutcome)}
+                aria-pressed={isPreviewedAsReference}
                 data-outcome-id={outcome.id}
                 data-reachable={isReachable ? 'true' : 'false'}
+                onClick={() => {
+                  if (!isReachable || completedOutcome) return;
+                  if (isPreviewedAsReference) {
+                    setShowReferenceOverlay(false);
+                    announce('Reference image hidden.');
+                  } else {
+                    setReferenceOutcomeId(outcome.id);
+                    setShowReferenceOverlay(true);
+                    woodAudio.playRotate();
+                    announce(`Reference image set to ${outcome.title}.`);
+                  }
+                }}
                 title={`${outcome.title} — ${
                   isReachable
-                    ? isLockedBranch
-                      ? 'Active target branch'
-                      : 'Reachable from current board'
+                    ? isPreviewedAsReference
+                      ? 'Showing as Reference Image (click to hide)'
+                      : 'Reachable (click to preview as Reference Image)'
                     : 'Pruned by placed zone tiles (lift top-edge tile to reopen)'
                 }`}
                 className={[
                   'inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full border text-[10px] sm:text-[11px] whitespace-nowrap shrink-0 transition-all duration-200',
-                  isLockedBranch
-                    ? 'bg-amber-500/20 border-amber-400/80 text-amber-100 shadow-[0_0_10px_rgba(245,158,11,0.25)]'
-                    : isReachable
-                      ? 'bg-[#25180e] border-amber-500/40 text-[#f1dfc5]'
-                      : 'bg-[#140d08]/70 border-[#2a1c12] text-[#6d5841] opacity-55',
+                  isPreviewedAsReference
+                    ? 'bg-amber-500/30 border-amber-300 text-amber-50 ring-1 ring-amber-300/60 shadow-[0_0_12px_rgba(245,158,11,0.3)] cursor-pointer'
+                    : isLockedBranch
+                      ? 'bg-amber-500/20 hover:bg-amber-500/30 border-amber-400/80 text-amber-100 shadow-[0_0_10px_rgba(245,158,11,0.25)] cursor-pointer'
+                      : isReachable
+                        ? 'bg-[#25180e] hover:bg-[#332113] border-amber-500/40 hover:border-amber-400/70 text-[#f1dfc5] cursor-pointer'
+                        : 'bg-[#140d08]/70 border-[#2a1c12] text-[#6d5841] opacity-55 cursor-not-allowed',
                 ].join(' ')}
               >
-                <span
-                  className={[
-                    'w-1.5 h-1.5 rounded-full shrink-0 transition-colors',
-                    isLockedBranch
-                      ? 'bg-amber-300 shadow-[0_0_6px_rgba(252,211,77,0.95)]'
-                      : isReachable
-                        ? 'bg-emerald-400 shadow-[0_0_5px_rgba(52,211,153,0.75)]'
-                        : 'bg-[#4b3826]',
-                  ].join(' ')}
-                />
+                {isPreviewedAsReference ? (
+                  <Eye className="w-2.5 h-2.5 text-amber-300 shrink-0" />
+                ) : (
+                  <span
+                    className={[
+                      'w-1.5 h-1.5 rounded-full shrink-0 transition-colors',
+                      isLockedBranch
+                        ? 'bg-amber-300 shadow-[0_0_6px_rgba(252,211,77,0.95)]'
+                        : isReachable
+                          ? 'bg-emerald-400 shadow-[0_0_5px_rgba(52,211,153,0.75)]'
+                          : 'bg-[#4b3826]',
+                    ].join(' ')}
+                  />
+                )}
                 <span
                   className={[
                     'font-medium max-w-[150px] sm:max-w-[245px] truncate',
@@ -2105,7 +2193,7 @@ export const App: React.FC = () => {
                     ★
                   </span>
                 )}
-              </div>
+              </button>
             );
           })}
         </div>
@@ -2153,6 +2241,7 @@ export const App: React.FC = () => {
                 completedOutcome={completedOutcome}
                 discoveredCount={discoveredIds.size}
                 totalOutcomes={totalOutcomes}
+                referenceOutcome={activeReferenceOutcome}
                 frontPreviewUrl={frontPreviewUrl}
                 showReferenceOverlay={showReferenceOverlay}
                 isTouchUI={isTouchUI}
