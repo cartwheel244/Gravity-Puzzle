@@ -127,28 +127,6 @@ export const ZONE_TOPOLOGIES: readonly ZoneTopology[] = [
   },
 ] as const;
 
-// Midnight Belltower 3-Zone Logical-OR Midnight Clock Topology (15 Z_shared + 3 Z1 + 6 Z2 + 1 Z3 = 25):
-// - Z1 (3 tiles — Lower Belfry Trumpeters & Flanking Lanterns): (3,3) direct, (2,3)<->(3,4) cross-hinge
-// - Z2 (6 tiles — Upper Sky Fireworks & Lanterns): (1,3)<->(4,5), (1,4)<->(3,5), (2,5), (1,5)
-// - Z3 (1 tile — Clock Dial & Belfry Bell): (2,4) direct (Side A = 11:55, Side B = 12:00 midnight)
-export const MIDNIGHT_BELLTOWER_ZONE_TOPOLOGIES: readonly ZoneTopology[] = [
-  {
-    cells: new Set<string>(['3,3', '2,3', '3,4']),
-    sideBRequiredTile: {
-      '3,3': { r: 3, c: 3 },
-      '3,4': { r: 2, c: 3 }, // cross-hinge
-      '2,3': { r: 3, c: 4 }, // cross-hinge
-    },
-  },
-  ZONE_TOPOLOGIES[1],
-  {
-    cells: new Set<string>(['2,4']),
-    sideBRequiredTile: {
-      '2,4': { r: 2, c: 4 }, // direct clock dial & belfry bell
-    },
-  },
-] as const;
-
 export function isZ1Cell(r: number, c: number): boolean {
   return ZONE_TOPOLOGIES[0].cells.has(coordKey(r, c));
 }

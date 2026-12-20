@@ -18,7 +18,6 @@ import {
   isZ2Cell,
   isZ3Cell,
   makeTileId,
-  MIDNIGHT_BELLTOWER_ZONE_TOPOLOGIES,
   rcToUv,
   resolveTargetPocketForDropX,
   uvKey,
@@ -507,94 +506,48 @@ describe('4. Generic 3-Zone Pruning, Top-Edge Lift Restoration & Midnight Bellto
     expect(hintPlayable.map((f) => f.tileId)).toEqual(['T-2-3']);
   });
 
-  it('enforces Midnight Belltower 3-Zone Logical-OR Midnight Clock (15 Z_shared + 3 Z1 + 6 Z2 + 1 Z3) and prunes (A,A,B), (B,A,A), (A,B,A), (B,B,A)', () => {
+  it('enforces Midnight Belltower Rulebook v5.0 2-Zone Full Cartesian (Z1=A leaves O1 & O3 live; T(1,3) Side B at (4,5) accepted)', () => {
     const { starterTile } = createShuffledGame();
 
-    // 1. Verify exact 15 Z_shared + 3 Z1 + 6 Z2 + 1 Z3 disjoint partition
-    const o1 = MIDNIGHT_BELLTOWER_OUTCOMES[0];
-    const sharedCoords: string[] = [];
-    for (let r = 1; r <= 5; r++) {
-      for (let c = 1; c <= 5; c++) {
-        const req = getRequiredTileForOutcomeCell(o1, r, c);
-        if (req.isShared) {
-          sharedCoords.push(`(${r},${c})`);
-          for (const side of ['A', 'B'] as const) {
-            const res = validateCandidatePlacement(
-              r === 5 && c === 1 ? [] : [starterTile],
-              { boardR: r, boardC: c, homeR: r, homeC: c, side, rotSteps: 0 },
-              MIDNIGHT_BELLTOWER_OUTCOMES
-            );
-            expect(res.valid).toBe(true);
-            expect(res.compatibleOutcomes).toHaveLength(4);
-          }
-        }
-      }
-    }
-    expect(sharedCoords).toEqual([
-      '(1,1)',
-      '(1,2)',
-      '(2,1)',
-      '(2,2)',
-      '(3,1)',
-      '(3,2)',
-      '(4,1)',
-      '(4,2)',
-      '(4,3)',
-      '(4,4)',
-      '(5,1)',
-      '(5,2)',
-      '(5,3)',
-      '(5,4)',
-      '(5,5)',
-    ]);
-
-    // 2. Verify all 4 disallowed combinations (A,A,B), (B,A,A), (A,B,A), (B,B,A) yield O_live = []
-    const disallowedBelltower: readonly [TileSide, TileSide, TileSide][] = [
-      ['A', 'A', 'B'],
-      ['B', 'A', 'A'],
-      ['A', 'B', 'A'],
-      ['B', 'B', 'A'],
+    // 1. Place ALL 4 tiles of Z1 on Side A: (3,3), (2,3), (3,4), (2,4)
+    const boardZ1AllA = [
+      starterTile,
+      { boardR: 3, boardC: 3, homeR: 3, homeC: 3, side: 'A' as const, rotSteps: 0 as const },
+      { boardR: 2, boardC: 3, homeR: 2, homeC: 3, side: 'A' as const, rotSteps: 0 as const },
+      { boardR: 3, boardC: 4, homeR: 3, homeC: 4, side: 'A' as const, rotSteps: 0 as const },
+      { boardR: 2, boardC: 4, homeR: 2, homeC: 4, side: 'A' as const, rotSteps: 0 as const },
     ];
-    for (const badTuple of disallowedBelltower) {
-      const board = buildCompleteBoardForZones(
-        badTuple,
-        () => 'A',
-        MIDNIGHT_BELLTOWER_ZONE_TOPOLOGIES
-      );
-      expect(
-        getCompatibleOutcomes(board, MIDNIGHT_BELLTOWER_OUTCOMES)
-      ).toEqual([]);
-    }
 
-    // 3. Placing 11:55 clock dial (2,4) Side A locks immediately to O1 (A, A, A)
-    const clock1155 = validateCandidatePlacement(
-      [starterTile],
-      { boardR: 2, boardC: 4, homeR: 2, homeC: 4, side: 'A', rotSteps: 0 },
+    const liveAfterZ1A = getCompatibleOutcomes(
+      boardZ1AllA,
       MIDNIGHT_BELLTOWER_OUTCOMES
     );
-    expect(clock1155.valid).toBe(true);
-    expect(clock1155.compatibleOutcomes.map((o) => o.code)).toEqual([
-      'O1 (A, A, A)',
+    expect(liveAfterZ1A.map((o) => o.code)).toEqual(['O1 (A, A)', 'O3 (A, B)']);
+    expect(liveAfterZ1A.map((o) => o.title)).toEqual([
+      'Quiet Stroke of Midnight (12:00)',
+      'Midnight Fireworks & Sky Lanterns (12:00)',
     ]);
 
-    // 4. Placing 12:00 clock dial (2,4) Side B narrows O_live to O2(B,A,B), O3(A,B,B), O4(B,B,B);
-    // if Z1=A is also placed, Z2=A (which would form disallowed (A,A,B)) is rejected!
-    const boardClock1200_Z1A = [
-      starterTile,
-      { boardR: 2, boardC: 4, homeR: 2, homeC: 4, side: 'B' as const, rotSteps: 0 as const },
-      { boardR: 3, boardC: 3, homeR: 3, homeC: 3, side: 'A' as const, rotSteps: 0 as const },
-    ];
-    expect(
-      getCompatibleOutcomes(boardClock1200_Z1A, MIDNIGHT_BELLTOWER_OUTCOMES).map(
-        (o) => o.code
-      )
-    ).toEqual(['O3 (A, B, B)']);
-    expect(
-      validateCandidatePlacement(
-        boardClock1200_Z1A,
-        { boardR: 2, boardC: 5, homeR: 2, homeC: 5, side: 'A', rotSteps: 0 },
-        MIDNIGHT_BELLTOWER_OUTCOMES
-      ).valid
-    ).toBe(false);
+    // 2. Dropping T(1,3) Side B (cross-hinge for Z2) into pocket (4,5) MUST be accepted cleanly, locking O3 (A, B)!
+    const dropZ2Entry = validateCandidatePlacement(
+      boardZ1AllA,
+      { boardR: 4, boardC: 5, homeR: 1, homeC: 3, side: 'B', rotSteps: 0 },
+      MIDNIGHT_BELLTOWER_OUTCOMES
+    );
+    expect(dropZ2Entry.valid).toBe(true);
+    expect(dropZ2Entry.compatibleOutcomes.map((o) => o.code)).toEqual([
+      'O3 (A, B)',
+    ]);
+
+    // 3. Dropping T(4,5) Side A into (4,5) is also valid, locking O1 (A, A)
+    const dropZ2SideA = validateCandidatePlacement(
+      boardZ1AllA,
+      { boardR: 4, boardC: 5, homeR: 4, homeC: 5, side: 'A', rotSteps: 0 },
+      MIDNIGHT_BELLTOWER_OUTCOMES
+    );
+    expect(dropZ2SideA.valid).toBe(true);
+    expect(dropZ2SideA.compatibleOutcomes.map((o) => o.code)).toEqual([
+      'O1 (A, A)',
+    ]);
   });
 });

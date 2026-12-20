@@ -1,7 +1,4 @@
-import {
-  ALL_OUTCOMES,
-  MIDNIGHT_BELLTOWER_ZONE_TOPOLOGIES,
-} from '../engine/puzzleLogic';
+import { ALL_OUTCOMES } from '../engine/puzzleLogic';
 import type { OutcomeDefinition, ZoneCount } from '../types/puzzle';
 
 export interface PuzzleLibraryEntry {
@@ -92,47 +89,44 @@ export const YULETIDE_MANOR_OUTCOMES: readonly OutcomeDefinition[] = [
 ] as const;
 
 /**
- * 3-Zone, 4-Outcome Logical-OR Midnight Clock configuration for Midnight Belltower (New Year's Eve).
- * Z3 = Z1 OR Z2 (clock dial at (2,4) reads 11:55 on Side A iff Z1=A and Z2=A, and 12:00 on Side B whenever Z1=B or Z2=B).
- * Allowed: O1 (A, A, A), O2 (B, A, B), O3 (A, B, B), O4 (B, B, B).
- * Disallowed (pruned automatically by O_live): (A, A, B), (B, A, A), (A, B, A), (B, B, A).
+ * Rulebook v5.0: Standard 2-Zone, 4-Outcome Full Cartesian ({A, B} × {A, B}) for Midnight Belltower (New Year's Eve).
+ * All 4 outcomes read 12:00 Midnight on the belfry clock dial:
+ * - Z_shared (15 tiles): accept ["A", "B"]
+ * - Z1 (4 tiles): (3,3), (2,3)<->(3,4), (2,4)
+ * - Z2 (6 tiles): (1,3)<->(4,5), (1,4)<->(3,5), (2,5), (1,5)
  */
 export const MIDNIGHT_BELLTOWER_OUTCOMES: readonly OutcomeDefinition[] = [
   {
     id: 'UNHATCHED_EGG',
-    code: 'O1 (A, A, A)',
-    title: 'Five Minutes to Midnight (11:55)',
+    code: 'O1 (A, A)',
+    title: 'Quiet Stroke of Midnight (12:00)',
     subtitle:
-      'A snowy town square waits beneath the crescent moon as the belfry clock nears 11:55.',
-    zones: ['A', 'A', 'A'],
-    zoneTopologies: MIDNIGHT_BELLTOWER_ZONE_TOPOLOGIES,
+      'A snowy town square greets 12:00 beneath the crescent moon as the belfry clock strikes midnight.',
+    zones: ['A', 'A'],
   },
   {
     id: 'HATCHING_OWL',
-    code: 'O2 (B, A, B)',
+    code: 'O2 (B, A)',
     title: 'Midnight Chime & Trumpeters (12:00)',
     subtitle:
       'The clock strikes 12:00 as the golden belfry bell chimes and balcony trumpeters herald midnight.',
-    zones: ['B', 'A', 'B'],
-    zoneTopologies: MIDNIGHT_BELLTOWER_ZONE_TOPOLOGIES,
+    zones: ['B', 'A'],
   },
   {
     id: 'GUARDIAN_DRAGON',
-    code: 'O3 (A, B, B)',
+    code: 'O3 (A, B)',
     title: 'Midnight Fireworks & Sky Lanterns (12:00)',
     subtitle:
       'The clock strikes 12:00 as radiant fireworks and floating lanterns illuminate the wintry sky.',
-    zones: ['A', 'B', 'B'],
-    zoneTopologies: MIDNIGHT_BELLTOWER_ZONE_TOPOLOGIES,
+    zones: ['A', 'B'],
   },
   {
     id: 'OWL_AND_DRAGON',
-    code: 'O4 (B, B, B)',
+    code: 'O4 (B, B)',
     title: "Grand New Year's Midnight (12:00)",
     subtitle:
       'Midnight chime, heralding trumpeters, fireworks, and floating sky lanterns celebrate 12:00 together.',
-    zones: ['B', 'B', 'B'],
-    zoneTopologies: MIDNIGHT_BELLTOWER_ZONE_TOPOLOGIES,
+    zones: ['B', 'B'],
   },
 ] as const;
 
@@ -192,12 +186,12 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
   {
     id: 'midnight-belltower',
     name: "Midnight Belltower (New Year's Eve)",
-    zoneCount: 3,
+    zoneCount: 2,
     description:
-      '3-Zone, 4-Outcome Logical-OR midnight clocktower square with 11:55 vs. 12:00 dial, trumpeters, and fireworks.',
+      '2-Zone, 4-Outcome Full Cartesian midnight clocktower square — all outcomes read 12:00 with trumpeters and fireworks.',
     frontAssetPath: 'assets/new_years_front.jpg',
     backAssetPath: 'assets/new_years_back.jpg',
-    assetCacheKey: 'v4.7-belltower-hd',
+    assetCacheKey: 'v5.0-belltower-cartesian',
     applyBasswoodTint: false,
     discoveredStorageKey: 'midnight_belltower_discovered_outcomes_v1',
     outcomes: MIDNIGHT_BELLTOWER_OUTCOMES,
