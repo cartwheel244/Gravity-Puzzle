@@ -18,6 +18,7 @@ import {
   isZ2Cell,
   isZ3Cell,
   makeTileId,
+  MIDNIGHT_BELLTOWER_ZONE_TOPOLOGIES,
   rcToUv,
   resolveTargetPocketForDropX,
   uvKey,
@@ -25,6 +26,7 @@ import {
   validateCandidatePlacement,
 } from './puzzleLogic';
 import {
+  MIDNIGHT_BELLTOWER_OUTCOMES,
   NEON_HORIZON_OUTCOMES,
   PUZZLE_LIBRARY,
 } from '../data/puzzleLibrary';
@@ -33,6 +35,7 @@ import type {
   OutcomeTuple,
   PlacedTile,
   TileSide,
+  ZoneTopology,
 } from '../types/puzzle';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -61,7 +64,8 @@ function createSeededRng(seed: number): () => number {
 
 function buildCompleteBoardForZones(
   zones: OutcomeTuple,
-  sharedSideSelector: (r: number, c: number) => TileSide = () => 'A'
+  sharedSideSelector: (r: number, c: number) => TileSide = () => 'A',
+  zoneTopologies?: readonly ZoneTopology[]
 ): PlacementSpec[] {
   const synthOutcome: OutcomeDefinition = {
     id: 'SYNTH',
@@ -69,6 +73,7 @@ function buildCompleteBoardForZones(
     title: 'Synthetic',
     subtitle: '',
     zones,
+    zoneTopologies,
   };
   const placements: PlacementSpec[] = [];
   for (let r = 1; r <= 5; r++) {
@@ -238,13 +243,16 @@ describe('2. Rulebook v4.0 Board Geometry, Zone Topologies & Shared Twin-Face Ac
 });
 
 describe('3. Bijective 25-Tile Usage & Randomized Gravity-Drop Playthroughs (Zero Dead Ends)', () => {
-  it('uses a bijective set of all 25 unique physical tiles T(1,1)..T(5,5) for every allowed outcome across all 6 puzzles', () => {
+  it('uses a bijective set of all 25 unique physical tiles T(1,1)..T(5,5) for every allowed outcome across all 7 puzzles', () => {
     for (const puzzle of PUZZLE_LIBRARY) {
-      expect(puzzle.outcomes.length).toBe(puzzle.zoneCount === 3 ? 5 : 4);
+      const expectedOutcomeCount = puzzle.id === 'neon-horizon' ? 5 : 4;
+      expect(puzzle.outcomes.length).toBe(expectedOutcomeCount);
 
       for (const outcome of puzzle.outcomes) {
-        const board = buildCompleteBoardForZones(outcome.zones, (r, c) =>
-          (r + c) % 2 === 0 ? 'B' : 'A'
+        const board = buildCompleteBoardForZones(
+          outcome.zones,
+          (r, c) => ((r + c) % 2 === 0 ? 'B' : 'A'),
+          outcome.zoneTopologies
         );
         expect(board).toHaveLength(25);
 
@@ -260,11 +268,14 @@ describe('3. Bijective 25-Tile Usage & Randomized Gravity-Drop Playthroughs (Zer
     }
   });
 
-  it('completes 100% of randomized unconstrained O_live gravity-drop playthroughs with zero dead ends on both 2-zone and 3-zone puzzles', () => {
+  it('completes 100% of randomized unconstrained O_live gravity-drop playthroughs with zero dead ends across 2-zone, Neon Horizon, and Logical-OR Midnight Belltower', () => {
     const rng = createSeededRng(20261219);
 
     const neonPuzzle = PUZZLE_LIBRARY.find((p) => p.id === 'neon-horizon')!;
-    for (const puzzle of [PUZZLE_LIBRARY[0], neonPuzzle]) {
+    const belltowerPuzzle = PUZZLE_LIBRARY.find(
+      (p) => p.id === 'midnight-belltower'
+    )!;
+    for (const puzzle of [PUZZLE_LIBRARY[0], neonPuzzle, belltowerPuzzle]) {
       // Run 60 unconstrained random playthroughs per puzzle topology (no pre-picked outcome!)
       for (let trial = 0; trial < 60; trial++) {
         const { starterTile, fieldTiles } = createShuffledGame(rng);
@@ -503,5 +514,96 @@ describe('4. Neon Horizon Disallowed Combinations & Top-Edge Lift Restoration', 
       NEON_HORIZON_OUTCOMES
     );
     expect(hintPlayable.map((f) => f.tileId)).toEqual(['T-2-3']);
+  });
+
+  it('enforces Midnight Belltower 3-Zone Logical-OR Midnight Clock (15 Z_shared + 3 Z1 + 6 Z2 + 1 Z3) and prunes (A,A,B), (B,A,A), (A,B,A), (B,B,A)', () => {
+    const { starterTile } = createShuffledGame();
+
+    // 1. Verify exact 15 Z_shared + 3 Z1 + 6 Z2 + 1 Z3 disjoint partition
+    const o1 = MIDNIGHT_BELLTOWER_OUTCOMES[0];
+    const sharedCoords: string[] = [];
+    for (let r = 1; r <= 5; r++) {
+      for (let c = 1; c <= 5; c++) {
+        const req = getRequiredTileForOutcomeCell(o1, r, c);
+        if (req.isShared) {
+          sharedCoords.push(`(${r},${c})`);
+          for (const side of ['A', 'B'] as const) {
+            const res = validateCandidatePlacement(
+              r === 5 && c === 1 ? [] : [starterTile],
+              { boardR: r, boardC: c, homeR: r, homeC: c, side, rotSteps: 0 },
+              MIDNIGHT_BELLTOWER_OUTCOMES
+            );
+            expect(res.valid).toBe(true);
+            expect(res.compatibleOutcomes).toHaveLength(4);
+          }
+        }
+      }
+    }
+    expect(sharedCoords).toEqual([
+      '(1,1)',
+      '(1,2)',
+      '(2,1)',
+      '(2,2)',
+      '(3,1)',
+      '(3,2)',
+      '(4,1)',
+      '(4,2)',
+      '(4,3)',
+      '(4,4)',
+      '(5,1)',
+      '(5,2)',
+      '(5,3)',
+      '(5,4)',
+      '(5,5)',
+    ]);
+
+    // 2. Verify all 4 disallowed combinations (A,A,B), (B,A,A), (A,B,A), (B,B,A) yield O_live = []
+    const disallowedBelltower: readonly [TileSide, TileSide, TileSide][] = [
+      ['A', 'A', 'B'],
+      ['B', 'A', 'A'],
+      ['A', 'B', 'A'],
+      ['B', 'B', 'A'],
+    ];
+    for (const badTuple of disallowedBelltower) {
+      const board = buildCompleteBoardForZones(
+        badTuple,
+        () => 'A',
+        MIDNIGHT_BELLTOWER_ZONE_TOPOLOGIES
+      );
+      expect(
+        getCompatibleOutcomes(board, MIDNIGHT_BELLTOWER_OUTCOMES)
+      ).toEqual([]);
+    }
+
+    // 3. Placing 11:55 clock dial (2,4) Side A locks immediately to O1 (A, A, A)
+    const clock1155 = validateCandidatePlacement(
+      [starterTile],
+      { boardR: 2, boardC: 4, homeR: 2, homeC: 4, side: 'A', rotSteps: 0 },
+      MIDNIGHT_BELLTOWER_OUTCOMES
+    );
+    expect(clock1155.valid).toBe(true);
+    expect(clock1155.compatibleOutcomes.map((o) => o.code)).toEqual([
+      'O1 (A, A, A)',
+    ]);
+
+    // 4. Placing 12:00 clock dial (2,4) Side B narrows O_live to O2(B,A,B), O3(A,B,B), O4(B,B,B);
+    // if Z1=A is also placed, Z2=A (which would form disallowed (A,A,B)) is rejected!
+    const boardClock1200_Z1A = [
+      starterTile,
+      { boardR: 2, boardC: 4, homeR: 2, homeC: 4, side: 'B' as const, rotSteps: 0 as const },
+      { boardR: 3, boardC: 3, homeR: 3, homeC: 3, side: 'A' as const, rotSteps: 0 as const },
+    ];
+    expect(
+      getCompatibleOutcomes(boardClock1200_Z1A, MIDNIGHT_BELLTOWER_OUTCOMES).map(
+        (o) => o.code
+      )
+    ).toEqual(['O3 (A, B, B)']);
+    expect(
+      validateCandidatePlacement(
+        boardClock1200_Z1A,
+        { boardR: 2, boardC: 5, homeR: 2, homeC: 5, side: 'A', rotSteps: 0 },
+        MIDNIGHT_BELLTOWER_OUTCOMES
+      ).valid
+    ).toBe(false);
   });
 });

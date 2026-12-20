@@ -7,12 +7,18 @@ export type OutcomeTuple = readonly ZoneState[];
 
 export type OutcomeId = string;
 
+export interface ZoneTopology {
+  cells: ReadonlySet<string>;
+  sideBRequiredTile: Readonly<Record<string, { r: number; c: number }>>;
+}
+
 export interface OutcomeDefinition {
   id: OutcomeId;
   code: string; // e.g. "O1 (A, A)" or "O1 (A, A, A)"
   title: string;
   subtitle: string;
   zones: OutcomeTuple; // [Z1State, Z2State] or [Z1State, Z2State, Z3State] (generalized K-zone tuple)
+  zoneTopologies?: readonly ZoneTopology[]; // Optional per-puzzle zone partition override (defaults to standard ZONE_TOPOLOGIES)
 }
 
 export interface TileArtwork {

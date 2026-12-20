@@ -1,4 +1,7 @@
-import { ALL_OUTCOMES } from '../engine/puzzleLogic';
+import {
+  ALL_OUTCOMES,
+  MIDNIGHT_BELLTOWER_ZONE_TOPOLOGIES,
+} from '../engine/puzzleLogic';
 import type { OutcomeDefinition, ZoneCount } from '../types/puzzle';
 
 export interface PuzzleLibraryEntry {
@@ -171,38 +174,48 @@ export const NEON_HORIZON_OUTCOMES: readonly OutcomeDefinition[] = [
   },
 ] as const;
 
+/**
+ * 3-Zone, 4-Outcome Logical-OR Midnight Clock configuration for Midnight Belltower (New Year's Eve).
+ * Z3 = Z1 OR Z2 (clock dial at (2,4) reads 11:55 on Side A iff Z1=A and Z2=A, and 12:00 on Side B whenever Z1=B or Z2=B).
+ * Allowed: O1 (A, A, A), O2 (B, A, B), O3 (A, B, B), O4 (B, B, B).
+ * Disallowed (pruned automatically by O_live): (A, A, B), (B, A, A), (A, B, A), (B, B, A).
+ */
 export const MIDNIGHT_BELLTOWER_OUTCOMES: readonly OutcomeDefinition[] = [
   {
     id: 'UNHATCHED_EGG',
-    code: 'O1 (A, A)',
-    title: 'Five Minutes to Midnight',
+    code: 'O1 (A, A, A)',
+    title: 'Five Minutes to Midnight (11:55)',
     subtitle:
-      'A snowy town square waits beneath the crescent moon as the clocktower nears twelve.',
-    zones: ['A', 'A'],
+      'A snowy town square waits beneath the crescent moon as the belfry clock nears 11:55.',
+    zones: ['A', 'A', 'A'],
+    zoneTopologies: MIDNIGHT_BELLTOWER_ZONE_TOPOLOGIES,
   },
   {
     id: 'HATCHING_OWL',
-    code: 'O2 (B, A)',
-    title: 'The Midnight Bell Rings',
+    code: 'O2 (B, A, B)',
+    title: 'Midnight Chime & Trumpeters (12:00)',
     subtitle:
-      'The clock strikes twelve as the golden belfry bell rings and balcony trumpeters herald the new year.',
-    zones: ['B', 'A'],
+      'The clock strikes 12:00 as the golden belfry bell chimes and balcony trumpeters herald midnight.',
+    zones: ['B', 'A', 'B'],
+    zoneTopologies: MIDNIGHT_BELLTOWER_ZONE_TOPOLOGIES,
   },
   {
     id: 'GUARDIAN_DRAGON',
-    code: 'O3 (A, B)',
-    title: 'Fireworks Over the Spire',
+    code: 'O3 (A, B, B)',
+    title: 'Midnight Fireworks & Sky Lanterns (12:00)',
     subtitle:
-      'Radiant bursts of fireworks and glowing lanterns illuminate the wintry sky above the spire.',
-    zones: ['A', 'B'],
+      'The clock strikes 12:00 as radiant fireworks and floating lanterns illuminate the wintry sky.',
+    zones: ['A', 'B', 'B'],
+    zoneTopologies: MIDNIGHT_BELLTOWER_ZONE_TOPOLOGIES,
   },
   {
     id: 'OWL_AND_DRAGON',
-    code: 'O4 (B, B)',
-    title: 'Happy New Year!',
+    code: 'O4 (B, B, B)',
+    title: "Grand New Year's Midnight (12:00)",
     subtitle:
-      'Golden bells, heralding trumpeters, fireworks, and floating lanterns celebrate the New Year together.',
-    zones: ['B', 'B'],
+      'Midnight chime, heralding trumpeters, fireworks, and floating sky lanterns celebrate 12:00 together.',
+    zones: ['B', 'B', 'B'],
+    zoneTopologies: MIDNIGHT_BELLTOWER_ZONE_TOPOLOGIES,
   },
 ] as const;
 
@@ -215,7 +228,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
       'Laser-etched monochrome woodcut hollow concealing a hatching owlet, guardian dragon, and brass lantern.',
     frontAssetPath: 'assets/woodland_hollow_gray_v2_front.jpg',
     backAssetPath: 'assets/woodland_hollow_gray_v2_back.jpg',
-    assetCacheKey: 'v4.5-belltower',
+    assetCacheKey: 'v4.6-logical-or-belltower',
     applyBasswoodTint: true,
     discoveredStorageKey: 'woodland_hollow_gray_v2_discovered_outcomes',
     outcomes: WOODLAND_HOLLOW_OUTCOMES,
@@ -228,7 +241,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
       'Hand-tinted botanical woodcut with emerald dragon, brass lantern, autumn oak leaves, and golden acorns.',
     frontAssetPath: 'assets/woodland_hollow_color_v2_front.jpg',
     backAssetPath: 'assets/woodland_hollow_color_v2_back.jpg',
-    assetCacheKey: 'v4.5-belltower',
+    assetCacheKey: 'v4.6-logical-or-belltower',
     applyBasswoodTint: false,
     discoveredStorageKey: 'woodland_hollow_discovered_outcomes_v1',
     outcomes: WOODLAND_HOLLOW_OUTCOMES,
@@ -241,7 +254,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
       'Retro sci-fi geodesic citadel concealing a towering mecha-robot and galactic monorail spaceport.',
     frontAssetPath: 'assets/secret_city_v2_front.jpg',
     backAssetPath: 'assets/secret_city_v2_back.jpg',
-    assetCacheKey: 'v4.5-belltower',
+    assetCacheKey: 'v4.6-logical-or-belltower',
     applyBasswoodTint: false,
     discoveredStorageKey: 'secret_city_discovered_outcomes_v1',
     outcomes: SECRET_CITY_OUTCOMES,
@@ -254,23 +267,10 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
       'Snowy Tudor holiday manor concealing a pipe-organ Nutcracker theatre, brass astrolabe, and Santa dirigible.',
     frontAssetPath: 'assets/yuletide_manor_v2_front.jpg',
     backAssetPath: 'assets/yuletide_manor_v2_back.jpg',
-    assetCacheKey: 'v4.5-belltower',
+    assetCacheKey: 'v4.6-logical-or-belltower',
     applyBasswoodTint: false,
     discoveredStorageKey: 'winter_village_discovered_outcomes_v1',
     outcomes: YULETIDE_MANOR_OUTCOMES,
-  },
-  {
-    id: 'midnight-belltower',
-    name: 'Midnight Belltower',
-    zoneCount: 2,
-    description:
-      'Snowy clocktower square concealing the ringing midnight bell, heralding trumpeters, and a fireworks sky.',
-    frontAssetPath: 'assets/new_years_front.jpg',
-    backAssetPath: 'assets/new_years_back.jpg',
-    assetCacheKey: 'v4.5-belltower',
-    applyBasswoodTint: false,
-    discoveredStorageKey: 'midnight_belltower_discovered_outcomes_v1',
-    outcomes: MIDNIGHT_BELLTOWER_OUTCOMES,
   },
   {
     id: 'impossible-atrium',
@@ -280,7 +280,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
       'Escher-inspired architectural labyrinth with a Penrose courtyard, metamorphosis geckos, and inverted gear clocktower.',
     frontAssetPath: 'assets/impossible_atrium_v2_front.jpg',
     backAssetPath: 'assets/impossible_atrium_v2_back.jpg',
-    assetCacheKey: 'v4.5-belltower',
+    assetCacheKey: 'v4.6-logical-or-belltower',
     applyBasswoodTint: false,
     discoveredStorageKey: 'impossible_atrium_discovered_outcomes_v1',
     outcomes: IMPOSSIBLE_ATRIUM_OUTCOMES,
@@ -293,10 +293,23 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
       '3-Zone, 5-Outcome upright-diamond synthwave horizon across Cyber Dusk, Emerald Orbital Megacity, Golden Sky-Ramp, and Matrix Overdrive.',
     frontAssetPath: 'assets/neon_horizon_diamond_v2_front.jpg',
     backAssetPath: 'assets/neon_horizon_diamond_v2_back.jpg',
-    assetCacheKey: 'v4.5-belltower',
+    assetCacheKey: 'v4.6-logical-or-belltower',
     applyBasswoodTint: false,
     discoveredStorageKey: 'neon_horizon_discovered_outcomes_v1',
     outcomes: NEON_HORIZON_OUTCOMES,
+  },
+  {
+    id: 'midnight-belltower',
+    name: "Midnight Belltower (New Year's Eve)",
+    zoneCount: 3,
+    description:
+      '3-Zone, 4-Outcome Logical-OR midnight clocktower square with 11:55 vs. 12:00 dial, trumpeters, and fireworks.',
+    frontAssetPath: 'assets/new_years_front.jpg',
+    backAssetPath: 'assets/new_years_back.jpg',
+    assetCacheKey: 'v4.6-logical-or-belltower',
+    applyBasswoodTint: false,
+    discoveredStorageKey: 'midnight_belltower_discovered_outcomes_v1',
+    outcomes: MIDNIGHT_BELLTOWER_OUTCOMES,
   },
 ] as const;
 

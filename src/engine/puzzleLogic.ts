@@ -7,6 +7,7 @@ import type {
   TileSide,
   VPocket,
   ZoneCount,
+  ZoneTopology,
 } from '../types/puzzle';
 
 export const ALL_OUTCOMES: readonly OutcomeDefinition[] = [
@@ -89,11 +90,6 @@ export function normalizeRotSteps(visualRotSteps: number): RotSteps {
   return (((visualRotSteps % 4) + 4) % 4) as RotSteps;
 }
 
-export interface ZoneTopology {
-  cells: ReadonlySet<string>;
-  sideBRequiredTile: Readonly<Record<string, { r: number; c: number }>>;
-}
-
 // Rulebook v4.0 Generalized K-Zone Topologies & Cross-Paired Involution Hinges
 // (Back sheet mirrored at column 6 - c):
 export const ZONE_TOPOLOGIES: readonly ZoneTopology[] = [
@@ -119,7 +115,7 @@ export const ZONE_TOPOLOGIES: readonly ZoneTopology[] = [
       '1,5': { r: 1, c: 5 },
     },
   },
-  // Z3 (4 tiles — Lower-Center Horizon Deck, active when K >= 3): (4,2)<->(5,3), (4,3), (5,4)
+  // Z3 (4 tiles — Lower-Center Horizon Deck, active when K >= 3 on Neon Horizon): (4,2)<->(5,3), (4,3), (5,4)
   {
     cells: new Set<string>(['4,2', '4,3', '5,3', '5,4']),
     sideBRequiredTile: {
@@ -127,6 +123,28 @@ export const ZONE_TOPOLOGIES: readonly ZoneTopology[] = [
       '4,2': { r: 5, c: 3 }, // cross-hinge
       '4,3': { r: 4, c: 3 },
       '5,4': { r: 5, c: 4 },
+    },
+  },
+] as const;
+
+// Midnight Belltower 3-Zone Logical-OR Midnight Clock Topology (15 Z_shared + 3 Z1 + 6 Z2 + 1 Z3 = 25):
+// - Z1 (3 tiles — Lower Belfry Trumpeters & Flanking Lanterns): (3,3) direct, (2,3)<->(3,4) cross-hinge
+// - Z2 (6 tiles — Upper Sky Fireworks & Lanterns): (1,3)<->(4,5), (1,4)<->(3,5), (2,5), (1,5)
+// - Z3 (1 tile — Clock Dial & Belfry Bell): (2,4) direct (Side A = 11:55, Side B = 12:00 midnight)
+export const MIDNIGHT_BELLTOWER_ZONE_TOPOLOGIES: readonly ZoneTopology[] = [
+  {
+    cells: new Set<string>(['3,3', '2,3', '3,4']),
+    sideBRequiredTile: {
+      '3,3': { r: 3, c: 3 },
+      '3,4': { r: 2, c: 3 }, // cross-hinge
+      '2,3': { r: 3, c: 4 }, // cross-hinge
+    },
+  },
+  ZONE_TOPOLOGIES[1],
+  {
+    cells: new Set<string>(['2,4']),
+    sideBRequiredTile: {
+      '2,4': { r: 2, c: 4 }, // direct clock dial & belfry bell
     },
   },
 ] as const;
@@ -188,10 +206,11 @@ export function getRequiredTileForOutcomeCell(
   isShared: boolean;
 } {
   const key = coordKey(boardR, boardC);
-  const activeZones = Math.min(outcome.zones.length, ZONE_TOPOLOGIES.length);
+  const topologies = outcome.zoneTopologies ?? ZONE_TOPOLOGIES;
+  const activeZones = Math.min(outcome.zones.length, topologies.length);
 
   for (let k = 0; k < activeZones; k++) {
-    const topology = ZONE_TOPOLOGIES[k];
+    const topology = topologies[k];
     if (topology.cells.has(key)) {
       const zoneState = outcome.zones[k];
       if (zoneState === 'A') {
