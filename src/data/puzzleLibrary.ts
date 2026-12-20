@@ -165,7 +165,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
       'Retro sci-fi geodesic citadel concealing a towering mecha-robot and galactic monorail spaceport.',
     frontAssetPath: 'assets/secret_city_v2_front.jpg',
     backAssetPath: 'assets/secret_city_v2_back.jpg',
-    assetCacheKey: 'v5.0',
+    assetCacheKey: 'v5.0-sc-tower',
     applyBasswoodTint: false,
     discoveredStorageKey: 'secret_city_discovered_outcomes_v1',
     outcomes: SECRET_CITY_OUTCOMES,
