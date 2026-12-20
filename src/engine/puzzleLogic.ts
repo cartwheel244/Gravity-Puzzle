@@ -115,7 +115,7 @@ export const ZONE_TOPOLOGIES: readonly ZoneTopology[] = [
       '1,5': { r: 1, c: 5 },
     },
   },
-  // Z3 (4 tiles — Lower-Center Horizon Deck, active when K >= 3 on Neon Horizon): (4,2)<->(5,3), (4,3), (5,4)
+  // Z3 (4 tiles — Lower-Center Horizon Deck, active for generic 3-zone puzzles): (4,2)<->(5,3), (4,3), (5,4)
   {
     cells: new Set<string>(['4,2', '4,3', '5,3', '5,4']),
     sideBRequiredTile: {

@@ -91,89 +91,6 @@ export const YULETIDE_MANOR_OUTCOMES: readonly OutcomeDefinition[] = [
   },
 ] as const;
 
-export const IMPOSSIBLE_ATRIUM_OUTCOMES: readonly OutcomeDefinition[] = [
-  {
-    id: 'ATRIUM_AA',
-    code: 'O1 (A, A)',
-    title: 'Penrose Courtyard & Sky-Bird Tessellation',
-    subtitle:
-      'Paradoxical Escherian staircases frame a tranquil Penrose courtyard beneath tessellated sky-birds.',
-    zones: ['A', 'A'],
-  },
-  {
-    id: 'ATRIUM_BA',
-    code: 'O2 (B, A)',
-    title: 'Metamorphosis Geckos & Sky-Birds',
-    subtitle:
-      'Interlocking golden geckos and a Möbius lantern ring emerge below the tessellated sky-birds.',
-    zones: ['B', 'A'],
-  },
-  {
-    id: 'ATRIUM_AB',
-    code: 'O3 (A, B)',
-    title: 'Penrose Courtyard & Inverted Gear Clocktower',
-    subtitle:
-      'Gravity-defying arches and an inverted gear clocktower loom above the tranquil Penrose courtyard.',
-    zones: ['A', 'B'],
-  },
-  {
-    id: 'ATRIUM_BB',
-    code: 'O4 (B, B)',
-    title: 'Metamorphosis Geckos & Inverted Gear Clocktower',
-    subtitle:
-      'Both Escherian illusions unite as metamorphosis geckos swirl beneath the inverted gear clocktower.',
-    zones: ['B', 'B'],
-  },
-] as const;
-
-/**
- * 3-Zone, 5-Outcome configuration for Neon Horizon (Retro Synthwave).
- * Allowed: O1 (A, A, A), O2 (B, A, A), O3 (A, B, A), O4 (A, A, B), O5 (B, B, B).
- * Disallowed combinations (B, B, A), (B, A, B), and (A, B, B) are omitted so O_live prunes them dynamically.
- */
-export const NEON_HORIZON_OUTCOMES: readonly OutcomeDefinition[] = [
-  {
-    id: 'NEON_O1_AAA',
-    code: 'O1 (A, A, A)',
-    title: 'Classic Outrun',
-    subtitle:
-      'Laser-grid synthwave highway racing between wireframe mountains and chrome skyline toward a striped sun.',
-    zones: ['A', 'A', 'A'],
-  },
-  {
-    id: 'NEON_O2_BAA',
-    code: 'O2 (B, A, A)',
-    title: 'Cyber Dusk',
-    subtitle:
-      'An eclipsed neon cyan solar ring glows above the classic outrun horizon.',
-    zones: ['B', 'A', 'A'],
-  },
-  {
-    id: 'NEON_O3_ABA',
-    code: 'O3 (A, B, A)',
-    title: 'Emerald Orbital Megacity',
-    subtitle:
-      'Emerald spacecraft and an orbital ring megastructure soar across the upper synthwave sky.',
-    zones: ['A', 'B', 'A'],
-  },
-  {
-    id: 'NEON_O4_AAB',
-    code: 'O4 (A, A, B)',
-    title: 'Golden Sky-Ramp',
-    subtitle:
-      'A golden gull-wing turbo coupe launches up an amber sky-ramp past glowing horizon crystals.',
-    zones: ['A', 'A', 'B'],
-  },
-  {
-    id: 'NEON_O5_BBB',
-    code: 'O5 (B, B, B)',
-    title: 'Full Matrix Overdrive',
-    subtitle:
-      'All three synthwave zones ignite together: eclipsed cyber sun, emerald orbital megacity, and golden sky-ramp.',
-    zones: ['B', 'B', 'B'],
-  },
-] as const;
-
 /**
  * 3-Zone, 4-Outcome Logical-OR Midnight Clock configuration for Midnight Belltower (New Year's Eve).
  * Z3 = Z1 OR Z2 (clock dial at (2,4) reads 11:55 on Side A iff Z1=A and Z2=A, and 12:00 on Side B whenever Z1=B or Z2=B).
@@ -271,32 +188,6 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     applyBasswoodTint: false,
     discoveredStorageKey: 'winter_village_discovered_outcomes_v1',
     outcomes: YULETIDE_MANOR_OUTCOMES,
-  },
-  {
-    id: 'impossible-atrium',
-    name: 'Impossible Atrium (M.C. Escher)',
-    zoneCount: 2,
-    description:
-      'Escher-inspired architectural labyrinth with a Penrose courtyard, metamorphosis geckos, and inverted gear clocktower.',
-    frontAssetPath: 'assets/impossible_atrium_v2_front.jpg',
-    backAssetPath: 'assets/impossible_atrium_v2_back.jpg',
-    assetCacheKey: 'v4.6-logical-or-belltower',
-    applyBasswoodTint: false,
-    discoveredStorageKey: 'impossible_atrium_discovered_outcomes_v1',
-    outcomes: IMPOSSIBLE_ATRIUM_OUTCOMES,
-  },
-  {
-    id: 'neon-horizon',
-    name: 'Neon Horizon (Retro Synthwave)',
-    zoneCount: 3,
-    description:
-      '3-Zone, 5-Outcome upright-diamond synthwave horizon across Cyber Dusk, Emerald Orbital Megacity, Golden Sky-Ramp, and Matrix Overdrive.',
-    frontAssetPath: 'assets/neon_horizon_diamond_v2_front.jpg',
-    backAssetPath: 'assets/neon_horizon_diamond_v2_back.jpg',
-    assetCacheKey: 'v4.6-logical-or-belltower',
-    applyBasswoodTint: false,
-    discoveredStorageKey: 'neon_horizon_discovered_outcomes_v1',
-    outcomes: NEON_HORIZON_OUTCOMES,
   },
   {
     id: 'midnight-belltower',

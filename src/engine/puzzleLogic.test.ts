@@ -27,7 +27,6 @@ import {
 } from './puzzleLogic';
 import {
   MIDNIGHT_BELLTOWER_OUTCOMES,
-  NEON_HORIZON_OUTCOMES,
   PUZZLE_LIBRARY,
 } from '../data/puzzleLibrary';
 import type {
@@ -37,6 +36,14 @@ import type {
   TileSide,
   ZoneTopology,
 } from '../types/puzzle';
+
+const SYNTH_3ZONE_OUTCOMES: readonly OutcomeDefinition[] = [
+  { id: 'S_O1_AAA', code: 'O1 (A, A, A)', title: 'Synth 1', subtitle: '', zones: ['A', 'A', 'A'] },
+  { id: 'S_O2_BAA', code: 'O2 (B, A, A)', title: 'Synth 2', subtitle: '', zones: ['B', 'A', 'A'] },
+  { id: 'S_O3_ABA', code: 'O3 (A, B, A)', title: 'Synth 3', subtitle: '', zones: ['A', 'B', 'A'] },
+  { id: 'S_O4_AAB', code: 'O4 (A, A, B)', title: 'Synth 4', subtitle: '', zones: ['A', 'A', 'B'] },
+  { id: 'S_O5_BBB', code: 'O5 (B, B, B)', title: 'Synth 5', subtitle: '', zones: ['B', 'B', 'B'] },
+] as const;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -97,14 +104,13 @@ function buildCompleteBoardForZones(
   return placements;
 }
 
-describe('1. Asset Manifest Check (All 14 Puzzle Front/Back JPEGs in public/assets/, Zero 404s)', () => {
-  it('resolves all 14 puzzle front/back JPEG paths across all 7 puzzles in public/assets/ with valid JPEG headers and zero stale references', () => {
-    expect(PUZZLE_LIBRARY).toHaveLength(7);
+describe('1. Asset Manifest Check (All 10 Puzzle Front/Back JPEGs in public/assets/, Zero 404s)', () => {
+  it('resolves all 10 puzzle front/back JPEG paths across all 5 active puzzles in public/assets/ with valid JPEG headers', () => {
+    expect(PUZZLE_LIBRARY).toHaveLength(5);
     const resolvedPaths = new Set<string>();
 
     for (const entry of PUZZLE_LIBRARY) {
       for (const relPath of [entry.frontAssetPath, entry.backAssetPath]) {
-        expect(relPath).not.toContain('neon_horizon_v2_');
         const absPath = path.join(PUBLIC_DIR, relPath);
         expect(
           fs.existsSync(absPath),
@@ -126,13 +132,7 @@ describe('1. Asset Manifest Check (All 14 Puzzle Front/Back JPEGs in public/asse
       }
     }
 
-    expect(resolvedPaths.size).toBe(14);
-    expect(resolvedPaths.has('assets/neon_horizon_diamond_v2_front.jpg')).toBe(
-      true
-    );
-    expect(resolvedPaths.has('assets/neon_horizon_diamond_v2_back.jpg')).toBe(
-      true
-    );
+    expect(resolvedPaths.size).toBe(10);
     expect(resolvedPaths.has('assets/new_years_front.jpg')).toBe(true);
     expect(resolvedPaths.has('assets/new_years_back.jpg')).toBe(true);
   });
@@ -203,7 +203,7 @@ describe('2. Rulebook v4.0 Board Geometry, Zone Topologies & Shared Twin-Face Ac
     expect(z3Count).toBe(4);
   });
 
-  it('accepts BOTH Side A and Side B on every Z_shared tile (15 in 2-zone, 11 in Neon Horizon) at rotSteps === 0', () => {
+  it('accepts BOTH Side A and Side B on every Z_shared tile (15 in 2-zone, 11 in generic 3-zone) at rotSteps === 0', () => {
     const { starterTile } = createShuffledGame();
 
     for (let r = 1; r <= 5; r++) {
@@ -223,7 +223,7 @@ describe('2. Rulebook v4.0 Board Geometry, Zone Topologies & Shared Twin-Face Ac
         }
 
         if (isSharedCell(r, c, 3)) {
-          expect(allowedSides(NEON_HORIZON_OUTCOMES[0], r, c)).toEqual([
+          expect(allowedSides(SYNTH_3ZONE_OUTCOMES[0], r, c)).toEqual([
             'A',
             'B',
           ]);
@@ -231,7 +231,7 @@ describe('2. Rulebook v4.0 Board Geometry, Zone Topologies & Shared Twin-Face Ac
             const res = validateCandidatePlacement(
               r === 5 && c === 1 ? [] : [starterTile],
               { boardR: r, boardC: c, homeR: r, homeC: c, side, rotSteps: 0 },
-              NEON_HORIZON_OUTCOMES
+              SYNTH_3ZONE_OUTCOMES
             );
             expect(res.valid).toBe(true);
             expect(res.compatibleOutcomes).toHaveLength(5);
@@ -243,10 +243,9 @@ describe('2. Rulebook v4.0 Board Geometry, Zone Topologies & Shared Twin-Face Ac
 });
 
 describe('3. Bijective 25-Tile Usage & Randomized Gravity-Drop Playthroughs (Zero Dead Ends)', () => {
-  it('uses a bijective set of all 25 unique physical tiles T(1,1)..T(5,5) for every allowed outcome across all 7 puzzles', () => {
+  it('uses a bijective set of all 25 unique physical tiles T(1,1)..T(5,5) for every allowed outcome across all 5 active puzzles', () => {
     for (const puzzle of PUZZLE_LIBRARY) {
-      const expectedOutcomeCount = puzzle.id === 'neon-horizon' ? 5 : 4;
-      expect(puzzle.outcomes.length).toBe(expectedOutcomeCount);
+      expect(puzzle.outcomes.length).toBe(4);
 
       for (const outcome of puzzle.outcomes) {
         const board = buildCompleteBoardForZones(
@@ -268,14 +267,13 @@ describe('3. Bijective 25-Tile Usage & Randomized Gravity-Drop Playthroughs (Zer
     }
   });
 
-  it('completes 100% of randomized unconstrained O_live gravity-drop playthroughs with zero dead ends across 2-zone, Neon Horizon, and Logical-OR Midnight Belltower', () => {
+  it('completes 100% of randomized unconstrained O_live gravity-drop playthroughs with zero dead ends across 2-zone and Logical-OR Midnight Belltower', () => {
     const rng = createSeededRng(20261219);
 
-    const neonPuzzle = PUZZLE_LIBRARY.find((p) => p.id === 'neon-horizon')!;
     const belltowerPuzzle = PUZZLE_LIBRARY.find(
       (p) => p.id === 'midnight-belltower'
     )!;
-    for (const puzzle of [PUZZLE_LIBRARY[0], neonPuzzle, belltowerPuzzle]) {
+    for (const puzzle of [PUZZLE_LIBRARY[0], belltowerPuzzle]) {
       // Run 60 unconstrained random playthroughs per puzzle topology (no pre-picked outcome!)
       for (let trial = 0; trial < 60; trial++) {
         const { starterTile, fieldTiles } = createShuffledGame(rng);
@@ -347,8 +345,8 @@ describe('3. Bijective 25-Tile Usage & Randomized Gravity-Drop Playthroughs (Zer
   });
 });
 
-describe('4. Neon Horizon Disallowed Combinations & Top-Edge Lift Restoration', () => {
-  it('strictly disallows (B,B,A), (B,A,B), and (A,B,B) on Neon Horizon via live O_live filtering', () => {
+describe('4. Generic 3-Zone Pruning, Top-Edge Lift Restoration & Midnight Belltower Logical-OR', () => {
+  it('strictly disallows (B,B,A), (B,A,B), and (A,B,B) on generic 3-zone 5-outcome puzzles via O_live', () => {
     const disallowedTuples: readonly [TileSide, TileSide, TileSide][] = [
       ['B', 'B', 'A'],
       ['B', 'A', 'B'],
@@ -357,31 +355,27 @@ describe('4. Neon Horizon Disallowed Combinations & Top-Edge Lift Restoration', 
 
     for (const badTuple of disallowedTuples) {
       const board = buildCompleteBoardForZones(badTuple);
-      expect(getCompatibleOutcomes(board, NEON_HORIZON_OUTCOMES)).toEqual([]);
+      expect(getCompatibleOutcomes(board, SYNTH_3ZONE_OUTCOMES)).toEqual([]);
     }
 
     const { starterTile } = createShuffledGame();
 
-    // Z1=B + Z2=B locks O_live to O5(B,B,B) -> dropping Z3=A (forming (B,B,A)) is rejected
     const boardZ1B_Z2B = [
       starterTile,
       { boardR: 3, boardC: 3, homeR: 3, homeC: 3, side: 'B' as const, rotSteps: 0 as const },
       { boardR: 2, boardC: 5, homeR: 2, homeC: 5, side: 'B' as const, rotSteps: 0 as const },
     ];
     expect(
-      getCompatibleOutcomes(boardZ1B_Z2B, NEON_HORIZON_OUTCOMES).map(
-        (o) => o.id
-      )
-    ).toEqual(['NEON_O5_BBB']);
+      getCompatibleOutcomes(boardZ1B_Z2B, SYNTH_3ZONE_OUTCOMES).map((o) => o.id)
+    ).toEqual(['S_O5_BBB']);
     expect(
       validateCandidatePlacement(
         boardZ1B_Z2B,
         { boardR: 4, boardC: 3, homeR: 4, homeC: 3, side: 'A', rotSteps: 0 },
-        NEON_HORIZON_OUTCOMES
+        SYNTH_3ZONE_OUTCOMES
       ).valid
     ).toBe(false);
 
-    // Z1=B + Z2=A locks O_live to O2(B,A,A) -> dropping Z3=B (forming (B,A,B)) is rejected
     const boardZ1B_Z2A = [
       starterTile,
       { boardR: 3, boardC: 3, homeR: 3, homeC: 3, side: 'B' as const, rotSteps: 0 as const },
@@ -391,11 +385,10 @@ describe('4. Neon Horizon Disallowed Combinations & Top-Edge Lift Restoration', 
       validateCandidatePlacement(
         boardZ1B_Z2A,
         { boardR: 4, boardC: 3, homeR: 4, homeC: 3, side: 'B', rotSteps: 0 },
-        NEON_HORIZON_OUTCOMES
+        SYNTH_3ZONE_OUTCOMES
       ).valid
     ).toBe(false);
 
-    // Z1=A + Z2=B locks O_live to O3(A,B,A) -> dropping Z3=B (forming (A,B,B)) is rejected
     const boardZ1A_Z2B = [
       starterTile,
       { boardR: 3, boardC: 3, homeR: 3, homeC: 3, side: 'A' as const, rotSteps: 0 as const },
@@ -405,7 +398,7 @@ describe('4. Neon Horizon Disallowed Combinations & Top-Edge Lift Restoration', 
       validateCandidatePlacement(
         boardZ1A_Z2B,
         { boardR: 5, boardC: 4, homeR: 5, homeC: 4, side: 'B', rotSteps: 0 },
-        NEON_HORIZON_OUTCOMES
+        SYNTH_3ZONE_OUTCOMES
       ).valid
     ).toBe(false);
   });
@@ -457,17 +450,15 @@ describe('4. Neon Horizon Disallowed Combinations & Top-Edge Lift Restoration', 
     const occ = new Set(board.map((t) => uvKey(t.u, t.v)));
 
     expect(
-      getCompatibleOutcomes(board, NEON_HORIZON_OUTCOMES).map((o) => o.id)
-    ).toEqual(['NEON_O4_AAB', 'NEON_O5_BBB']);
+      getCompatibleOutcomes(board, SYNTH_3ZONE_OUTCOMES).map((o) => o.id)
+    ).toEqual(['S_O4_AAB', 'S_O5_BBB']);
     expect(isExposedTopEdgeTile(1, 1, occ)).toBe(true);
     expect(isExposedTopEdgeTile(1, 0, occ)).toBe(false);
     expect(isExposedTopEdgeTile(0, 1, occ)).toBe(false);
 
-    // Lift exposed top-edge tile (4,2) -> all 5 outcomes immediately reopen
     board = board.filter((t) => !(t.u === 1 && t.v === 1));
-    expect(getCompatibleOutcomes(board, NEON_HORIZON_OUTCOMES)).toHaveLength(5);
+    expect(getCompatibleOutcomes(board, SYNTH_3ZONE_OUTCOMES)).toHaveLength(5);
 
-    // Also verify V-pocket ridge resolution & Hint face-up filter
     const initialOcc = new Set<string>([uvKey(0, 0)]);
     const pockets = getSupportedOpenPockets(initialOcc, 300, 500, 50);
     expect(resolveTargetPocketForDropX(pockets, 280)!.pocket.u).toBe(1);
@@ -511,7 +502,7 @@ describe('4. Neon Horizon Disallowed Combinations & Top-Edge Lift Restoration', 
         },
       ],
       [{ r: 3, c: 4 }],
-      NEON_HORIZON_OUTCOMES
+      SYNTH_3ZONE_OUTCOMES
     );
     expect(hintPlayable.map((f) => f.tileId)).toEqual(['T-2-3']);
   });
