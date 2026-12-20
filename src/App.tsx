@@ -350,8 +350,31 @@ export const App: React.FC = () => {
     [startFreshShuffledGame, announce]
   );
 
-  // Initialize native Android StatusBar & monitor touch/mobile UI mode
+  // Initialize native Android StatusBar, prune removed-puzzle localStorage keys, & monitor touch/mobile UI mode
   useEffect(() => {
+    try {
+      const activeKeys = new Set(
+        PUZZLE_LIBRARY.map((p) => p.discoveredStorageKey)
+      );
+      const staleRemovedKeys = [
+        'neon_horizon_discovered_outcomes_v1',
+        'impossible_atrium_discovered_outcomes_v1',
+      ];
+      for (const k of staleRemovedKeys) {
+        if (!activeKeys.has(k)) {
+          localStorage.removeItem(k);
+        }
+      }
+      const savedPuzzleId = localStorage.getItem('selectedPuzzleId');
+      if (
+        savedPuzzleId &&
+        !PUZZLE_LIBRARY.some((p) => p.id === savedPuzzleId)
+      ) {
+        localStorage.removeItem('selectedPuzzleId');
+      }
+    } catch {
+      // Ignore storage access errors in restricted WebViews
+    }
     void initNativeChrome();
     const mq = window.matchMedia('(pointer: coarse)');
     const updateTouch = () => {

@@ -22,3 +22,5 @@ android/local.properties
 *.apk
 *.aab
 
+.venv/
+art_masters/

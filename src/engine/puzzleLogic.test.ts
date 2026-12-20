@@ -506,12 +506,26 @@ describe('4. Generic 3-Zone Pruning, Top-Edge Lift Restoration & Midnight Bellto
     expect(hintPlayable.map((f) => f.tileId)).toEqual(['T-2-3']);
   });
 
-  it('enforces Midnight Belltower Rulebook v5.0 2-Zone Full Cartesian (Z1=A leaves O1 & O3 live; T(1,3) Side B at (4,5) accepted)', () => {
+  it('enforces Midnight Belltower Rulebook v5.0 2-Zone Full Cartesian (15 Z_shared + 4 Z1=A leaves O1 & O3 live; T(1,3) Side B at (4,5) accepted)', () => {
     const { starterTile } = createShuffledGame();
 
-    // 1. Place ALL 4 tiles of Z1 on Side A: (3,3), (2,3), (3,4), (2,4)
-    const boardZ1AllA = [
+    // 1. Place all 15 Z_shared tiles (alternating A/B twin faces) + all 4 Z1 tiles on Side A
+    const sharedTiles = [
+      [1, 1], [1, 2], [2, 1], [2, 2], [3, 1],
+      [3, 2], [4, 1], [4, 2], [4, 3], [4, 4],
+      [5, 2], [5, 3], [5, 4], [5, 5],
+    ].map(([r, c], idx) => ({
+      boardR: r,
+      boardC: c,
+      homeR: r,
+      homeC: c,
+      side: (idx % 2 === 0 ? 'A' : 'B') as TileSide,
+      rotSteps: 0 as const,
+    }));
+
+    const boardSharedPlusZ1A = [
       starterTile,
+      ...sharedTiles,
       { boardR: 3, boardC: 3, homeR: 3, homeC: 3, side: 'A' as const, rotSteps: 0 as const },
       { boardR: 2, boardC: 3, homeR: 2, homeC: 3, side: 'A' as const, rotSteps: 0 as const },
       { boardR: 3, boardC: 4, homeR: 3, homeC: 4, side: 'A' as const, rotSteps: 0 as const },
@@ -519,18 +533,19 @@ describe('4. Generic 3-Zone Pruning, Top-Edge Lift Restoration & Midnight Bellto
     ];
 
     const liveAfterZ1A = getCompatibleOutcomes(
-      boardZ1AllA,
+      boardSharedPlusZ1A,
       MIDNIGHT_BELLTOWER_OUTCOMES
     );
+    expect(liveAfterZ1A).toHaveLength(2);
     expect(liveAfterZ1A.map((o) => o.code)).toEqual(['O1 (A, A)', 'O3 (A, B)']);
     expect(liveAfterZ1A.map((o) => o.title)).toEqual([
       'Quiet Stroke of Midnight (12:00)',
       'Midnight Fireworks & Sky Lanterns (12:00)',
     ]);
 
-    // 2. Dropping T(1,3) Side B (cross-hinge for Z2) into pocket (4,5) MUST be accepted cleanly, locking O3 (A, B)!
+    // 2. Dropping T(1,3) Side B (snowy pines with lanterns) into supported pocket (4,5) is accepted & narrows O_live to O3 (A, B)
     const dropZ2Entry = validateCandidatePlacement(
-      boardZ1AllA,
+      boardSharedPlusZ1A,
       { boardR: 4, boardC: 5, homeR: 1, homeC: 3, side: 'B', rotSteps: 0 },
       MIDNIGHT_BELLTOWER_OUTCOMES
     );
@@ -539,9 +554,9 @@ describe('4. Generic 3-Zone Pruning, Top-Edge Lift Restoration & Midnight Bellto
       'O3 (A, B)',
     ]);
 
-    // 3. Dropping T(4,5) Side A into (4,5) is also valid, locking O1 (A, A)
+    // 3. Dropping T(4,5) Side A into (4,5) is also valid, narrowing O_live to O1 (A, A)
     const dropZ2SideA = validateCandidatePlacement(
-      boardZ1AllA,
+      boardSharedPlusZ1A,
       { boardR: 4, boardC: 5, homeR: 4, homeC: 5, side: 'A', rotSteps: 0 },
       MIDNIGHT_BELLTOWER_OUTCOMES
     );

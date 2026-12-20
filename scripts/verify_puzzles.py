@@ -343,7 +343,7 @@ def main() -> int:
         for p in puzzles:
             fp = Path("public") / p["front"].lstrip("/") if not Path(p["front"]).exists() else Path(p["front"])
             bp = Path("public") / p["back"].lstrip("/") if not Path(p["back"]).exists() else Path(p["back"])
-            nz = int(p.get("zones", 3 if "neon_horizon" in str(fp) else 2))
+            nz = int(p.get("zones", 2))
             all_ok = verify_single_puzzle(p.get("title", p.get("id", fp.stem)), fp, bp, num_zones=nz) and all_ok
         return 0 if all_ok else 1
 
@@ -356,7 +356,7 @@ def main() -> int:
         all_ok = True
         for fp in fronts:
             bp = assets_dir / fp.name.replace("_front.jpg", "_back.jpg")
-            nz = 3 if "neon_horizon" in fp.name else 2
+            nz = 2
             all_ok = verify_single_puzzle(fp.stem.replace("_front", ""), fp, bp, num_zones=nz) and all_ok
         return 0 if all_ok else 1
 

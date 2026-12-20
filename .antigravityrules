@@ -1,0 +1,7 @@
+# Gravity Puzzle Repository Rules
+
+1. **Single Source of Truth:** Treat `docs/RULEBOOK.md` and `src/data/puzzleLibrary.ts` as the single source of truth for all puzzle sheets, zone topologies, outcome catalogs, and cache keys.
+2. **Targeted Registry Edits Only:** Make only additive or targeted edits to `src/data/puzzleLibrary.ts`. Never overwrite the entire registry from memory and never reintroduce sub-Cartesian outcome pruning (every active puzzle must expose the full `2^K` Cartesian outcome set per PLCI Law 1).
+3. **Keep Master Artwork Out of Public Bundles:** Keep lossless unswapped master PNGs in `art_masters/` at the repo root — never place `art_masters/` inside `public/`, `dist/`, or native mobile asset directories.
+4. **Pre-Build Verification Gate:** Always run `npm run verify` (and `npm test`) and confirm **`9/9 HARD PASS`** across all active puzzles before any production web build, Capacitor sync, APK rebuild, or deploy.
+5. **Synced Release Targets:** After verified changes, clean-build the web app (`rm -rf dist && npm run build`), sync and rebuild `GravityPuzzle-Android.apk` (bumping `versionCode`/`versionName` in `android/app/build.gradle`), update the Google Drive APK in-place, and commit & push to `origin main`.
