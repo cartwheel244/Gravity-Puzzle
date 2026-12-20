@@ -194,29 +194,44 @@ export const VFrameStage: React.FC<VFrameStageProps> = ({
         .filter(Boolean)
         .join(' ')}
     >
-      {/* Subtle drop-zone prompt at the top mouth of the V-frame when holding a tile */}
+      {/* Subtle drop-zone prompt OR completion "Shuffle & Discover Another" button at the top of the V-frame */}
       <div
-        className="pointer-events-none absolute top-2 sm:top-3 left-1/2 -translate-x-1/2 z-20 max-w-[94%] whitespace-nowrap transition-all duration-200"
+        className={[
+          'absolute top-2 sm:top-3 left-1/2 -translate-x-1/2 z-30 max-w-[94%] whitespace-nowrap transition-all duration-200',
+          isCompleted ? 'pointer-events-auto' : 'pointer-events-none',
+        ].join(' ')}
         style={{
-          opacity: isHoldingOrDragging && !isCompleted ? 1 : 0.55,
+          opacity: isCompleted || isHoldingOrDragging ? 1 : 0.55,
         }}
       >
-        <div
-          className={[
-            'px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full text-[11px] sm:text-xs tracking-wide font-medium border backdrop-blur-sm truncate transition-colors',
-            isHoldingOrDragging && activeDropResolution
-              ? 'bg-amber-900/65 border-amber-400/70 text-amber-100 shadow-[0_0_20px_rgba(245,158,11,0.28)]'
-              : 'bg-[#22170f]/80 border-[#4b3421]/60 text-[#cbb597]',
-          ].join(' ')}
-        >
-          {isCompleted
-            ? 'Puzzle Engraving Complete'
-            : isHoldingOrDragging
+        {isCompleted ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onNewGame();
+            }}
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:from-amber-600 active:to-amber-700 text-[#1a1008] font-semibold text-xs shadow-[0_6px_20px_rgba(245,158,11,0.38)] border border-amber-300/70 transition cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Shuffle &amp; Discover Another
+          </button>
+        ) : (
+          <div
+            className={[
+              'px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full text-[11px] sm:text-xs tracking-wide font-medium border backdrop-blur-sm truncate transition-colors',
+              isHoldingOrDragging && activeDropResolution
+                ? 'bg-amber-900/65 border-amber-400/70 text-amber-100 shadow-[0_0_20px_rgba(245,158,11,0.28)]'
+                : 'bg-[#22170f]/80 border-[#4b3421]/60 text-[#cbb597]',
+            ].join(' ')}
+          >
+            {isHoldingOrDragging
               ? isTouchUI
                 ? 'Release to drop into glowing V-pocket'
                 : 'Release to drop • Press R to rotate 90° • F to flip'
               : 'Gravity Cradle • Drag any tile here to drop'}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Walnut V-Frame & Diamond Grid SVG Layer */}
@@ -671,19 +686,11 @@ export const VFrameStage: React.FC<VFrameStageProps> = ({
                 {completedOutcome.subtitle}
               </p>
 
-              <div className="mt-3 flex items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={onNewGame}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-[#1a1008] font-semibold text-xs shadow-md transition cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Shuffle &amp; Discover Another
-                </button>
+              <div className="mt-3 flex items-center justify-center">
                 <button
                   type="button"
                   onClick={() => setBannerMinimized(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#352315] hover:bg-[#442e1c] border border-[#5c4028] text-[#ebd9bf] font-medium text-xs transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#352315] hover:bg-[#442e1c] border border-[#5c4028] text-[#ebd9bf] font-medium text-xs transition cursor-pointer"
                 >
                   Admire Engraving
                 </button>
