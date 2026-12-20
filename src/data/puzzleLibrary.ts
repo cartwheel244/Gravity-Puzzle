@@ -306,7 +306,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
       '3-Zone, 4-Outcome Logical-OR midnight clocktower square with 11:55 vs. 12:00 dial, trumpeters, and fireworks.',
     frontAssetPath: 'assets/new_years_front.jpg',
     backAssetPath: 'assets/new_years_back.jpg',
-    assetCacheKey: 'v4.6-logical-or-belltower',
+    assetCacheKey: 'v4.7-belltower-hd',
     applyBasswoodTint: false,
     discoveredStorageKey: 'midnight_belltower_discovered_outcomes_v1',
     outcomes: MIDNIGHT_BELLTOWER_OUTCOMES,
