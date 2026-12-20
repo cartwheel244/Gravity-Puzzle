@@ -10,6 +10,7 @@ export interface PuzzleLibraryEntry {
   backAssetPath: string;
   frontAssetAliases?: readonly string[];
   backAssetAliases?: readonly string[];
+  assetCacheKey: string;
   applyBasswoodTint: boolean;
   discoveredStorageKey: string;
   outcomes: readonly OutcomeDefinition[];
@@ -179,6 +180,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     backAssetPath: 'assets/greyscale_woodland_hollow_back.jpeg',
     frontAssetAliases: ['assets/woodland_hollow_gray_v2_front.jpg'],
     backAssetAliases: ['assets/woodland_hollow_gray_v2_back.jpg'],
+    assetCacheKey: 'v4.0',
     applyBasswoodTint: true,
     discoveredStorageKey: 'woodland_hollow_gray_v2_discovered_outcomes',
     outcomes: ALL_OUTCOMES,
@@ -193,6 +195,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     backAssetPath: 'assets/woodland_hollow_back.jpeg',
     frontAssetAliases: ['assets/woodland_hollow_color_v2_front.jpg'],
     backAssetAliases: ['assets/woodland_hollow_color_v2_back.jpg'],
+    assetCacheKey: 'v4.0',
     applyBasswoodTint: false,
     discoveredStorageKey: 'woodland_hollow_discovered_outcomes_v1',
     outcomes: ALL_OUTCOMES,
@@ -207,6 +210,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     backAssetPath: 'assets/secret_city_back.jpeg',
     frontAssetAliases: ['assets/secret_city_v2_front.jpg'],
     backAssetAliases: ['assets/secret_city_v2_back.jpg'],
+    assetCacheKey: 'v4.0',
     applyBasswoodTint: false,
     discoveredStorageKey: 'secret_city_discovered_outcomes_v1',
     outcomes: SECRET_CITY_OUTCOMES,
@@ -221,6 +225,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     backAssetPath: 'assets/winter_village_back.jpeg',
     frontAssetAliases: ['assets/yuletide_manor_v2_front.jpg'],
     backAssetAliases: ['assets/yuletide_manor_v2_back.jpg'],
+    assetCacheKey: 'v4.0',
     applyBasswoodTint: false,
     discoveredStorageKey: 'winter_village_discovered_outcomes_v1',
     outcomes: YULETIDE_MANOR_OUTCOMES,
@@ -235,6 +240,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     backAssetPath: 'assets/impossible_atrium_back.jpeg',
     frontAssetAliases: ['assets/impossible_atrium_v2_front.jpg'],
     backAssetAliases: ['assets/impossible_atrium_v2_back.jpg'],
+    assetCacheKey: 'v4.0',
     applyBasswoodTint: false,
     discoveredStorageKey: 'impossible_atrium_discovered_outcomes_v1',
     outcomes: IMPOSSIBLE_ATRIUM_OUTCOMES,
@@ -244,11 +250,12 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     name: 'Neon Horizon',
     zoneCount: 3,
     description:
-      '3-Zone, 5-Outcome retro synthwave horizon with live branch filtering across Cyber Dusk, Emerald Drift, Golden Ridge, and Matrix Overdrive.',
+      '3-Zone, 5-Outcome upright-diamond retro synthwave horizon with live branch filtering across Cyber Dusk, Emerald Drift, Golden Ridge, and Full Matrix Overdrive.',
     frontAssetPath: 'assets/neon_horizon_front.jpeg',
     backAssetPath: 'assets/neon_horizon_back.jpeg',
-    frontAssetAliases: ['assets/neon_horizon_v2_front.jpg'],
-    backAssetAliases: ['assets/neon_horizon_v2_back.jpg'],
+    frontAssetAliases: ['assets/neon_horizon_diamond_v2_front.jpg'],
+    backAssetAliases: ['assets/neon_horizon_diamond_v2_back.jpg'],
+    assetCacheKey: 'v4.1-diamond',
     applyBasswoodTint: false,
     discoveredStorageKey: 'neon_horizon_discovered_outcomes_v1',
     outcomes: NEON_HORIZON_OUTCOMES,

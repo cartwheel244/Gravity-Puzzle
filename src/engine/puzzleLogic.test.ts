@@ -188,7 +188,7 @@ describe('Rulebook v4.0 Board Geometry & Zone Partitioning', () => {
   });
 
   it('partitions 3-zone puzzles (Neon Horizon) into 11 Z_shared + 4 Z1 + 6 Z2 + 4 Z3 disjoint cells', () => {
-    let shared = 0;
+    const sharedCoords: string[] = [];
     let z1 = 0;
     let z2 = 0;
     let z3 = 0;
@@ -199,17 +199,44 @@ describe('Rulebook v4.0 Board Geometry & Zone Partitioning', () => {
         const b = isZ2Cell(r, c);
         const d = isZ3Cell(r, c);
         expect(Number(s) + Number(a) + Number(b) + Number(d)).toBe(1);
-        if (s) shared++;
+        if (s) sharedCoords.push(`(${r},${c})`);
         if (a) z1++;
         if (b) z2++;
         if (d) z3++;
       }
     }
-    expect(shared).toBe(11);
+    expect(sharedCoords).toEqual([
+      '(1,1)',
+      '(1,2)',
+      '(2,1)',
+      '(2,2)',
+      '(3,1)',
+      '(3,2)',
+      '(4,1)',
+      '(4,4)',
+      '(5,1)',
+      '(5,2)',
+      '(5,5)',
+    ]);
     expect(z1).toBe(4);
     expect(z2).toBe(6);
     expect(z3).toBe(4);
-    expect(isSharedCell(5, 1, 3)).toBe(true); // Starter T(5,1) remains in Z_shared
+
+    // Confirm Neon Horizon manifest references upright-diamond v2 sheets and no legacy neon_horizon_v2_*.jpg
+    const neonEntry = PUZZLE_LIBRARY.find((p) => p.id === 'neon-horizon')!;
+    expect(neonEntry.frontAssetAliases).toContain(
+      'assets/neon_horizon_diamond_v2_front.jpg'
+    );
+    expect(neonEntry.backAssetAliases).toContain(
+      'assets/neon_horizon_diamond_v2_back.jpg'
+    );
+    expect(neonEntry.frontAssetAliases).not.toContain(
+      'assets/neon_horizon_v2_front.jpg'
+    );
+    expect(neonEntry.backAssetAliases).not.toContain(
+      'assets/neon_horizon_v2_back.jpg'
+    );
+    expect(neonEntry.assetCacheKey).toBe('v4.1-diamond');
   });
 });
 

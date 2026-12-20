@@ -547,14 +547,17 @@ export async function loadLibraryPuzzleTiles(
 }> {
   const baseUrl = import.meta.env.BASE_URL || '/';
   const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+  const cacheQuery = entry.assetCacheKey
+    ? `?v=${encodeURIComponent(entry.assetCacheKey)}`
+    : '';
   const frontCandidates = [
     entry.frontAssetPath,
     ...(entry.frontAssetAliases ?? []),
-  ].map((p) => `${normalizedBase}${p}`);
+  ].map((p) => `${normalizedBase}${p}${cacheQuery}`);
   const backCandidates = [
     entry.backAssetPath,
     ...(entry.backAssetAliases ?? []),
-  ].map((p) => `${normalizedBase}${p}`);
+  ].map((p) => `${normalizedBase}${p}${cacheQuery}`);
 
   try {
     const [frontLoaded, backLoaded] = await Promise.all([

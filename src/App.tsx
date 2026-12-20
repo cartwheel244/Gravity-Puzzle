@@ -307,7 +307,8 @@ export const App: React.FC = () => {
 
   const loadPuzzleEntry = useCallback(
     async (entry: PuzzleLibraryEntry, silent = false) => {
-      const cached = puzzleCacheRef.current.get(entry.id);
+      const cacheKey = `${entry.id}:${entry.assetCacheKey}`;
+      const cached = puzzleCacheRef.current.get(cacheKey);
       if (cached) {
         setSelectedPuzzleId(entry.id);
         setTilesArtwork(cached.tiles);
@@ -328,7 +329,7 @@ export const App: React.FC = () => {
         usingFallback: fb,
       } = await loadLibraryPuzzleTiles(entry);
       if (!fb) {
-        puzzleCacheRef.current.set(entry.id, {
+        puzzleCacheRef.current.set(cacheKey, {
           tiles,
           frontPreviewUrl: previewUrl,
         });
@@ -378,10 +379,13 @@ export const App: React.FC = () => {
       } = await loadLibraryPuzzleTiles(defaultEntry);
       if (cancelled) return;
       if (!fb) {
-        puzzleCacheRef.current.set(defaultEntry.id, {
-          tiles,
-          frontPreviewUrl: previewUrl,
-        });
+        puzzleCacheRef.current.set(
+          `${defaultEntry.id}:${defaultEntry.assetCacheKey}`,
+          {
+            tiles,
+            frontPreviewUrl: previewUrl,
+          }
+        );
       }
       setSelectedPuzzleId(defaultEntry.id);
       setTilesArtwork(tiles);
@@ -2039,10 +2043,10 @@ export const App: React.FC = () => {
           </div>
         </div>
 
-        {/* Live Dynamic Outcome Filtering HUD Strip — Updates on Every Tile Drop & Lift */}
+        {/* Live Dynamic Outcome Filtering HUD Strip — Wraps cleanly on Mobile (<=768px) & Single-Row on Desktop */}
         <div
           aria-label="Reachable Outcomes Live HUD"
-          className="max-w-[1600px] mx-auto mt-1.5 pt-1.5 border-t border-[#2f1f13]/90 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+          className="max-w-[1600px] mx-auto mt-1.5 pt-1.5 border-t border-[#2f1f13]/90 flex flex-wrap md:flex-nowrap items-center gap-1 sm:gap-1.5 md:overflow-x-auto no-scrollbar"
         >
           <span className="text-[10px] font-semibold uppercase tracking-wider text-[#b69a79] shrink-0 mr-0.5">
             Reachable ({compatibleOutcomes.length}/{totalOutcomes}):
@@ -2065,7 +2069,7 @@ export const App: React.FC = () => {
                     : 'Pruned by placed zone tiles (lift top-edge tile to reopen)'
                 }`}
                 className={[
-                  'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] sm:text-[11px] whitespace-nowrap shrink-0 transition-all duration-200',
+                  'inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full border text-[10px] sm:text-[11px] whitespace-nowrap shrink-0 transition-all duration-200',
                   isLockedBranch
                     ? 'bg-amber-500/20 border-amber-400/80 text-amber-100 shadow-[0_0_10px_rgba(245,158,11,0.25)]'
                     : isReachable
