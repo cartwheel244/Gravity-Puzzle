@@ -44,7 +44,6 @@ import {
   Volume2,
   VolumeX,
   Award,
-  Lightbulb,
   BookOpen,
   Eye,
   EyeOff,
@@ -2053,21 +2052,6 @@ export const App: React.FC = () => {
 
             <button
               type="button"
-              disabled={
-                fieldTiles.length === 0 ||
-                Boolean(flight) ||
-                Boolean(completedOutcome)
-              }
-              onClick={handleRequestHint}
-              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#2e2212] hover:bg-[#423018] border border-amber-400/45 text-amber-200 hover:text-amber-100 font-medium text-xs shrink-0 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-              title="Highlight a currently playable tile in the Field tray"
-            >
-              <Lightbulb className="w-3.5 h-3.5 text-amber-300" />
-              <span>Hint</span>
-            </button>
-
-            <button
-              type="button"
               onClick={() => setIsHelpDialogOpen(true)}
               className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#271b11] hover:bg-[#382718] border border-[#4e3521] text-[#e7d4b8] hover:text-amber-100 font-medium text-xs transition cursor-pointer"
               title="Animated guide: how to play Gravity Puzzle"
@@ -2282,6 +2266,10 @@ export const App: React.FC = () => {
                 isTouchUI={isTouchUI}
                 touchTapMode={touchTapMode}
                 lastReturnedSlotIndex={lastReturnedSlotIndex}
+                canRequestHint={
+                  fieldTiles.length > 0 && !flight && !completedOutcome
+                }
+                onRequestHint={handleRequestHint}
                 canFlipAll={fieldTiles.length > 0 && !flight}
                 nudgeFlipAll={nudgeFlipAll}
                 onFlipAllFieldTiles={handleFlipAllFieldTiles}

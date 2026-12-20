@@ -4,6 +4,7 @@ import { DiamondTile } from './DiamondTile';
 import {
   FlipHorizontal2,
   CornerDownLeft,
+  Lightbulb,
   X,
   Sparkles,
   RotateCw,
@@ -26,6 +27,8 @@ export interface FieldTrayProps {
   isTouchUI: boolean;
   touchTapMode: TouchTapMode;
   lastReturnedSlotIndex: number | null;
+  canRequestHint: boolean;
+  onRequestHint: () => void;
   canFlipAll: boolean;
   nudgeFlipAll: boolean;
   onFlipAllFieldTiles: () => void;
@@ -57,6 +60,8 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
   isTouchUI,
   touchTapMode,
   lastReturnedSlotIndex,
+  canRequestHint,
+  onRequestHint,
   canFlipAll,
   nudgeFlipAll,
   onFlipAllFieldTiles,
@@ -298,21 +303,34 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
                 </span>
               )}
 
-              {/* Primary Flip All Field Tiles Action inside Tile Field Tray */}
-              <button
-                type="button"
-                disabled={!canFlipAll}
-                onClick={onFlipAllFieldTiles}
-                className={[
-                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:from-amber-600 active:to-amber-700 text-[#1b1108] font-semibold text-xs shrink-0 shadow-[0_2px_10px_rgba(245,158,11,0.28)] transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed',
-                  nudgeFlipAll ? 'hint-slot-glow ring-2 ring-amber-200' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-              >
-                <FlipHorizontal2 className="w-3.5 h-3.5" />
-                <span>Flip All Field Tiles</span>
-              </button>
+              {/* Hint & Flip All Field Tiles Actions side-by-side inside Tile Field Tray */}
+              <div className="inline-flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  disabled={!canRequestHint}
+                  onClick={onRequestHint}
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#2e2212] hover:bg-[#423018] border border-amber-400/45 text-amber-200 hover:text-amber-100 font-medium text-xs shrink-0 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  title="Highlight a currently playable face-up tile in the Field tray"
+                >
+                  <Lightbulb className="w-3.5 h-3.5 text-amber-300" />
+                  <span>Hint</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={!canFlipAll}
+                  onClick={onFlipAllFieldTiles}
+                  className={[
+                    'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:from-amber-600 active:to-amber-700 text-[#1b1108] font-semibold text-xs shrink-0 shadow-[0_2px_10px_rgba(245,158,11,0.28)] transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed',
+                    nudgeFlipAll ? 'hint-slot-glow ring-2 ring-amber-200' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  <FlipHorizontal2 className="w-3.5 h-3.5" />
+                  <span>Flip All Field Tiles</span>
+                </button>
+              </div>
             </div>
           </>
         )}
@@ -451,15 +469,26 @@ export const FieldTray: React.FC<FieldTrayProps> = ({
         </div>
       </div>
 
-      {/* Dedicated Thumb-Friendly Mobile Bottom Bar for "Flip All Field Tiles" right under the Tile Field */}
+      {/* Dedicated Thumb-Friendly Mobile Bottom Bar for "Hint" + "Flip All Field Tiles" right under the Tile Field */}
       {isPagedMobile && (
-        <div className="shrink-0 px-2.5 py-1.5 border-t border-[#342316] bg-[#1a110a]/95">
+        <div className="shrink-0 px-2.5 py-1.5 border-t border-[#342316] bg-[#1a110a]/95 flex items-center gap-2">
+          <button
+            type="button"
+            disabled={!canRequestHint}
+            onClick={onRequestHint}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2e2212] hover:bg-[#423018] active:bg-[#4d381c] border border-amber-400/50 text-amber-200 font-semibold text-xs shrink-0 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+            title="Highlight a currently playable face-up tile in the Field tray"
+          >
+            <Lightbulb className="w-3.5 h-3.5 text-amber-300" />
+            <span>Hint</span>
+          </button>
+
           <button
             type="button"
             disabled={!canFlipAll}
             onClick={onFlipAllFieldTiles}
             className={[
-              'w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:from-amber-600 active:to-amber-700 text-[#1b1108] font-semibold text-xs shadow-[0_2px_12px_rgba(245,158,11,0.28)] transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed',
+              'flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:from-amber-600 active:to-amber-700 text-[#1b1108] font-semibold text-xs shadow-[0_2px_12px_rgba(245,158,11,0.28)] transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed',
               nudgeFlipAll ? 'hint-slot-glow ring-2 ring-amber-200' : '',
             ]
               .filter(Boolean)

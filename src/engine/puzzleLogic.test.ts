@@ -92,9 +92,9 @@ function buildCompleteBoardForZones(
   return placements;
 }
 
-describe('1. Asset Manifest Check (12 Crisp v2 1500x1500 JPEGs, Zero 404s)', () => {
-  it('resolves all 12 puzzle front/back JPEG paths in public/assets/ with valid JPEG headers and zero stale references', () => {
-    expect(PUZZLE_LIBRARY).toHaveLength(6);
+describe('1. Asset Manifest Check (All 14 Puzzle Front/Back JPEGs in public/assets/, Zero 404s)', () => {
+  it('resolves all 14 puzzle front/back JPEG paths across all 7 puzzles in public/assets/ with valid JPEG headers and zero stale references', () => {
+    expect(PUZZLE_LIBRARY).toHaveLength(7);
     const resolvedPaths = new Set<string>();
 
     for (const entry of PUZZLE_LIBRARY) {
@@ -121,13 +121,15 @@ describe('1. Asset Manifest Check (12 Crisp v2 1500x1500 JPEGs, Zero 404s)', () 
       }
     }
 
-    expect(resolvedPaths.size).toBe(12);
+    expect(resolvedPaths.size).toBe(14);
     expect(resolvedPaths.has('assets/neon_horizon_diamond_v2_front.jpg')).toBe(
       true
     );
     expect(resolvedPaths.has('assets/neon_horizon_diamond_v2_back.jpg')).toBe(
       true
     );
+    expect(resolvedPaths.has('assets/new_years_front.jpg')).toBe(true);
+    expect(resolvedPaths.has('assets/new_years_back.jpg')).toBe(true);
   });
 });
 
@@ -261,7 +263,8 @@ describe('3. Bijective 25-Tile Usage & Randomized Gravity-Drop Playthroughs (Zer
   it('completes 100% of randomized unconstrained O_live gravity-drop playthroughs with zero dead ends on both 2-zone and 3-zone puzzles', () => {
     const rng = createSeededRng(20261219);
 
-    for (const puzzle of [PUZZLE_LIBRARY[0], PUZZLE_LIBRARY[5]]) {
+    const neonPuzzle = PUZZLE_LIBRARY.find((p) => p.id === 'neon-horizon')!;
+    for (const puzzle of [PUZZLE_LIBRARY[0], neonPuzzle]) {
       // Run 60 unconstrained random playthroughs per puzzle topology (no pre-picked outcome!)
       for (let trial = 0; trial < 60; trial++) {
         const { starterTile, fieldTiles } = createShuffledGame(rng);

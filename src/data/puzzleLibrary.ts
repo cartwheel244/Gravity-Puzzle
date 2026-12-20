@@ -171,6 +171,41 @@ export const NEON_HORIZON_OUTCOMES: readonly OutcomeDefinition[] = [
   },
 ] as const;
 
+export const MIDNIGHT_BELLTOWER_OUTCOMES: readonly OutcomeDefinition[] = [
+  {
+    id: 'UNHATCHED_EGG',
+    code: 'O1 (A, A)',
+    title: 'Five Minutes to Midnight',
+    subtitle:
+      'A snowy town square waits beneath the crescent moon as the clocktower nears twelve.',
+    zones: ['A', 'A'],
+  },
+  {
+    id: 'HATCHING_OWL',
+    code: 'O2 (B, A)',
+    title: 'The Midnight Bell Rings',
+    subtitle:
+      'The clock strikes twelve as the golden belfry bell rings and balcony trumpeters herald the new year.',
+    zones: ['B', 'A'],
+  },
+  {
+    id: 'GUARDIAN_DRAGON',
+    code: 'O3 (A, B)',
+    title: 'Fireworks Over the Spire',
+    subtitle:
+      'Radiant bursts of fireworks and glowing lanterns illuminate the wintry sky above the spire.',
+    zones: ['A', 'B'],
+  },
+  {
+    id: 'OWL_AND_DRAGON',
+    code: 'O4 (B, B)',
+    title: 'Happy New Year!',
+    subtitle:
+      'Golden bells, heralding trumpeters, fireworks, and floating lanterns celebrate the New Year together.',
+    zones: ['B', 'B'],
+  },
+] as const;
+
 export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
   {
     id: 'woodland-hollow-gray',
@@ -180,7 +215,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
       'Laser-etched monochrome woodcut hollow concealing a hatching owlet, guardian dragon, and brass lantern.',
     frontAssetPath: 'assets/woodland_hollow_gray_v2_front.jpg',
     backAssetPath: 'assets/woodland_hollow_gray_v2_back.jpg',
-    assetCacheKey: 'v4.4-assets-20261220',
+    assetCacheKey: 'v4.5-belltower',
     applyBasswoodTint: true,
     discoveredStorageKey: 'woodland_hollow_gray_v2_discovered_outcomes',
     outcomes: WOODLAND_HOLLOW_OUTCOMES,
@@ -193,7 +228,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
       'Hand-tinted botanical woodcut with emerald dragon, brass lantern, autumn oak leaves, and golden acorns.',
     frontAssetPath: 'assets/woodland_hollow_color_v2_front.jpg',
     backAssetPath: 'assets/woodland_hollow_color_v2_back.jpg',
-    assetCacheKey: 'v4.4-assets-20261220',
+    assetCacheKey: 'v4.5-belltower',
     applyBasswoodTint: false,
     discoveredStorageKey: 'woodland_hollow_discovered_outcomes_v1',
     outcomes: WOODLAND_HOLLOW_OUTCOMES,
@@ -206,7 +241,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
       'Retro sci-fi geodesic citadel concealing a towering mecha-robot and galactic monorail spaceport.',
     frontAssetPath: 'assets/secret_city_v2_front.jpg',
     backAssetPath: 'assets/secret_city_v2_back.jpg',
-    assetCacheKey: 'v4.4-assets-20261220',
+    assetCacheKey: 'v4.5-belltower',
     applyBasswoodTint: false,
     discoveredStorageKey: 'secret_city_discovered_outcomes_v1',
     outcomes: SECRET_CITY_OUTCOMES,
@@ -219,10 +254,23 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
       'Snowy Tudor holiday manor concealing a pipe-organ Nutcracker theatre, brass astrolabe, and Santa dirigible.',
     frontAssetPath: 'assets/yuletide_manor_v2_front.jpg',
     backAssetPath: 'assets/yuletide_manor_v2_back.jpg',
-    assetCacheKey: 'v4.4-assets-20261220',
+    assetCacheKey: 'v4.5-belltower',
     applyBasswoodTint: false,
     discoveredStorageKey: 'winter_village_discovered_outcomes_v1',
     outcomes: YULETIDE_MANOR_OUTCOMES,
+  },
+  {
+    id: 'midnight-belltower',
+    name: 'Midnight Belltower',
+    zoneCount: 2,
+    description:
+      'Snowy clocktower square concealing the ringing midnight bell, heralding trumpeters, and a fireworks sky.',
+    frontAssetPath: 'assets/new_years_front.jpg',
+    backAssetPath: 'assets/new_years_back.jpg',
+    assetCacheKey: 'v4.5-belltower',
+    applyBasswoodTint: false,
+    discoveredStorageKey: 'midnight_belltower_discovered_outcomes_v1',
+    outcomes: MIDNIGHT_BELLTOWER_OUTCOMES,
   },
   {
     id: 'impossible-atrium',
@@ -232,7 +280,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
       'Escher-inspired architectural labyrinth with a Penrose courtyard, metamorphosis geckos, and inverted gear clocktower.',
     frontAssetPath: 'assets/impossible_atrium_v2_front.jpg',
     backAssetPath: 'assets/impossible_atrium_v2_back.jpg',
-    assetCacheKey: 'v4.4-assets-20261220',
+    assetCacheKey: 'v4.5-belltower',
     applyBasswoodTint: false,
     discoveredStorageKey: 'impossible_atrium_discovered_outcomes_v1',
     outcomes: IMPOSSIBLE_ATRIUM_OUTCOMES,
@@ -245,7 +293,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
       '3-Zone, 5-Outcome upright-diamond synthwave horizon across Cyber Dusk, Emerald Orbital Megacity, Golden Sky-Ramp, and Matrix Overdrive.',
     frontAssetPath: 'assets/neon_horizon_diamond_v2_front.jpg',
     backAssetPath: 'assets/neon_horizon_diamond_v2_back.jpg',
-    assetCacheKey: 'v4.4-assets-20261220',
+    assetCacheKey: 'v4.5-belltower',
     applyBasswoodTint: false,
     discoveredStorageKey: 'neon_horizon_discovered_outcomes_v1',
     outcomes: NEON_HORIZON_OUTCOMES,

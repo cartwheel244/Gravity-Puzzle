@@ -54,7 +54,7 @@ const HELP_STEPS: readonly HelpStep[] = [
     shortTitle: '4. Hint',
     title: 'Use a Non-Spoiler Hint',
     description:
-      'Stuck? Tap "Hint" to highlight a tile in the tray whose currently displayed face can be placed right now.',
+      'Stuck? Tap "Hint" next to "Flip All Field Tiles" in the Tile Field Tray bar to highlight a tile whose currently displayed face can be placed right now.',
     tip: 'Tap Hint again to cycle through other playable tiles. If no face-up tile fits, the Flip All button pulses.',
   },
   {
