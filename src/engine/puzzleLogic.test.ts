@@ -103,9 +103,9 @@ function buildCompleteBoardForZones(
   return placements;
 }
 
-describe('1. Asset Manifest Check (All 10 Puzzle Front/Back JPEGs in public/assets/, Zero 404s)', () => {
-  it('resolves all 10 puzzle front/back JPEG paths across all 5 active puzzles in public/assets/ with valid JPEG headers', () => {
-    expect(PUZZLE_LIBRARY).toHaveLength(5);
+describe('1. Asset Manifest Check (All 12 Puzzle Front/Back JPEGs in public/assets/, Zero 404s)', () => {
+  it('resolves all 12 puzzle front/back JPEG paths across all 6 active puzzles in public/assets/ with valid JPEG headers', () => {
+    expect(PUZZLE_LIBRARY).toHaveLength(6);
     const resolvedPaths = new Set<string>();
 
     for (const entry of PUZZLE_LIBRARY) {
@@ -131,9 +131,15 @@ describe('1. Asset Manifest Check (All 10 Puzzle Front/Back JPEGs in public/asse
       }
     }
 
-    expect(resolvedPaths.size).toBe(10);
+    expect(resolvedPaths.size).toBe(12);
     expect(resolvedPaths.has('assets/new_years_front.jpg')).toBe(true);
     expect(resolvedPaths.has('assets/new_years_back.jpg')).toBe(true);
+    expect(resolvedPaths.has('assets/paper_lantern_pavilion_front.jpg')).toBe(
+      true
+    );
+    expect(resolvedPaths.has('assets/paper_lantern_pavilion_back.jpg')).toBe(
+      true
+    );
   });
 });
 

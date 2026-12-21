@@ -130,6 +130,41 @@ export const MIDNIGHT_BELLTOWER_OUTCOMES: readonly OutcomeDefinition[] = [
   },
 ] as const;
 
+export const PAPER_LANTERN_PAVILION_OUTCOMES: readonly OutcomeDefinition[] = [
+  {
+    id: 'UNHATCHED_EGG',
+    code: 'O1 (A, A)',
+    title: 'Quiet Dawn Tea House',
+    subtitle:
+      'A shuttered timber pavilion rests above the stone koi bridge beneath misty jade peaks and a pale crescent moon.',
+    zones: ['A', 'A'],
+  },
+  {
+    id: 'HATCHING_OWL',
+    code: 'O2 (B, A)',
+    title: 'Lantern Hearth Welcome',
+    subtitle:
+      'The shoji screens slide wide open, flooding the vermilion tea pavilion with warm hearthlight and glowing lanterns.',
+    zones: ['B', 'A'],
+  },
+  {
+    id: 'GUARDIAN_DRAGON',
+    code: 'O3 (A, B)',
+    title: 'Festival of Cranes',
+    subtitle:
+      'Giant crimson-and-gold origami cranes and glowing sky lanterns sweep across an amber dusk above the quiet pavilion.',
+    zones: ['A', 'B'],
+  },
+  {
+    id: 'OWL_AND_DRAGON',
+    code: 'O4 (B, B)',
+    title: 'Grand Lantern Eve',
+    subtitle:
+      'The glowing tea pavilion hearth and twilight sky of floating lanterns and origami cranes shine together as one.',
+    zones: ['B', 'B'],
+  },
+] as const;
+
 export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
   {
     id: 'woodland-hollow-gray',
@@ -195,6 +230,19 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     applyBasswoodTint: false,
     discoveredStorageKey: 'midnight_belltower_discovered_outcomes_v1',
     outcomes: MIDNIGHT_BELLTOWER_OUTCOMES,
+  },
+  {
+    id: 'paper-lantern-pavilion',
+    name: 'Paper-Lantern Tea Pavilion',
+    zoneCount: 2,
+    description:
+      'Watercolor-and-ink koi pond and wooden tea house concealing a glowing lantern hearth and twilight sky of origami cranes.',
+    frontAssetPath: 'assets/paper_lantern_pavilion_front.jpg',
+    backAssetPath: 'assets/paper_lantern_pavilion_back.jpg',
+    assetCacheKey: 'v5.2-plp',
+    applyBasswoodTint: false,
+    discoveredStorageKey: 'paper_lantern_pavilion_discovered_outcomes_v1',
+    outcomes: PAPER_LANTERN_PAVILION_OUTCOMES,
   },
 ] as const;
 
