@@ -165,6 +165,41 @@ export const PAPER_LANTERN_PAVILION_OUTCOMES: readonly OutcomeDefinition[] = [
   },
 ] as const;
 
+export const HILLTOP_ICE_CREAM_TRAIN_OUTCOMES: readonly OutcomeDefinition[] = [
+  {
+    id: 'UNHATCHED_EGG',
+    code: 'O1 (A, A)',
+    title: 'Sleepy Little Station',
+    subtitle:
+      'A cozy blue-roofed crayon train station rests beside curving hillside tracks beneath a smiling sun, diamond kite, and gliding songbirds.',
+    zones: ['A', 'A'],
+  },
+  {
+    id: 'HATCHING_OWL',
+    code: 'O2 (B, A)',
+    title: 'Sundae Express Engine',
+    subtitle:
+      'A candy-striped steam locomotive loaded with giant strawberry, mint, and chocolate ice-cream scoops bursts from the central station bay.',
+    zones: ['B', 'A'],
+  },
+  {
+    id: 'GUARDIAN_DRAGON',
+    code: 'O3 (A, B)',
+    title: 'Cotton-Candy Carnival Sky',
+    subtitle:
+      'Swirling pink cotton-candy clouds, a striped hot-air balloon, festive bunting, and a giant rainbow Ferris wheel rise behind the quiet station.',
+    zones: ['A', 'B'],
+  },
+  {
+    id: 'OWL_AND_DRAGON',
+    code: 'O4 (B, B)',
+    title: 'Grand Sweet-Tooth Carnival',
+    subtitle:
+      'The Sundae Express locomotive, ice-cream scoops, cotton-candy clouds, hot-air balloon, carnival bunting, and rainbow Ferris wheel celebrate together.',
+    zones: ['B', 'B'],
+  },
+] as const;
+
 export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
   {
     id: 'woodland-hollow-gray',
@@ -243,6 +278,19 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     applyBasswoodTint: false,
     discoveredStorageKey: 'paper_lantern_pavilion_discovered_outcomes_v1',
     outcomes: PAPER_LANTERN_PAVILION_OUTCOMES,
+  },
+  {
+    id: 'hilltop-ice-cream-train',
+    name: 'Hilltop Ice-Cream Train',
+    zoneCount: 2,
+    description:
+      'Hand-drawn wax crayon hilltop station concealing the candy-striped Sundae Express locomotive and a cotton-candy carnival sky with a rainbow Ferris wheel.',
+    frontAssetPath: 'assets/hilltop_ice_cream_train_front.jpg',
+    backAssetPath: 'assets/hilltop_ice_cream_train_back.jpg',
+    assetCacheKey: 'v5.0-hict-crayon',
+    applyBasswoodTint: false,
+    discoveredStorageKey: 'hilltop_ice_cream_train_discovered_outcomes_v1',
+    outcomes: HILLTOP_ICE_CREAM_TRAIN_OUTCOMES,
   },
 ] as const;
 

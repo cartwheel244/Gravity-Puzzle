@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-22T02:33:21.555625+00:00",
+  "puzzle": {
+    "id": "hilltop_ice_cream_train",
+    "title": "Hilltop Ice-Cream Train",
+    "gridSize": 5,
+    "tileSizePx": 300,
+    "sheetSizePx": 1500,
+    "frameAngleDeg": -45,
+    "sheetPreRotationDeg": 45,
+    "starterTile": {
+      "r": 5,
+      "c": 1,
+      "locked": true
+    }
+  },
+  "sheets": {
+    "front": {
+      "path": "/assets/hilltop_ice_cream_train_front.jpg",
+      "sha256": "ebbe10ffbc5a821eebf0f2d3f5dc4418dd8fa8885cd259c98cbe0d9410b4a531",
+      "mirrorRule": "none"
+    },
+    "back": {
+      "path": "/assets/hilltop_ice_cream_train_back.jpg",
+      "sha256": "533d90a9e619158c2db2b6668d775942875d9b29190a1b7bcd9bc94946e1add1",
+      "mirrorRule": "6 - c"
+    }
+  },
+  "zones": {
+    "z1_center": [
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "z2_crown": [
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "shared_perimeter": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        5,
+        5
+      ]
+    ],
+    "featherPx": 18
+  },
+  "hinges": [
+    {
+      "a": [
+        2,
+        3
+      ],
+      "b": [
+        3,
+        4
+      ],
+      "zone": "z1"
+    },
+    {
+      "a": [
+        1,
+        3
+      ],
+      "b": [
+        4,
+        5
+      ],
+      "zone": "z2"
+    },
+    {
+      "a": [
+        1,
+        4
+      ],
+      "b": [
+        3,
+        5
+      ],
+      "zone": "z2"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "AA",
+      "z1": "A",
+      "z2": "A",
+      "label": "Sleepy Little Station"
+    },
+    {
+      "id": "BA",
+      "z1": "B",
+      "z2": "A",
+      "label": "Sundae Express Engine"
+    },
+    {
+      "id": "AB",
+      "z1": "A",
+      "z2": "B",
+      "label": "Cotton-Candy Carnival Sky"
+    },
+    {
+      "id": "BB",
+      "z1": "B",
+      "z2": "B",
+      "label": "Grand Sweet-Tooth Carnival"
+    }
+  ]
+}

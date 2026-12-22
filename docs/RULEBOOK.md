@@ -33,10 +33,15 @@ Run `npm run verify` (`.venv/bin/python scripts/verify_puzzles.py`) before every
 8. **Outer 4-Corner Diamond Integrity:** Min corner standard deviation `>= 18.0`.
 9. **PLCI Master Gate:** Exhaustive `251`-shape V-frame frontier rejection audit (`0` visual-match traps, min rejected `L2 >= 20.0 RGB`, excess `>= 8.0`) plus `1,000 / 1,000` unconstrained Monte Carlo playthroughs with zero dead ends.
 
-## 4. Active 6-Puzzle Registry
+### Mandatory Human Review Gate (Pre-Build & Pre-Deploy)
+- **Review Outcome Images First:** Before building or deploying the web or mobile apps (production `dist/` build, Capacitor sync, APK rebuild, Drive upload, or deploy), present the rendered **all-outcome preview image** (`O1 (A, A)`, `O2 (B, A)`, `O3 (A, B)`, and `O4 (B, B)` in upright V-frame orientation) and wait for **explicit user approval**.
+- Do not proceed with app builds or deployment until the user approves the outcome images (or after requested visual revisions are re-rendered, re-verified `9/9 HARD PASS`, and approved).
+
+## 4. Active 7-Puzzle Registry
 1. **Woodland Hollow (Monochrome)** — `/assets/woodland_hollow_gray_v2_front.jpg` | `/assets/woodland_hollow_gray_v2_back.jpg`
 2. **Woodland Hollow (Color)** — `/assets/woodland_hollow_color_v2_front.jpg` | `/assets/woodland_hollow_color_v2_back.jpg`
 3. **Secret City** — `/assets/secret_city_v2_front.jpg` | `/assets/secret_city_v2_back.jpg`
 4. **The Clockwork Yuletide Manor** — `/assets/yuletide_manor_v2_front.jpg` | `/assets/yuletide_manor_v2_back.jpg`
 5. **Midnight Belltower (New Year's Eve)** — `/assets/new_years_front.jpg` | `/assets/new_years_back.jpg` (all 4 outcomes read `12:00` Midnight)
 6. **Paper-Lantern Tea Pavilion** — `/assets/paper_lantern_pavilion_front.jpg` | `/assets/paper_lantern_pavilion_back.jpg` (`/assets/paper_lantern_pavilion_manifest.json`)
+7. **Hilltop Ice-Cream Train** — `/assets/hilltop_ice_cream_train_front.jpg` | `/assets/hilltop_ice_cream_train_back.jpg` (`/assets/hilltop_ice_cream_train_manifest.json`)
