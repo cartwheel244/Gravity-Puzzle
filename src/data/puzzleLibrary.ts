@@ -239,7 +239,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
       'Watercolor-and-ink koi pond and wooden tea house concealing a glowing lantern hearth and twilight sky of origami cranes.',
     frontAssetPath: 'assets/paper_lantern_pavilion_front.jpg',
     backAssetPath: 'assets/paper_lantern_pavilion_back.jpg',
-    assetCacheKey: 'v5.2-plp',
+    assetCacheKey: 'v5.3-plp-seamless',
     applyBasswoodTint: false,
     discoveredStorageKey: 'paper_lantern_pavilion_discovered_outcomes_v1',
     outcomes: PAPER_LANTERN_PAVILION_OUTCOMES,
