@@ -33,6 +33,15 @@ Run `npm run verify` (`.venv/bin/python scripts/verify_puzzles.py`) before every
 8. **Outer 4-Corner Diamond Integrity:** Min corner standard deviation `>= 18.0`.
 9. **PLCI Master Gate:** Exhaustive `251`-shape V-frame frontier rejection audit (`0` visual-match traps, min rejected `L2 >= 20.0 RGB`, excess `>= 8.0`) plus `1,000 / 1,000` unconstrained Monte Carlo playthroughs with zero dead ends.
 
+### Mandatory Whole-Image Consistency & Zero-Cropping Gate (All Outcomes & Zones)
+Every active puzzle MUST pass a strict **whole-image consistency and zero-cropping audit** across all `2^K` outcomes (`O1 (A, A)`, `O2 (B, A)`, `O3 (A, B)`, `O4 (B, B)`) and all zone boundaries before human review or release:
+1. **Outer Diamond Perimeter Margin (No Edge-Sliced Subjects):** All focal subjects in `Z_shared`, `Z1`, and `Z2` (buildings, vehicles, Ferris wheels, balloons, clouds, sun, birds, trees, foreground props) must sit cleanly **inside the inscribed 45° diamond perimeter** — no recognizable subject may be sliced off by the 4 outer diamond edges.
+2. **Strict Inter-Zone Containment (`Z_shared ↔ Z1`, `Z_shared ↔ Z2`, `Z1 ↔ Z2`):**
+   - Every `Z1` State A / State B transformation object (e.g., locomotive cowcatcher, roof, ice-cream scoops/cone) must remain **100% inside `Z1`** (`(2,3),(2,4),(3,3),(3,4)`) so it is never clipped when `Z_shared` or `Z2` swaps states.
+   - Every `Z2` State A / State B sky/crown object (e.g., sun rays, clouds, kite, hot-air balloon, bunting, Ferris wheel) must remain **100% inside `Z2`** (`(1,3),(1,4),(1,5),(2,5),(3,5),(4,5)`) so no orphaned slivers appear in `Z1 (2,4)` during `O3 (A, B)` and no legs/edges are severed against `Z_shared` (`(1,2),(4,4),(5,5)`).
+   - Keep a consistent background tone (e.g., sky or foliage) across the `Z1 ↔ Z2` and `Z_shared ↔ Z1/Z2` seams so every cross-state combination (`O2`, `O3`) reads as a single seamless hand-painted illustration.
+3. **Required Pre-Approval Visual Verification:** Always inspect both the **zone-overlay boundary crops** (on `O1` and `O4`) and the **full upright 4-outcome V-frame preview** to confirm zero cropped or orphaned elements across all 4 outcomes before requesting user approval.
+
 ### Mandatory Human Review Gate (Pre-Build & Pre-Deploy)
 - **Review Outcome Images First:** Before building or deploying the web or mobile apps (production `dist/` build, Capacitor sync, APK rebuild, Drive upload, or deploy), present the rendered **all-outcome preview image** (`O1 (A, A)`, `O2 (B, A)`, `O3 (A, B)`, and `O4 (B, B)` in upright V-frame orientation) and wait for **explicit user approval**.
 - Do not proceed with app builds or deployment until the user approves the outcome images (or after requested visual revisions are re-rendered, re-verified `9/9 HARD PASS`, and approved).

@@ -287,7 +287,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
       'Hand-drawn wax crayon hilltop station concealing the candy-striped Sundae Express locomotive and a cotton-candy carnival sky with a rainbow Ferris wheel.',
     frontAssetPath: 'assets/hilltop_ice_cream_train_front.jpg',
     backAssetPath: 'assets/hilltop_ice_cream_train_back.jpg',
-    assetCacheKey: 'v5.1-hict-crayon',
+    assetCacheKey: 'v5.2-hict-crayon',
     applyBasswoodTint: false,
     discoveredStorageKey: 'hilltop_ice_cream_train_discovered_outcomes_v1',
     outcomes: HILLTOP_ICE_CREAM_TRAIN_OUTCOMES,
