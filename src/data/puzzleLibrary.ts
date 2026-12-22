@@ -136,7 +136,7 @@ export const PAPER_LANTERN_PAVILION_OUTCOMES: readonly OutcomeDefinition[] = [
     code: 'O1 (A, A)',
     title: 'Quiet Dawn Tea House',
     subtitle:
-      'A shuttered timber pavilion rests above the stone koi bridge beneath misty jade peaks and a pale crescent moon.',
+      'A shuttered timber pavilion with an unlit rooftop cupola rests above the stone koi bridge beneath misty jade peaks and a pale full moon.',
     zones: ['A', 'A'],
   },
   {
@@ -144,7 +144,7 @@ export const PAPER_LANTERN_PAVILION_OUTCOMES: readonly OutcomeDefinition[] = [
     code: 'O2 (B, A)',
     title: 'Lantern Hearth Welcome',
     subtitle:
-      'The shoji screens slide wide open, flooding the vermilion tea pavilion with warm hearthlight and glowing lanterns.',
+      'The shoji screens slide wide open, flooding the vermilion tea pavilion and rooftop cupola with warm hearthlight beneath the full moon.',
     zones: ['B', 'A'],
   },
   {
@@ -152,7 +152,7 @@ export const PAPER_LANTERN_PAVILION_OUTCOMES: readonly OutcomeDefinition[] = [
     code: 'O3 (A, B)',
     title: 'Festival of Cranes',
     subtitle:
-      'Giant crimson-and-gold origami cranes and glowing sky lanterns sweep across an amber dusk above the quiet pavilion.',
+      'Giant crimson-and-gold origami cranes, ribbons, and glowing sky lanterns sweep around the golden harvest moon above the quiet pavilion.',
     zones: ['A', 'B'],
   },
   {
@@ -160,7 +160,7 @@ export const PAPER_LANTERN_PAVILION_OUTCOMES: readonly OutcomeDefinition[] = [
     code: 'O4 (B, B)',
     title: 'Grand Lantern Eve',
     subtitle:
-      'The glowing tea pavilion hearth and twilight sky of floating lanterns and origami cranes shine together as one.',
+      'The glowing tea pavilion hearth, lit cupola, and moonlit sky of floating lanterns and origami cranes shine together as one.',
     zones: ['B', 'B'],
   },
 ] as const;
@@ -239,7 +239,7 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
       'Watercolor-and-ink koi pond and wooden tea house concealing a glowing lantern hearth and twilight sky of origami cranes.',
     frontAssetPath: 'assets/paper_lantern_pavilion_front.jpg',
     backAssetPath: 'assets/paper_lantern_pavilion_back.jpg',
-    assetCacheKey: 'v5.3-plp-seamless',
+    assetCacheKey: 'v5.4-plp-fullmoon',
     applyBasswoodTint: false,
     discoveredStorageKey: 'paper_lantern_pavilion_discovered_outcomes_v1',
     outcomes: PAPER_LANTERN_PAVILION_OUTCOMES,
