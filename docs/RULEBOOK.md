@@ -35,7 +35,7 @@ Run `npm run verify` (`.venv/bin/python scripts/verify_puzzles.py`) before every
 
 ### Mandatory Whole-Image Consistency & Zero-Cropping Gate (All Outcomes & Zones)
 Every active puzzle MUST pass a strict **whole-image consistency and zero-cropping audit** across all `2^K` outcomes (`O1 (A, A)`, `O2 (B, A)`, `O3 (A, B)`, `O4 (B, B)`) and all zone boundaries before human review or release:
-1. **Outer Diamond Perimeter Margin (No Edge-Sliced Subjects):** All focal subjects in `Z_shared`, `Z1`, and `Z2` (buildings, vehicles, Ferris wheels, balloons, clouds, sun, birds, trees, foreground props) must sit cleanly **inside the inscribed 45° diamond perimeter** — no recognizable subject may be sliced off by the 4 outer diamond edges.
+1. **Outer Diamond Perimeter Framing:** Keep key standalone focal subjects readable inside the 45° diamond while allowing large framing elements (e.g., Ferris wheel, trees, tracks, bunting) to bleed naturally to the 4 outer diamond edges for strong mobile legibility and full-bleed composition.
 2. **Strict Inter-Zone Containment (`Z_shared ↔ Z1`, `Z_shared ↔ Z2`, `Z1 ↔ Z2`):**
    - Every `Z1` State A / State B transformation object (e.g., locomotive cowcatcher, roof, ice-cream scoops/cone) must remain **100% inside `Z1`** (`(2,3),(2,4),(3,3),(3,4)`) so it is never clipped when `Z_shared` or `Z2` swaps states.
    - Every `Z2` State A / State B sky/crown object (e.g., sun rays, clouds, kite, hot-air balloon, bunting, Ferris wheel) must remain **100% inside `Z2`** (`(1,3),(1,4),(1,5),(2,5),(3,5),(4,5)`) so no orphaned slivers appear in `Z1 (2,4)` during `O3 (A, B)` and no legs/edges are severed against `Z_shared` (`(1,2),(4,4),(5,5)`).

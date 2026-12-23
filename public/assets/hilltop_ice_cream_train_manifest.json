@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-22T23:52:47.828773+00:00",
+  "generatedAt": "2026-12-23T00:20:11.204165+00:00",
   "puzzle": {
     "id": "hilltop_ice_cream_train",
     "title": "Hilltop Ice-Cream Train",
@@ -23,7 +23,7 @@
     },
     "back": {
       "path": "/assets/hilltop_ice_cream_train_back.jpg",
-      "sha256": "770c6c10871cac1037687d870c976cd040e690145b4b83b5cc2e20df8831403f",
+      "sha256": "1479942fecdc82b28818d5b352ba28381471c40ac3d2b782492a681a770128fd",
       "mirrorRule": "6 - c"
     }
   },
