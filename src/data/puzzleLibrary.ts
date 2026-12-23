@@ -305,6 +305,41 @@ export const PACIFIC_BREAKER_HEADLAND_OUTCOMES: readonly OutcomeDefinition[] = [
   },
 ] as const;
 
+export const PICASSO_CUBIST_ATELIER_OUTCOMES: readonly OutcomeDefinition[] = [
+  {
+    id: 'UNHATCHED_EGG',
+    code: 'O1 (A, A)',
+    title: 'Blue-Period Nocturne Atelier',
+    subtitle:
+      'Inside a marquetry-framed studio diamond alcove, a fractured cobalt guitar, mandolin, carafe, and score rest beneath a moonlit indigo skylight vault.',
+    zones: ['A', 'A'],
+  },
+  {
+    id: 'HATCHING_OWL',
+    code: 'O2 (B, A)',
+    title: 'Midnight Harlequin Serenade',
+    subtitle:
+      'A blazing crimson-and-gold Synthetic Cubist Harlequin trumpeter performs inside the diamond studio alcove beneath the nocturnal crescent-moon skylight.',
+    zones: ['B', 'A'],
+  },
+  {
+    id: 'GUARDIAN_DRAGON',
+    code: 'O3 (A, B)',
+    title: 'Solar Dove & Blue Mandolin',
+    subtitle:
+      'A golden Cubist sunburst mandala, soaring Dove of Peace, and crimson musical-clef skylight facets illuminate the quiet Blue-Period mandolin still life.',
+    zones: ['A', 'B'],
+  },
+  {
+    id: 'OWL_AND_DRAGON',
+    code: 'O4 (B, B)',
+    title: 'Grand Cubist Carnival Rhapsody',
+    subtitle:
+      'The fiery Harlequin trumpeter, golden sunburst mandala, soaring Cubist Dove of Peace, and musical skylight facets unite in full Picasso oil impasto.',
+    zones: ['B', 'B'],
+  },
+] as const;
+
 export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
   {
     id: 'woodland-hollow-gray',
@@ -435,6 +470,19 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     applyBasswoodTint: false,
     discoveredStorageKey: 'pacific_breaker_headland_discovered_outcomes_v1',
     outcomes: PACIFIC_BREAKER_HEADLAND_OUTCOMES,
+  },
+  {
+    id: 'picasso-cubist-atelier',
+    name: 'Picasso’s Cubist Atelier',
+    zoneCount: 2,
+    description:
+      'Pablo Picasso-inspired Cubist oil painting transforming between a Blue-Period mandolin nocturne, a crimson-and-gold Harlequin trumpeter, and a sunburst Dove of Peace.',
+    frontAssetPath: 'assets/picasso_cubist_atelier_front.jpg',
+    backAssetPath: 'assets/picasso_cubist_atelier_back.jpg',
+    assetCacheKey: 'v5.1-pca-cubist',
+    applyBasswoodTint: false,
+    discoveredStorageKey: 'picasso_cubist_atelier_discovered_outcomes_v1',
+    outcomes: PICASSO_CUBIST_ATELIER_OUTCOMES,
   },
 ] as const;
 
