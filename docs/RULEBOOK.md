@@ -46,7 +46,7 @@ Every active puzzle MUST pass a strict **whole-image consistency and zero-croppi
 - **Review Outcome Images First:** Before building or deploying the web or mobile apps (production `dist/` build, Capacitor sync, APK rebuild, Drive upload, or deploy), present the rendered **all-outcome preview image** (`O1 (A, A)`, `O2 (B, A)`, `O3 (A, B)`, and `O4 (B, B)` in upright V-frame orientation) and wait for **explicit user approval**.
 - Do not proceed with app builds or deployment until the user approves the outcome images (or after requested visual revisions are re-rendered, re-verified `9/9 HARD PASS`, and approved).
 
-## 4. Active 7-Puzzle Registry
+## 4. Active 8-Puzzle Registry
 1. **Woodland Hollow (Monochrome)** — `/assets/woodland_hollow_gray_v2_front.jpg` | `/assets/woodland_hollow_gray_v2_back.jpg`
 2. **Woodland Hollow (Color)** — `/assets/woodland_hollow_color_v2_front.jpg` | `/assets/woodland_hollow_color_v2_back.jpg`
 3. **Secret City** — `/assets/secret_city_v2_front.jpg` | `/assets/secret_city_v2_back.jpg`
@@ -54,3 +54,4 @@ Every active puzzle MUST pass a strict **whole-image consistency and zero-croppi
 5. **Midnight Belltower (New Year's Eve)** — `/assets/new_years_front.jpg` | `/assets/new_years_back.jpg` (all 4 outcomes read `12:00` Midnight)
 6. **Paper-Lantern Tea Pavilion** — `/assets/paper_lantern_pavilion_front.jpg` | `/assets/paper_lantern_pavilion_back.jpg` (`/assets/paper_lantern_pavilion_manifest.json`)
 7. **Hilltop Ice-Cream Train** — `/assets/hilltop_ice_cream_train_front.jpg` | `/assets/hilltop_ice_cream_train_back.jpg` (`/assets/hilltop_ice_cream_train_manifest.json`)
+8. **Starlight Drive-In & Jukebox** — `/assets/starlight_drive_in_front.jpg` | `/assets/starlight_drive_in_back.jpg` (`/assets/starlight_drive_in_manifest.json`)

@@ -103,9 +103,9 @@ function buildCompleteBoardForZones(
   return placements;
 }
 
-describe('1. Asset Manifest Check (All 14 Puzzle Front/Back JPEGs in public/assets/, Zero 404s)', () => {
-  it('resolves all 14 puzzle front/back JPEG paths across all 7 active puzzles in public/assets/ with valid JPEG headers', () => {
-    expect(PUZZLE_LIBRARY).toHaveLength(7);
+describe('1. Asset Manifest Check (All 16 Puzzle Front/Back JPEGs in public/assets/, Zero 404s)', () => {
+  it('resolves all 16 puzzle front/back JPEG paths across all 8 active puzzles in public/assets/ with valid JPEG headers', () => {
+    expect(PUZZLE_LIBRARY).toHaveLength(8);
     const resolvedPaths = new Set<string>();
 
     for (const entry of PUZZLE_LIBRARY) {
@@ -131,7 +131,7 @@ describe('1. Asset Manifest Check (All 14 Puzzle Front/Back JPEGs in public/asse
       }
     }
 
-    expect(resolvedPaths.size).toBe(14);
+    expect(resolvedPaths.size).toBe(16);
     expect(resolvedPaths.has('assets/new_years_front.jpg')).toBe(true);
     expect(resolvedPaths.has('assets/new_years_back.jpg')).toBe(true);
     expect(resolvedPaths.has('assets/paper_lantern_pavilion_front.jpg')).toBe(
@@ -146,6 +146,8 @@ describe('1. Asset Manifest Check (All 14 Puzzle Front/Back JPEGs in public/asse
     expect(resolvedPaths.has('assets/hilltop_ice_cream_train_back.jpg')).toBe(
       true
     );
+    expect(resolvedPaths.has('assets/starlight_drive_in_front.jpg')).toBe(true);
+    expect(resolvedPaths.has('assets/starlight_drive_in_back.jpg')).toBe(true);
   });
 });
 

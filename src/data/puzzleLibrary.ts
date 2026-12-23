@@ -200,6 +200,41 @@ export const HILLTOP_ICE_CREAM_TRAIN_OUTCOMES: readonly OutcomeDefinition[] = [
   },
 ] as const;
 
+export const STARLIGHT_DRIVE_IN_OUTCOMES: readonly OutcomeDefinition[] = [
+  {
+    id: 'UNHATCHED_EGG',
+    code: 'O1 (A, A)',
+    title: 'Quiet Twilight Drive-In',
+    subtitle:
+      'A closed 1950s Googie soda-fountain kiosk rests on a checkered desert patio beneath a golden crescent moon, shooting star, and twilight clouds.',
+    zones: ['A', 'A'],
+  },
+  {
+    id: 'HATCHING_OWL',
+    code: 'O2 (B, A)',
+    title: 'Jukebox Jump',
+    subtitle:
+      'A glowing chrome, cherry-red, and amber-gold Wurlitzer jukebox erupts from the center bay with spinning 45rpm vinyls and a musical-wave halo.',
+    zones: ['B', 'A'],
+  },
+  {
+    id: 'GUARDIAN_DRAGON',
+    code: 'O3 (A, B)',
+    title: 'Boomerang Neon Sky',
+    subtitle:
+      'A Googie boomerang starburst crest, chrome atomic rocket, ringed Saturn planet, curving neon arrow, and glowing flying saucer light up the desert sky.',
+    zones: ['A', 'B'],
+  },
+  {
+    id: 'OWL_AND_DRAGON',
+    code: 'O4 (B, B)',
+    title: 'Saturday Night Sock Hop',
+    subtitle:
+      'The blazing Wurlitzer jukebox, spinning vinyls, atomic rocket, neon arrow, ringed Saturn, and flying saucer celebrate together in retro Googie style.',
+    zones: ['B', 'B'],
+  },
+] as const;
+
 export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
   {
     id: 'woodland-hollow-gray',
@@ -291,6 +326,19 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     applyBasswoodTint: false,
     discoveredStorageKey: 'hilltop_ice_cream_train_discovered_outcomes_v1',
     outcomes: HILLTOP_ICE_CREAM_TRAIN_OUTCOMES,
+  },
+  {
+    id: 'starlight-drive-in',
+    name: 'Starlight Drive-In & Jukebox',
+    zoneCount: 2,
+    description:
+      '1950s Googie retro screenprint desert drive-in concealing a glowing Wurlitzer jukebox and an atomic boomerang neon sky.',
+    frontAssetPath: 'assets/starlight_drive_in_front.jpg',
+    backAssetPath: 'assets/starlight_drive_in_back.jpg',
+    assetCacheKey: 'v5.1-sdi-retro',
+    applyBasswoodTint: false,
+    discoveredStorageKey: 'starlight_drive_in_discovered_outcomes_v1',
+    outcomes: STARLIGHT_DRIVE_IN_OUTCOMES,
   },
 ] as const;
 
