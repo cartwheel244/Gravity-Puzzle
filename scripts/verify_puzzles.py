@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-Rulebook v5.0 — Automated 9-Point Pre-Flight & Pre-Deploy QA Verifier
+Rulebook v5.1 — Automated 9-Point Core + Strict 11-Point Creation QA Verifier
 Validates 5x5 Double-Sided V-Frame Gravity Puzzle assets (1500x1500 px, +45 deg, 6-c Back)
-against Hard Invariants I (PUI), II (GOC), and III (PLCI: 251-shape frontier rejection audit).
+against Core Hard Invariants 1..9 plus Rulebook Sections 4 & 5 Creation Gates:
+  - Check 10: Meaningful Cross-Tile Visual Crossover across all 40 borders x all outcomes (160 borders)
+  - Check 11: Inside-Edge Zero-Cropping & Localized Seam-Spike Continuity across all 160 borders
 
 Usage:
-  python3 scripts/verify_puzzles.py                           # auto-discovers src/data/puzzles.manifest.json or public/assets/*.jpg
-  python3 scripts/verify_puzzles.py --manifest src/data/puzzles.manifest.json
-  python3 scripts/verify_puzzles.py --front public/assets/new_years_front.jpg --back public/assets/new_years_back.jpg --zones 2
+  python3 scripts/verify_puzzles.py                           # verifies all active puzzles in src/data/puzzleLibrary.ts
+  python3 scripts/verify_puzzles.py --front public/assets/<id>_front.jpg --back public/assets/<id>_back.jpg --strict
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ import itertools
 import json
 import os
 import random
+import re
 import sys
 from collections import deque
 from pathlib import Path
@@ -71,12 +73,160 @@ def get_back_cell(back_sheet: np.ndarray, phys_r: int, phys_c: int) -> np.ndarra
     return back_sheet[(phys_r - 1) * TILE_SIZE : phys_r * TILE_SIZE, (mirrored_c - 1) * TILE_SIZE : mirrored_c * TILE_SIZE]
 
 
+def _detrend_1d(v: np.ndarray) -> np.ndarray:
+    t = np.linspace(-1.0, 1.0, len(v), dtype=np.float32)
+    slope = float(np.dot(t, v - v.mean()) / (np.dot(t, t) + 1e-8))
+    return (v - v.mean()) - slope * t
+
+
+def _max_lag_corr(a: np.ndarray, b: np.ndarray, max_lag: int = 2) -> float:
+    best = -1.0
+    for lag in range(-max_lag, max_lag + 1):
+        u = a[-lag:] if lag < 0 else (a[: len(a) - lag] if lag > 0 else a)
+        v = b[: len(b) + lag] if lag < 0 else (b[lag:] if lag > 0 else b)
+        u0, v0 = u - u.mean(), v - v.mean()
+        den = float(np.linalg.norm(u0) * np.linalg.norm(v0))
+        if den > 1e-6:
+            best = max(best, float(np.dot(u0, v0) / den))
+    return best
+
+
+def audit_internal_borders(
+    front: np.ndarray,
+    back: np.ndarray,
+    outcomes: Sequence[Tuple[str, ...]],
+    zones: Sequence[Set[Tuple[int, int]]],
+    hinges: Dict[Tuple[int, int], Tuple[int, int]],
+) -> Dict[str, object]:
+    """Audits all 40 internal tile borders across all outcomes for:
+    - Check 10 (Rulebook Sec 4): Meaningful cross-tile visual crossover:
+        * 1px seam coherence: detrended edge std >= 10.0, active shared edge span >= 45px, lag-2 corr >= 0.70
+        * Deep [4..30px] penetration into BOTH tiles: detrended std >= 10.0, p95-p5 >= 30.0, deep span >= 45px
+    - Check 11 (Rulebook Sec 5): Inside-edge zero-cropping continuity:
+        * Mean 1px seam jump <= max(16.0, 1.85 * mean_nat + 4.0)
+        * 30px sliding-window localized crop-spike detector: win30_seam <= max(24.0, 1.95 * win30_nat + 14.0)
+    """
+    weak_crossover: List[str] = []
+    crop_spikes: List[str] = []
+    min_dstd = 999.0
+    worst_dstd_label = ""
+    min_span = 999
+    worst_span_label = ""
+    min_corr = 1.0
+    worst_corr_label = ""
+    max_win30_excess = -999.0
+    worst_crop_label = ""
+
+    win_kernel = np.ones(30, dtype=np.float32) / 30.0
+
+    for om in outcomes:
+        om_label = "(" + ",".join(om) + ")"
+        board = np.zeros_like(front)
+        for r in range(1, GRID_N + 1):
+            for c in range(1, GRID_N + 1):
+                st = "A"
+                for idx_z, zk in enumerate(zones):
+                    if (r, c) in zk:
+                        st = om[idx_z]
+                        break
+                if st == "A":
+                    cell = get_front_cell(front, r, c)
+                else:
+                    pr, pc = hinges.get((r, c), (r, c))
+                    cell = get_back_cell(back, pr, pc)
+                board[(r - 1) * TILE_SIZE : r * TILE_SIZE, (c - 1) * TILE_SIZE : c * TILE_SIZE] = cell
+
+        gray = 0.299 * board[:, :, 0] + 0.587 * board[:, :, 1] + 0.114 * board[:, :, 2]
+
+        for r in range(1, GRID_N + 1):
+            for c in range(1, GRID_N + 1):
+                for nr, nc, axis in ((r, c + 1, "V"), (r + 1, c, "H")):
+                    if nr > GRID_N or nc > GRID_N:
+                        continue
+                    edge_name = f"{om_label} {(r,c)}|{(nr,nc)}"
+                    if axis == "V":
+                        x = c * TILE_SIZE
+                        y0, y1 = (r - 1) * TILE_SIZE, r * TILE_SIZE
+                        e_p = _detrend_1d(gray[y0:y1, x - 1])
+                        e_q = _detrend_1d(gray[y0:y1, x])
+                        s_p = _detrend_1d(gray[y0:y1, x - 30 : x - 4].mean(axis=1))
+                        s_q = _detrend_1d(gray[y0:y1, x + 4 : x + 30].mean(axis=1))
+                        d_seam = np.linalg.norm(board[y0:y1, x - 1] - board[y0:y1, x], axis=1)
+                        d_nat = 0.5 * (
+                            np.linalg.norm(board[y0:y1, x - 1] - board[y0:y1, x - 2], axis=1)
+                            + np.linalg.norm(board[y0:y1, x + 1] - board[y0:y1, x], axis=1)
+                        )
+                    else:
+                        y = r * TILE_SIZE
+                        x0, x1 = (c - 1) * TILE_SIZE, c * TILE_SIZE
+                        e_p = _detrend_1d(gray[y - 1, x0:x1])
+                        e_q = _detrend_1d(gray[y, x0:x1])
+                        s_p = _detrend_1d(gray[y - 30 : y - 4, x0:x1].mean(axis=0))
+                        s_q = _detrend_1d(gray[y + 4 : y + 30, x0:x1].mean(axis=0))
+                        d_seam = np.linalg.norm(board[y - 1, x0:x1] - board[y, x0:x1], axis=1)
+                        d_nat = 0.5 * (
+                            np.linalg.norm(board[y - 1, x0:x1] - board[y - 2, x0:x1], axis=1)
+                            + np.linalg.norm(board[y + 1, x0:x1] - board[y, x0:x1], axis=1)
+                        )
+
+                    estd = min(float(e_p.std()), float(e_q.std()))
+                    dstd = min(float(s_p.std()), float(s_q.std()))
+                    drng = min(
+                        float(np.percentile(s_p, 95) - np.percentile(s_p, 5)),
+                        float(np.percentile(s_q, 95) - np.percentile(s_q, 5)),
+                    )
+                    espan = int(np.sum((np.abs(e_p) >= 6.0) & (np.abs(e_q) >= 6.0)))
+                    dspan = min(int(np.sum(np.abs(s_p) >= 6.0)), int(np.sum(np.abs(s_q) >= 6.0)))
+                    span = min(espan, dspan)
+                    corr = _max_lag_corr(e_p, e_q, max_lag=2)
+
+                    if dstd < min_dstd:
+                        min_dstd, worst_dstd_label = dstd, edge_name
+                    if span < min_span:
+                        min_span, worst_span_label = span, edge_name
+                    if corr < min_corr:
+                        min_corr, worst_corr_label = corr, edge_name
+
+                    if estd < 10.0 or dstd < 10.0 or drng < 30.0 or span < 45 or corr < 0.70:
+                        weak_crossover.append(
+                            f"{edge_name}: estd={estd:.1f}, dstd={dstd:.1f}, rng={drng:.1f}, span={span}px, corr={corr:.2f}"
+                        )
+
+                    mean_seam = float(d_seam.mean())
+                    mean_nat = float(d_nat.mean())
+                    win_seam = np.convolve(d_seam, win_kernel, mode="valid")
+                    win_nat = np.convolve(d_nat, win_kernel, mode="valid")
+                    win_margin = float((win_seam - np.maximum(24.0, 1.95 * win_nat + 14.0)).max())
+                    if win_margin > max_win30_excess:
+                        max_win30_excess, worst_crop_label = win_margin, edge_name
+
+                    if mean_seam > max(16.0, 1.85 * mean_nat + 4.0) or win_margin > 0.0:
+                        crop_spikes.append(
+                            f"{edge_name}: seam={mean_seam:.1f} vs nat={mean_nat:.1f}, win30_margin={win_margin:+.1f}"
+                        )
+
+    return {
+        "total_borders": 40 * len(outcomes),
+        "weak_crossover": weak_crossover,
+        "crop_spikes": crop_spikes,
+        "min_dstd": min_dstd,
+        "worst_dstd_label": worst_dstd_label,
+        "min_span": min_span,
+        "worst_span_label": worst_span_label,
+        "min_corr": min_corr,
+        "worst_corr_label": worst_corr_label,
+        "max_win30_excess": max_win30_excess,
+        "worst_crop_label": worst_crop_label,
+    }
+
+
 def verify_single_puzzle(
     title: str,
     front_path: Path,
     back_path: Path,
     num_zones: int = 2,
     outcomes_override: Sequence[Tuple[str, ...]] | None = None,
+    strict_creation: bool = False,
 ) -> bool:
     print(f"\n{'=' * 78}\nVerifying [{title}] ({num_zones}-Zone)\n  Front: {front_path}\n  Back : {back_path}\n{'=' * 78}")
     if not front_path.exists() or not back_path.exists():
@@ -313,26 +463,86 @@ def verify_single_puzzle(
     else:
         print(f"  [PASS] Check 9 — PLCI 251-Shape Frontier Audit (0 traps, min rejected L2 = {min_rej_seam:.2f} RGB) & 1000/1000 Monte Carlo")
 
+    # Rulebook Sections 4 & 5: Internal Border Crossover & Inside-Edge Zero-Cropping Audit
+    border_audit = audit_internal_borders(front, back, outcomes, zones, hinges)
+    total_b = int(border_audit["total_borders"])
+    weak_list = list(border_audit["weak_crossover"])  # type: ignore[arg-type]
+    crop_list = list(border_audit["crop_spikes"])  # type: ignore[arg-type]
+    pass_crossover = total_b - len(weak_list)
+    pass_nocrop = total_b - len(crop_list)
+
+    if strict_creation:
+        if weak_list:
+            failures.append(
+                f"Check 10 (Cross-Tile Visual Crossover): {len(weak_list)}/{total_b} weak internal borders (e.g. {weak_list[:3]})"
+            )
+        else:
+            print(
+                f"  [PASS] Check 10 — Cross-Tile Visual Crossover ({pass_crossover}/{total_b} borders): "
+                f"min dstd={border_audit['min_dstd']:.1f} at {border_audit['worst_dstd_label']}, "
+                f"min span={border_audit['min_span']}px, min corr={border_audit['min_corr']:.2f}"
+            )
+        if crop_list:
+            failures.append(
+                f"Check 11 (Inside-Edge Zero-Cropping): {len(crop_list)}/{total_b} cropped/stepped internal borders (e.g. {crop_list[:3]})"
+            )
+        else:
+            print(
+                f"  [PASS] Check 11 — Inside-Edge Zero-Cropping ({pass_nocrop}/{total_b} borders): "
+                f"max 30px excess step={border_audit['max_win30_excess']:+.1f} RGB at {border_audit['worst_crop_label']}"
+            )
+    else:
+        print(
+            f"  [INFO] Rulebook Sec 4/5 Border Audit: crossover {pass_crossover}/{total_b} "
+            f"(min dstd={border_audit['min_dstd']:.1f}, min span={border_audit['min_span']}px) | "
+            f"inside-edge continuity {pass_nocrop}/{total_b} (max 30px excess={border_audit['max_win30_excess']:+.1f} RGB)"
+        )
+
     if failures:
         print("\n  SUMMARY: FAILED")
         for f in failures:
             print(f"   - {f}")
         return False
-    print("\n  SUMMARY: 9/9 HARD PASS (Rulebook v5.0 Compliant)")
+    if strict_creation:
+        print("\n  SUMMARY: 11/11 STRICT CREATION HARD PASS & 9/9 HARD PASS (Rulebook v5.1 Compliant)")
+    else:
+        print("\n  SUMMARY: 9/9 HARD PASS (Rulebook v5.1 Compliant)")
     return True
 
 
+def discover_library_puzzles(library_ts: Path) -> List[Tuple[str, Path, Path, int]]:
+    """Extracts active puzzle entries directly from src/data/puzzleLibrary.ts."""
+    text = library_ts.read_text(encoding="utf-8")
+    lib_idx = text.find("export const PUZZLE_LIBRARY")
+    if lib_idx < 0:
+        return []
+    body = text[lib_idx:]
+    pattern = re.compile(
+        r"id:\s*'([^']+)'[\s\S]*?name:\s*['\"]([^'\"]+)['\"][\s\S]*?zoneCount:\s*(\d+)[\s\S]*?"
+        r"frontAssetPath:\s*'([^']+)'[\s\S]*?backAssetPath:\s*'([^']+)'",
+        re.MULTILINE,
+    )
+    results: List[Tuple[str, Path, Path, int]] = []
+    for m in pattern.finditer(body):
+        _pid, name, zc, fp, bp = m.groups()
+        results.append((name, Path("public") / fp.lstrip("/"), Path("public") / bp.lstrip("/"), int(zc)))
+    return results
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Rulebook v5.0 9-Point Gravity Puzzle Verifier")
+    parser = argparse.ArgumentParser(description="Rulebook v5.1 9-Point Core + 11-Point Strict Creation Verifier")
     parser.add_argument("--manifest", type=Path, default=None, help="Path to puzzles.manifest.json")
     parser.add_argument("--front", type=Path, default=None, help="Single puzzle Front JPEG")
     parser.add_argument("--back", type=Path, default=None, help="Single puzzle Back JPEG")
     parser.add_argument("--zones", type=int, default=2, choices=(2, 3), help="Number of active zones (2 or 3)")
     parser.add_argument("--title", type=str, default="Single Puzzle", help="Display title for single-puzzle mode")
+    parser.add_argument("--strict", action="store_true", help="Enforce Checks 10 & 11 (Rulebook Sec 4 & 5 creation gates)")
     args = parser.parse_args()
 
     if args.front and args.back:
-        ok = verify_single_puzzle(args.title, args.front, args.back, num_zones=args.zones)
+        ok = verify_single_puzzle(
+            args.title, args.front, args.back, num_zones=args.zones, strict_creation=args.strict
+        )
         return 0 if ok else 1
 
     manifest_path = args.manifest or Path("src/data/puzzles.manifest.json")
@@ -344,8 +554,22 @@ def main() -> int:
             fp = Path("public") / p["front"].lstrip("/") if not Path(p["front"]).exists() else Path(p["front"])
             bp = Path("public") / p["back"].lstrip("/") if not Path(p["back"]).exists() else Path(p["back"])
             nz = int(p.get("zones", 2))
-            all_ok = verify_single_puzzle(p.get("title", p.get("id", fp.stem)), fp, bp, num_zones=nz) and all_ok
+            all_ok = (
+                verify_single_puzzle(
+                    p.get("title", p.get("id", fp.stem)), fp, bp, num_zones=nz, strict_creation=args.strict
+                )
+                and all_ok
+            )
         return 0 if all_ok else 1
+
+    library_ts = Path("src/data/puzzleLibrary.ts")
+    if library_ts.exists():
+        lib_puzzles = discover_library_puzzles(library_ts)
+        if lib_puzzles:
+            all_ok = True
+            for title, fp, bp, nz in lib_puzzles:
+                all_ok = verify_single_puzzle(title, fp, bp, num_zones=nz, strict_creation=args.strict) and all_ok
+            return 0 if all_ok else 1
 
     assets_dir = Path("public/assets")
     if assets_dir.exists():
@@ -357,7 +581,10 @@ def main() -> int:
         for fp in fronts:
             bp = assets_dir / fp.name.replace("_front.jpg", "_back.jpg")
             nz = 2
-            all_ok = verify_single_puzzle(fp.stem.replace("_front", ""), fp, bp, num_zones=nz) and all_ok
+            all_ok = (
+                verify_single_puzzle(fp.stem.replace("_front", ""), fp, bp, num_zones=nz, strict_creation=args.strict)
+                and all_ok
+            )
         return 0 if all_ok else 1
 
     parser.print_help()

@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-23T14:45:03.142241+00:00",
+  "puzzle": {
+    "id": "sierra_tempest_overlook",
+    "title": "Sierra Tempest Overlook",
+    "gridSize": 5,
+    "tileSizePx": 300,
+    "sheetSizePx": 1500,
+    "frameAngleDeg": -45,
+    "sheetPreRotationDeg": 45,
+    "starterTile": {
+      "r": 5,
+      "c": 1,
+      "locked": true
+    }
+  },
+  "sheets": {
+    "front": {
+      "path": "/assets/sierra_tempest_overlook_front.jpg",
+      "sha256": "b34de543fea76de42197f14e78e2e39012b3e9d4c7cdb72f73eac2327addb31c",
+      "mirrorRule": "none"
+    },
+    "back": {
+      "path": "/assets/sierra_tempest_overlook_back.jpg",
+      "sha256": "6f2d83ab3e951785880427f4e774e348e4e93ef94c3afe2f03a18406791a178d",
+      "mirrorRule": "6 - c"
+    }
+  },
+  "zones": {
+    "z1_center": [
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "z2_crown": [
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "shared_perimeter": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        5,
+        5
+      ]
+    ],
+    "featherPx": 0
+  },
+  "hinges": [
+    {
+      "a": [
+        2,
+        3
+      ],
+      "b": [
+        3,
+        4
+      ],
+      "zone": "z1"
+    },
+    {
+      "a": [
+        1,
+        3
+      ],
+      "b": [
+        4,
+        5
+      ],
+      "zone": "z2"
+    },
+    {
+      "a": [
+        1,
+        4
+      ],
+      "b": [
+        3,
+        5
+      ],
+      "zone": "z2"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "AA",
+      "z1": "A",
+      "z2": "A",
+      "label": "High-Country Summer Clearing"
+    },
+    {
+      "id": "BA",
+      "z1": "B",
+      "z2": "A",
+      "label": "Thundering Cataracts & Valley Inversion"
+    },
+    {
+      "id": "AB",
+      "z1": "A",
+      "z2": "B",
+      "label": "High-Crest Lightning Tempest"
+    },
+    {
+      "id": "BB",
+      "z1": "B",
+      "z2": "B",
+      "label": "Grand Lightning Winter Tempest"
+    }
+  ]
+}

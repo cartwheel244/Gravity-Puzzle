@@ -235,6 +235,41 @@ export const STARLIGHT_DRIVE_IN_OUTCOMES: readonly OutcomeDefinition[] = [
   },
 ] as const;
 
+export const SIERRA_TEMPEST_OVERLOOK_OUTCOMES: readonly OutcomeDefinition[] = [
+  {
+    id: 'UNHATCHED_EGG',
+    code: 'O1 (A, A)',
+    title: 'High-Country Summer Clearing',
+    subtitle:
+      'From a fractured granite overlook, a silver braided river threads dark conifer timber below sunlit cathedral spires and sculpted cumulus clouds.',
+    zones: ['A', 'A'],
+  },
+  {
+    id: 'HATCHING_OWL',
+    code: 'O2 (B, A)',
+    title: 'Thundering Cataracts & Valley Inversion',
+    subtitle:
+      'A roaring multi-tiered snowmelt waterfall plunges down storm-darkened granite cliffs into a luminous misty cirque beneath clear summer cumulus.',
+    zones: ['B', 'A'],
+  },
+  {
+    id: 'GUARDIAN_DRAGON',
+    code: 'O3 (A, B)',
+    title: 'High-Crest Lightning Tempest',
+    subtitle:
+      'Roiling black supercell thunderheads, twin branching fork lightning strikes, falling virga, and snow-mantled distant crests electrify the sky above the calm river valley.',
+    zones: ['A', 'B'],
+  },
+  {
+    id: 'OWL_AND_DRAGON',
+    code: 'O4 (B, B)',
+    title: 'Grand Lightning Winter Tempest',
+    subtitle:
+      'Thundering central cataracts, swirling cirque mist, snow-mantled alpine crests, roiling black thunderheads, and twin forked lightning strikes unite across the Sierra.',
+    zones: ['B', 'B'],
+  },
+] as const;
+
 export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
   {
     id: 'woodland-hollow-gray',
@@ -339,6 +374,19 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     applyBasswoodTint: false,
     discoveredStorageKey: 'starlight_drive_in_discovered_outcomes_v1',
     outcomes: STARLIGHT_DRIVE_IN_OUTCOMES,
+  },
+  {
+    id: 'sierra-tempest-overlook',
+    name: 'Sierra Tempest Overlook',
+    zoneCount: 2,
+    description:
+      'Ansel Adams-inspired silver-gelatin alpine vista transforming across thundering valley cataracts, snow-mantled crests, and forked supercell lightning.',
+    frontAssetPath: 'assets/sierra_tempest_overlook_front.jpg',
+    backAssetPath: 'assets/sierra_tempest_overlook_back.jpg',
+    assetCacheKey: 'v5.2-sto-lightning',
+    applyBasswoodTint: false,
+    discoveredStorageKey: 'sierra_tempest_overlook_discovered_outcomes_v1',
+    outcomes: SIERRA_TEMPEST_OVERLOOK_OUTCOMES,
   },
 ] as const;
 
