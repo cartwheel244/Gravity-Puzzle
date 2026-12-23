@@ -270,6 +270,41 @@ export const SIERRA_TEMPEST_OVERLOOK_OUTCOMES: readonly OutcomeDefinition[] = [
   },
 ] as const;
 
+export const PACIFIC_BREAKER_HEADLAND_OUTCOMES: readonly OutcomeDefinition[] = [
+  {
+    id: 'UNHATCHED_EGG',
+    code: 'O1 (A, A)',
+    title: 'Low-Tide Daylight Calm',
+    subtitle:
+      'From a Monterey cypress basalt bluff, mirror-still low-tide reef channels reflect a towering sea-stack arch and needles beneath sunlit marine cumulus.',
+    zones: ['A', 'A'],
+  },
+  {
+    id: 'HATCHING_OWL',
+    code: 'O2 (B, A)',
+    title: 'Exploding King-Tide Breaker Surge',
+    subtitle:
+      'Colossal King-Tide breakers slam the sea-stack arch in towering curtains of white splashing surf and spray jets beneath clear daylight cumulus.',
+    zones: ['B', 'A'],
+  },
+  {
+    id: 'GUARDIAN_DRAGON',
+    code: 'O3 (A, B)',
+    title: 'Pacific Gale & Sunburst over Mirror Cove',
+    subtitle:
+      'Roiling dark Pacific squall clouds part at the zenith, pouring radiant crepuscular sunburst shafts and coastal mist above the mirror-still low-tide cove.',
+    zones: ['A', 'B'],
+  },
+  {
+    id: 'OWL_AND_DRAGON',
+    code: 'O4 (B, B)',
+    title: 'Grand Pacific Gale & Breaker Tempest',
+    subtitle:
+      'Explosive King-Tide whitewater splash walls, foaming archway surges, roiling Pacific gale clouds, and blazing crepuscular sunburst rays unite across the cove.',
+    zones: ['B', 'B'],
+  },
+] as const;
+
 export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
   {
     id: 'woodland-hollow-gray',
@@ -387,6 +422,19 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     applyBasswoodTint: false,
     discoveredStorageKey: 'sierra_tempest_overlook_discovered_outcomes_v1',
     outcomes: SIERRA_TEMPEST_OVERLOOK_OUTCOMES,
+  },
+  {
+    id: 'pacific-breaker-headland',
+    name: 'Pacific Breaker Headland',
+    zoneCount: 2,
+    description:
+      'Ansel Adams-inspired silver-gelatin Pacific coast bluff and basalt sea-stack arch transforming across explosive King-Tide surf splashes and a storm-sunburst gale.',
+    frontAssetPath: 'assets/pacific_breaker_headland_front.jpg',
+    backAssetPath: 'assets/pacific_breaker_headland_back.jpg',
+    assetCacheKey: 'v5.2-pbh-sunburst',
+    applyBasswoodTint: false,
+    discoveredStorageKey: 'pacific_breaker_headland_discovered_outcomes_v1',
+    outcomes: PACIFIC_BREAKER_HEADLAND_OUTCOMES,
   },
 ] as const;
 

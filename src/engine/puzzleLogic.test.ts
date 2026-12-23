@@ -103,9 +103,9 @@ function buildCompleteBoardForZones(
   return placements;
 }
 
-describe('1. Asset Manifest Check (All 18 Puzzle Front/Back JPEGs in public/assets/, Zero 404s)', () => {
-  it('resolves all 18 puzzle front/back JPEG paths across all 9 active puzzles in public/assets/ with valid JPEG headers', () => {
-    expect(PUZZLE_LIBRARY).toHaveLength(9);
+describe('1. Asset Manifest Check (All 20 Puzzle Front/Back JPEGs in public/assets/, Zero 404s)', () => {
+  it('resolves all 20 puzzle front/back JPEG paths across all 10 active puzzles in public/assets/ with valid JPEG headers', () => {
+    expect(PUZZLE_LIBRARY).toHaveLength(10);
     const resolvedPaths = new Set<string>();
 
     for (const entry of PUZZLE_LIBRARY) {
@@ -131,7 +131,7 @@ describe('1. Asset Manifest Check (All 18 Puzzle Front/Back JPEGs in public/asse
       }
     }
 
-    expect(resolvedPaths.size).toBe(18);
+    expect(resolvedPaths.size).toBe(20);
     expect(resolvedPaths.has('assets/new_years_front.jpg')).toBe(true);
     expect(resolvedPaths.has('assets/new_years_back.jpg')).toBe(true);
     expect(resolvedPaths.has('assets/paper_lantern_pavilion_front.jpg')).toBe(
@@ -152,6 +152,12 @@ describe('1. Asset Manifest Check (All 18 Puzzle Front/Back JPEGs in public/asse
       true
     );
     expect(resolvedPaths.has('assets/sierra_tempest_overlook_back.jpg')).toBe(
+      true
+    );
+    expect(resolvedPaths.has('assets/pacific_breaker_headland_front.jpg')).toBe(
+      true
+    );
+    expect(resolvedPaths.has('assets/pacific_breaker_headland_back.jpg')).toBe(
       true
     );
   });

@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-23T16:30:47.343643+00:00",
+  "puzzle": {
+    "id": "pacific_breaker_headland",
+    "title": "Pacific Breaker Headland",
+    "gridSize": 5,
+    "tileSizePx": 300,
+    "sheetSizePx": 1500,
+    "frameAngleDeg": -45,
+    "sheetPreRotationDeg": 45,
+    "starterTile": {
+      "r": 5,
+      "c": 1,
+      "locked": true
+    }
+  },
+  "sheets": {
+    "front": {
+      "path": "/assets/pacific_breaker_headland_front.jpg",
+      "sha256": "fa61f79f9cb02a9a5a7ba54f198d949a6d88c05d7cf17bf800aa5aa03f9f5557",
+      "mirrorRule": "none"
+    },
+    "back": {
+      "path": "/assets/pacific_breaker_headland_back.jpg",
+      "sha256": "616d17fa5c6cc0e5ea969d7b2629593b72b8cc8827e90b0e99592c6dcd9dd68e",
+      "mirrorRule": "6 - c"
+    }
+  },
+  "zones": {
+    "z1_center": [
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "z2_crown": [
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "shared_perimeter": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        5,
+        5
+      ]
+    ],
+    "featherPx": 0
+  },
+  "hinges": [
+    {
+      "a": [
+        2,
+        3
+      ],
+      "b": [
+        3,
+        4
+      ],
+      "zone": "z1"
+    },
+    {
+      "a": [
+        1,
+        3
+      ],
+      "b": [
+        4,
+        5
+      ],
+      "zone": "z2"
+    },
+    {
+      "a": [
+        1,
+        4
+      ],
+      "b": [
+        3,
+        5
+      ],
+      "zone": "z2"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "AA",
+      "z1": "A",
+      "z2": "A",
+      "label": "Low-Tide Daylight Calm"
+    },
+    {
+      "id": "BA",
+      "z1": "B",
+      "z2": "A",
+      "label": "Exploding King-Tide Breaker Surge"
+    },
+    {
+      "id": "AB",
+      "z1": "A",
+      "z2": "B",
+      "label": "Pacific Gale & Sunburst over Mirror Cove"
+    },
+    {
+      "id": "BB",
+      "z1": "B",
+      "z2": "B",
+      "label": "Grand Pacific Gale & Breaker Tempest"
+    }
+  ]
+}
