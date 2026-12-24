@@ -83,7 +83,7 @@ Never solve inside-edge zero-cropping (`Section 5`) by placing blank uniform sky
    - Before building or deploying the web or mobile apps (production `dist/` build, Capacitor sync, APK rebuild, Drive upload, or `git push`), present the rendered **all-outcome preview image** (`O1 (A, A)`, `O2 (B, A)`, `O3 (A, B)`, and `O4 (B, B)` in upright V-frame orientation) and wait for **explicit user approval**.
    - Do not proceed with production builds, APK packaging, or deployment until the user approves the outcome images (or after requested visual revisions are re-rendered, re-verified, and approved).
 
-## 8. Active 11-Puzzle Registry
+## 8. Active 12-Puzzle Registry
 1. **Woodland Hollow (Monochrome)** — `/assets/woodland_hollow_gray_v2_front.jpg` | `/assets/woodland_hollow_gray_v2_back.jpg`
 2. **Woodland Hollow (Color)** — `/assets/woodland_hollow_color_v2_front.jpg` | `/assets/woodland_hollow_color_v2_back.jpg`
 3. **Secret City** — `/assets/secret_city_v2_front.jpg` | `/assets/secret_city_v2_back.jpg`
@@ -95,6 +95,7 @@ Never solve inside-edge zero-cropping (`Section 5`) by placing blank uniform sky
 9. **Sierra Tempest Overlook** — `/assets/sierra_tempest_overlook_front.jpg` | `/assets/sierra_tempest_overlook_back.jpg` (`/assets/sierra_tempest_overlook_manifest.json`)
 10. **Pacific Breaker Headland** — `/assets/pacific_breaker_headland_front.jpg` | `/assets/pacific_breaker_headland_back.jpg` (`/assets/pacific_breaker_headland_manifest.json`)
 11. **Picasso's Cubist Atelier** — `/assets/picasso_cubist_atelier_front.jpg` | `/assets/picasso_cubist_atelier_back.jpg` (`/assets/picasso_cubist_atelier_manifest.json`)
+12. **Cobblestone Brook Winter Cottage** — `/assets/cobblestone_brook_cottage_front.jpg` | `/assets/cobblestone_brook_cottage_back.jpg` (`/assets/cobblestone_brook_cottage_manifest.json`)
 
 ## 9. End-to-End New Puzzle Creation Protocol (`O4` Modes & Strict Audit)
 Follow this protocol whenever creating a new `5 × 5` V-frame gravity puzzle:

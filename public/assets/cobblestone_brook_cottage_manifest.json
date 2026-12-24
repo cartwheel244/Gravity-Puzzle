@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-24T12:46:00.000000+00:00",
+  "puzzle": {
+    "id": "cobblestone_brook_cottage",
+    "title": "Cobblestone Brook Winter Cottage",
+    "gridSize": 5,
+    "tileSizePx": 300,
+    "sheetSizePx": 1500,
+    "frameAngleDeg": -45,
+    "sheetPreRotationDeg": 45,
+    "starterTile": {
+      "r": 5,
+      "c": 1,
+      "locked": true
+    }
+  },
+  "sheets": {
+    "front": {
+      "path": "/assets/cobblestone_brook_cottage_front.jpg",
+      "sha256": "2bebd8112c4443f64aee6603c4eef578da3ecd6561fd37a5a643e76993f2261f",
+      "mirrorRule": "none"
+    },
+    "back": {
+      "path": "/assets/cobblestone_brook_cottage_back.jpg",
+      "sha256": "e6addd9395fd5e8e2ab22e252e85fdbb796855bb4ab71a168dc35d11832d738a",
+      "mirrorRule": "6 - c"
+    }
+  },
+  "zones": {
+    "z1_center": [
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "z2_crown": [
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "shared_perimeter": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        5,
+        5
+      ]
+    ],
+    "featherPx": 0
+  },
+  "hinges": [
+    {
+      "a": [
+        2,
+        3
+      ],
+      "b": [
+        3,
+        4
+      ],
+      "zone": "z1"
+    },
+    {
+      "a": [
+        1,
+        3
+      ],
+      "b": [
+        4,
+        5
+      ],
+      "zone": "z2"
+    },
+    {
+      "a": [
+        1,
+        4
+      ],
+      "b": [
+        3,
+        5
+      ],
+      "zone": "z2"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "AA",
+      "z1": "A",
+      "z2": "A",
+      "label": "Silent Frost at Cobblestone Brook"
+    },
+    {
+      "id": "BA",
+      "z1": "B",
+      "z2": "A",
+      "label": "Hearthlight & Yuletide Sleigh"
+    },
+    {
+      "id": "AB",
+      "z1": "A",
+      "z2": "B",
+      "label": "Cathedral Alpenglow Dawn"
+    },
+    {
+      "id": "BB",
+      "z1": "B",
+      "z2": "B",
+      "label": "Grand Painter-of-Light Winter Eve"
+    }
+  ]
+}

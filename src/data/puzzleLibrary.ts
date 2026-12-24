@@ -340,6 +340,41 @@ export const PICASSO_CUBIST_ATELIER_OUTCOMES: readonly OutcomeDefinition[] = [
   },
 ] as const;
 
+export const COBBLESTONE_BROOK_COTTAGE_OUTCOMES: readonly OutcomeDefinition[] = [
+  {
+    id: 'UNHATCHED_EGG',
+    code: 'O1 (A, A)',
+    title: 'Silent Frost at Cobblestone Brook',
+    subtitle:
+      'Beneath starlit indigo winter clouds and a silver crescent moon, a shuttered fieldstone cottage sleeps above a lantern-lit cobblestone arch bridge.',
+    zones: ['A', 'A'],
+  },
+  {
+    id: 'HATCHING_OWL',
+    code: 'O2 (B, A)',
+    title: 'Hearthlight & Yuletide Sleigh',
+    subtitle:
+      'Molten golden hearthlight blazes from every cottage window as a candlelit Christmas tree, glowing smoke, and horse-drawn crimson sleigh warm the night.',
+    zones: ['B', 'A'],
+  },
+  {
+    id: 'GUARDIAN_DRAGON',
+    code: 'O3 (A, B)',
+    title: 'Cathedral Alpenglow Dawn',
+    subtitle:
+      'Radiant golden-rose sunburst rays and fiery copper alpenglow ignite the high alpine sky and granite crags above the sleeping frostbound cottage.',
+    zones: ['A', 'B'],
+  },
+  {
+    id: 'OWL_AND_DRAGON',
+    code: 'O4 (B, B)',
+    title: 'Grand Painter-of-Light Winter Eve',
+    subtitle:
+      'Blazing golden cottage windows, the festive Christmas tree, and the horse-drawn crimson sleigh unite with radiant golden-rose cathedral sunburst rays.',
+    zones: ['B', 'B'],
+  },
+] as const;
+
 export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
   {
     id: 'woodland-hollow-gray',
@@ -483,6 +518,19 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     applyBasswoodTint: false,
     discoveredStorageKey: 'picasso_cubist_atelier_discovered_outcomes_v1',
     outcomes: PICASSO_CUBIST_ATELIER_OUTCOMES,
+  },
+  {
+    id: 'cobblestone-brook-cottage',
+    name: 'Cobblestone Brook Winter Cottage',
+    zoneCount: 2,
+    description:
+      'Thomas Kinkade-inspired luminous winter oil painting transforming across a blazing golden cottage hearth, horse-drawn sleigh, and cathedral alpenglow sky.',
+    frontAssetPath: 'assets/cobblestone_brook_cottage_front.jpg',
+    backAssetPath: 'assets/cobblestone_brook_cottage_back.jpg',
+    assetCacheKey: 'v5.1-cbc-kinkade',
+    applyBasswoodTint: false,
+    discoveredStorageKey: 'cobblestone_brook_cottage_discovered_outcomes_v1',
+    outcomes: COBBLESTONE_BROOK_COTTAGE_OUTCOMES,
   },
 ] as const;
 
