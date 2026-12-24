@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-24T13:33:00.000000+00:00",
+  "puzzle": {
+    "id": "rose_arbor_garden_cottage",
+    "title": "Rose-Arbor Garden Cottage",
+    "gridSize": 5,
+    "tileSizePx": 300,
+    "sheetSizePx": 1500,
+    "frameAngleDeg": -45,
+    "sheetPreRotationDeg": 45,
+    "starterTile": {
+      "r": 5,
+      "c": 1,
+      "locked": true
+    }
+  },
+  "sheets": {
+    "front": {
+      "path": "/assets/rose_arbor_garden_cottage_front.jpg",
+      "sha256": "c75e31f1f37a4099cecf3757104aa71b48469471bfe6cd5c77770155607c15cd",
+      "mirrorRule": "none"
+    },
+    "back": {
+      "path": "/assets/rose_arbor_garden_cottage_back.jpg",
+      "sha256": "4dde313209d7e97c74d57d998bd77f59ea7ad8c9777a4b2340839764b3d67cd0",
+      "mirrorRule": "6 - c"
+    }
+  },
+  "zones": {
+    "z1_center": [
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "z2_crown": [
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "shared_perimeter": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        5,
+        5
+      ]
+    ],
+    "featherPx": 0
+  },
+  "hinges": [
+    {
+      "a": [
+        2,
+        3
+      ],
+      "b": [
+        3,
+        4
+      ],
+      "zone": "z1"
+    },
+    {
+      "a": [
+        1,
+        3
+      ],
+      "b": [
+        4,
+        5
+      ],
+      "zone": "z2"
+    },
+    {
+      "a": [
+        1,
+        4
+      ],
+      "b": [
+        3,
+        5
+      ],
+      "zone": "z2"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "AA",
+      "z1": "A",
+      "z2": "A",
+      "label": "Moonlit Slumber at Swan Brook"
+    },
+    {
+      "id": "BA",
+      "z1": "B",
+      "z2": "A",
+      "label": "Golden Glasshouse & Rose Gazebo"
+    },
+    {
+      "id": "AB",
+      "z1": "A",
+      "z2": "B",
+      "label": "Rainbow Sunburst & Hillside Chapel"
+    },
+    {
+      "id": "BB",
+      "z1": "B",
+      "z2": "B",
+      "label": "Grand Painter-of-Light Garden Eve"
+    }
+  ]
+}

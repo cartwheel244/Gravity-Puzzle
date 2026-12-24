@@ -103,9 +103,9 @@ function buildCompleteBoardForZones(
   return placements;
 }
 
-describe('1. Asset Manifest Check (All 24 Puzzle Front/Back JPEGs in public/assets/, Zero 404s)', () => {
-  it('resolves all 24 puzzle front/back JPEG paths across all 12 active puzzles in public/assets/ with valid JPEG headers', () => {
-    expect(PUZZLE_LIBRARY).toHaveLength(12);
+describe('1. Asset Manifest Check (All 26 Puzzle Front/Back JPEGs in public/assets/, Zero 404s)', () => {
+  it('resolves all 26 puzzle front/back JPEG paths across all 13 active puzzles in public/assets/ with valid JPEG headers', () => {
+    expect(PUZZLE_LIBRARY).toHaveLength(13);
     const resolvedPaths = new Set<string>();
 
     for (const entry of PUZZLE_LIBRARY) {
@@ -131,7 +131,7 @@ describe('1. Asset Manifest Check (All 24 Puzzle Front/Back JPEGs in public/asse
       }
     }
 
-    expect(resolvedPaths.size).toBe(24);
+    expect(resolvedPaths.size).toBe(26);
     expect(resolvedPaths.has('assets/new_years_front.jpg')).toBe(true);
     expect(resolvedPaths.has('assets/new_years_back.jpg')).toBe(true);
     expect(resolvedPaths.has('assets/paper_lantern_pavilion_front.jpg')).toBe(
@@ -170,6 +170,12 @@ describe('1. Asset Manifest Check (All 24 Puzzle Front/Back JPEGs in public/asse
       resolvedPaths.has('assets/cobblestone_brook_cottage_front.jpg')
     ).toBe(true);
     expect(resolvedPaths.has('assets/cobblestone_brook_cottage_back.jpg')).toBe(
+      true
+    );
+    expect(
+      resolvedPaths.has('assets/rose_arbor_garden_cottage_front.jpg')
+    ).toBe(true);
+    expect(resolvedPaths.has('assets/rose_arbor_garden_cottage_back.jpg')).toBe(
       true
     );
   });

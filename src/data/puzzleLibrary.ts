@@ -375,6 +375,41 @@ export const COBBLESTONE_BROOK_COTTAGE_OUTCOMES: readonly OutcomeDefinition[] = 
   },
 ] as const;
 
+export const ROSE_ARBOR_GARDEN_COTTAGE_OUTCOMES: readonly OutcomeDefinition[] = [
+  {
+    id: 'UNHATCHED_EGG',
+    code: 'O1 (A, A)',
+    title: 'Moonlit Slumber at Swan Brook',
+    subtitle:
+      'Beneath a silver full moon and starry indigo clouds, an unlit thatched cottage and Victorian glasshouse dome sleep above a mossy arch bridge and two white swans.',
+    zones: ['A', 'A'],
+  },
+  {
+    id: 'HATCHING_OWL',
+    code: 'O2 (B, A)',
+    title: 'Golden Glasshouse & Rose Gazebo',
+    subtitle:
+      'The Victorian glasshouse conservatory dome, clock-lantern turret, rose gazebo, orangery cupola, thatched cottage, and candlelit tea parasol glow beneath the moon.',
+    zones: ['B', 'A'],
+  },
+  {
+    id: 'GUARDIAN_DRAGON',
+    code: 'O3 (A, B)',
+    title: 'Rainbow Sunburst & Hillside Chapel',
+    subtitle:
+      'A blazing golden-rose cathedral sunburst and luminous rainbow arc down onto the glowing hillside stone chapel above the sleeping blue-hour glasshouse estate.',
+    zones: ['A', 'B'],
+  },
+  {
+    id: 'OWL_AND_DRAGON',
+    code: 'O4 (B, B)',
+    title: 'Grand Painter-of-Light Garden Eve',
+    subtitle:
+      'The glowing Victorian glasshouse dome, rose gazebo, candlelit tea parasol, cathedral sunburst, luminous rainbow, and lit hillside chapel shine together seamlessly.',
+    zones: ['B', 'B'],
+  },
+] as const;
+
 export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
   {
     id: 'woodland-hollow-gray',
@@ -531,6 +566,19 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     applyBasswoodTint: false,
     discoveredStorageKey: 'cobblestone_brook_cottage_discovered_outcomes_v1',
     outcomes: COBBLESTONE_BROOK_COTTAGE_OUTCOMES,
+  },
+  {
+    id: 'rose-arbor-garden-cottage',
+    name: 'Rose-Arbor Garden Cottage',
+    zoneCount: 2,
+    description:
+      'Thomas Kinkade-inspired springtime flower-garden oil painting transforming seamlessly across a glowing Victorian glasshouse dome, rose gazebo, rainbow sunburst, and hillside chapel.',
+    frontAssetPath: 'assets/rose_arbor_garden_cottage_front.jpg',
+    backAssetPath: 'assets/rose_arbor_garden_cottage_back.jpg',
+    assetCacheKey: 'v5.2-ragc-glasshouse',
+    applyBasswoodTint: false,
+    discoveredStorageKey: 'rose_arbor_garden_cottage_discovered_outcomes_v1',
+    outcomes: ROSE_ARBOR_GARDEN_COTTAGE_OUTCOMES,
   },
 ] as const;
 
