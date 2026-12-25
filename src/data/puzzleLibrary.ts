@@ -410,6 +410,41 @@ export const ROSE_ARBOR_GARDEN_COTTAGE_OUTCOMES: readonly OutcomeDefinition[] = 
   },
 ] as const;
 
+export const RETRO_PINBALL_PLAYFIELD_OUTCOMES: readonly OutcomeDefinition[] = [
+  {
+    id: 'UNHATCHED_EGG',
+    code: 'O1 (A, A)',
+    title: 'Coin-Drop Ready',
+    subtitle:
+      'A vintage 1970s/1980s pinball playfield gleams with lit lower slingshots, wireform habitrails, and a coiled-spring plunger framing an unlit cobalt 100-point pop-bumper well and standby A-B-C rollover arch.',
+    zones: ['A', 'A'],
+  },
+  {
+    id: 'HATCHING_OWL',
+    code: 'O2 (B, A)',
+    title: 'Multiball Bumper Frenzy',
+    subtitle:
+      'Three blazing cherry-red 1000-point pop bumpers, a glowing brass-and-magenta starburst gear turret, and three streaking chrome pinballs ignite the central diamond arena below the dark standby rollover arch.',
+    zones: ['B', 'A'],
+  },
+  {
+    id: 'GUARDIAN_DRAGON',
+    code: 'O3 (A, B)',
+    title: 'High-Voltage Bonus Arch',
+    subtitle:
+      'Golden A-B-C top rollover lanes, a lit JACKPOT marquee, glowing magenta-amber-cyan bonus arrow inserts, and an electrified MILLION wireform speed-ramp with a streaking silverball blaze above the quiet 100-point bumper well.',
+    zones: ['A', 'B'],
+  },
+  {
+    id: 'OWL_AND_DRAGON',
+    code: 'O4 (B, B)',
+    title: 'Grand Wizard-Mode Jackpot',
+    subtitle:
+      'Blazing 1000-point multiball pop bumpers, streaking chrome silverballs, the glowing JACKPOT A-B-C rollover arch, neon bonus inserts, and the electrified MILLION speed-ramp erupt together in full wizard mode.',
+    zones: ['B', 'B'],
+  },
+] as const;
+
 export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
   {
     id: 'woodland-hollow-gray',
@@ -579,6 +614,19 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     applyBasswoodTint: false,
     discoveredStorageKey: 'rose_arbor_garden_cottage_discovered_outcomes_v1',
     outcomes: ROSE_ARBOR_GARDEN_COTTAGE_OUTCOMES,
+  },
+  {
+    id: 'retro-pinball-playfield',
+    name: 'Retro Silverball Pinball',
+    zoneCount: 2,
+    description:
+      '1970s/1980s Bally/Williams-inspired retro pinball playing field transforming across a blazing 3-ball multiball 1000-point pop-bumper arena, an electrified JACKPOT A-B-C rollover arch, and a MILLION wireform speed-ramp.',
+    frontAssetPath: 'assets/retro_pinball_playfield_front.jpg',
+    backAssetPath: 'assets/retro_pinball_playfield_back.jpg',
+    assetCacheKey: 'v5.1-rpp-pinball',
+    applyBasswoodTint: false,
+    discoveredStorageKey: 'retro_pinball_playfield_discovered_outcomes_v1',
+    outcomes: RETRO_PINBALL_PLAYFIELD_OUTCOMES,
   },
 ] as const;
 
