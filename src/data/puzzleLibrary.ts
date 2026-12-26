@@ -410,6 +410,41 @@ export const ROSE_ARBOR_GARDEN_COTTAGE_OUTCOMES: readonly OutcomeDefinition[] = 
   },
 ] as const;
 
+export const POLAR_EXPRESS_VIADUCT_OUTCOMES: readonly OutcomeDefinition[] = [
+  {
+    id: 'UNHATCHED_EGG',
+    code: 'O1 (A, A)',
+    title: 'Quiet Moonlit Tracks',
+    subtitle:
+      'Beneath a silver full moon and sculpted winter clouds, a single sweeping stone-arch railway viaduct winds quietly from its mountain tunnel toward the lantern-lit foreground.',
+    zones: ['A', 'A'],
+  },
+  {
+    id: 'HATCHING_OWL',
+    code: 'O2 (B, A)',
+    title: '1225 Polar Express Locomotive',
+    subtitle:
+      'The gleaming black-and-brass 1225 steam locomotive emerges from the mountain tunnel along the sweeping stone viaduct with blazing headlamp, lit passenger coaches, and firelit golden steam.',
+    zones: ['B', 'A'],
+  },
+  {
+    id: 'GUARDIAN_DRAGON',
+    code: 'O3 (A, B)',
+    title: 'Aurora, Santa’s Sleigh & Lit North Pole City',
+    subtitle:
+      'Emerald-and-violet Aurora Borealis curtains, the blazing Golden North Star, Santa’s reindeer sleigh, and the glowing golden North Pole Citadel illuminate the sky above the quiet viaduct.',
+    zones: ['A', 'B'],
+  },
+  {
+    id: 'OWL_AND_DRAGON',
+    code: 'O4 (B, B)',
+    title: 'Grand Polar Express Arrival',
+    subtitle:
+      'The thundering 1225 Polar Express locomotive and glowing passenger coaches unite with sweeping Aurora Borealis curtains, the Golden North Star, Santa’s sleigh, and the blazing North Pole Citadel.',
+    zones: ['B', 'B'],
+  },
+] as const;
+
 export const RETRO_PINBALL_PLAYFIELD_OUTCOMES: readonly OutcomeDefinition[] = [
   {
     id: 'UNHATCHED_EGG',
@@ -614,6 +649,19 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     applyBasswoodTint: false,
     discoveredStorageKey: 'rose_arbor_garden_cottage_discovered_outcomes_v1',
     outcomes: ROSE_ARBOR_GARDEN_COTTAGE_OUTCOMES,
+  },
+  {
+    id: 'polar-express-viaduct',
+    name: 'The Midnight Polar Express',
+    zoneCount: 2,
+    description:
+      'Polar Express-inspired painterly winter nocturne uniting a single sweeping S-curve mountain railway viaduct and the emerging 1225 steam locomotive with Aurora Borealis curtains, Santa’s sleigh, and the glowing North Pole Citadel.',
+    frontAssetPath: 'assets/polar_express_viaduct_front.jpg',
+    backAssetPath: 'assets/polar_express_viaduct_back.jpg',
+    assetCacheKey: 'v5.3-pev-singletrack',
+    applyBasswoodTint: false,
+    discoveredStorageKey: 'polar_express_viaduct_discovered_outcomes_v1',
+    outcomes: POLAR_EXPRESS_VIADUCT_OUTCOMES,
   },
   {
     id: 'retro-pinball-playfield',
