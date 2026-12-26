@@ -103,9 +103,9 @@ function buildCompleteBoardForZones(
   return placements;
 }
 
-describe('1. Asset Manifest Check (All 30 Puzzle Front/Back JPEGs in public/assets/, Zero 404s)', () => {
-  it('resolves all 30 puzzle front/back JPEG paths across all 15 active puzzles in public/assets/ with valid JPEG headers', () => {
-    expect(PUZZLE_LIBRARY).toHaveLength(15);
+describe('1. Asset Manifest Check (All 32 Puzzle Front/Back JPEGs in public/assets/, Zero 404s)', () => {
+  it('resolves all 32 puzzle front/back JPEG paths across all 16 active puzzles in public/assets/ with valid JPEG headers', () => {
+    expect(PUZZLE_LIBRARY).toHaveLength(16);
     const resolvedPaths = new Set<string>();
 
     for (const entry of PUZZLE_LIBRARY) {
@@ -131,7 +131,7 @@ describe('1. Asset Manifest Check (All 30 Puzzle Front/Back JPEGs in public/asse
       }
     }
 
-    expect(resolvedPaths.size).toBe(30);
+    expect(resolvedPaths.size).toBe(32);
     expect(resolvedPaths.has('assets/new_years_front.jpg')).toBe(true);
     expect(resolvedPaths.has('assets/new_years_back.jpg')).toBe(true);
     expect(resolvedPaths.has('assets/paper_lantern_pavilion_front.jpg')).toBe(
@@ -188,6 +188,12 @@ describe('1. Asset Manifest Check (All 30 Puzzle Front/Back JPEGs in public/asse
       true
     );
     expect(resolvedPaths.has('assets/retro_pinball_playfield_back.jpg')).toBe(
+      true
+    );
+    expect(resolvedPaths.has('assets/german_nutcracker_mantel_front.jpg')).toBe(
+      true
+    );
+    expect(resolvedPaths.has('assets/german_nutcracker_mantel_back.jpg')).toBe(
       true
     );
   });

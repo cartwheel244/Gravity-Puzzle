@@ -480,6 +480,41 @@ export const RETRO_PINBALL_PLAYFIELD_OUTCOMES: readonly OutcomeDefinition[] = [
   },
 ] as const;
 
+export const GERMAN_NUTCRACKER_MANTEL_OUTCOMES: readonly OutcomeDefinition[] = [
+  {
+    id: 'UNHATCHED_EGG',
+    code: 'O1 (A, A)',
+    title: 'Quiet Advent Eve Parlor',
+    subtitle:
+      'Flanking Erzgebirge nutcrackers, a smoking woodsman Räuchermann, and a walnut Adventskranz frame a moonlit music-box carousel shrine beneath an unlit Schwibbogen candle arch and shuttered cuckoo clock.',
+    zones: ['A', 'A'],
+  },
+  {
+    id: 'HATCHING_OWL',
+    code: 'O2 (B, A)',
+    title: 'Royal Nutcracker King’s Stage',
+    subtitle:
+      'The carved diamond shrine blazes open with a scarlet-and-gold German Hussar Nutcracker King, golden crown, scepter, saber, royal drum, and velvet curtains beneath the quiet frosted Schwibbogen arch.',
+    zones: ['B', 'A'],
+  },
+  {
+    id: 'GUARDIAN_DRAGON',
+    code: 'O3 (A, B)',
+    title: 'Herrnhuter Star & Schwibbogen Glow',
+    subtitle:
+      'A radiant golden Herrnhuter Advent star, blazing Schwibbogen candles, crimson-and-gold trumpeter angels, glowing stained glass, and an open Black Forest cuckoo clock illuminate the crown above the sleeping shrine.',
+    zones: ['A', 'B'],
+  },
+  {
+    id: 'OWL_AND_DRAGON',
+    code: 'O4 (B, B)',
+    title: 'Grand Erzgebirge Christmas Eve',
+    subtitle:
+      'The blazing Royal Crimson-and-Gold Nutcracker King stage unites with the glowing Herrnhuter Advent star, lit Schwibbogen trumpeter angels, ruby-amber stained glass, and heralding Black Forest cuckoo clock.',
+    zones: ['B', 'B'],
+  },
+] as const;
+
 export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
   {
     id: 'woodland-hollow-gray',
@@ -675,6 +710,19 @@ export const PUZZLE_LIBRARY: readonly PuzzleLibraryEntry[] = [
     applyBasswoodTint: false,
     discoveredStorageKey: 'retro_pinball_playfield_discovered_outcomes_v1',
     outcomes: RETRO_PINBALL_PLAYFIELD_OUTCOMES,
+  },
+  {
+    id: 'german-nutcracker-mantel',
+    name: 'Erzgebirge Nutcracker Mantel',
+    zoneCount: 2,
+    description:
+      'Classic German Erzgebirge Christmas woodcraft parlor uniting flanking Hussar nutcrackers, a smoking woodsman Räuchermann, and a walnut Adventskranz with a Royal Crimson Nutcracker King stage, glowing Herrnhuter Advent star, Schwibbogen trumpeter angels, and Black Forest cuckoo clock.',
+    frontAssetPath: 'assets/german_nutcracker_mantel_front.jpg',
+    backAssetPath: 'assets/german_nutcracker_mantel_back.jpg',
+    assetCacheKey: 'v5.1-gnm-erzgebirge',
+    applyBasswoodTint: false,
+    discoveredStorageKey: 'german_nutcracker_mantel_discovered_outcomes_v1',
+    outcomes: GERMAN_NUTCRACKER_MANTEL_OUTCOMES,
   },
 ] as const;
 

@@ -83,7 +83,7 @@ Never solve inside-edge zero-cropping (`Section 5`) by placing blank uniform sky
    - Before building or deploying the web or mobile apps (production `dist/` build, Capacitor sync, APK rebuild, Drive upload, or `git push`), present the rendered **all-outcome preview image** (`O1 (A, A)`, `O2 (B, A)`, `O3 (A, B)`, and `O4 (B, B)` in upright V-frame orientation) and wait for **explicit user approval**.
    - Do not proceed with production builds, APK packaging, or deployment until the user approves the outcome images (or after requested visual revisions are re-rendered, re-verified, and approved).
 
-## 8. Active 15-Puzzle Registry
+## 8. Active 16-Puzzle Registry
 1. **Woodland Hollow (Monochrome)** — `/assets/woodland_hollow_gray_v2_front.jpg` | `/assets/woodland_hollow_gray_v2_back.jpg`
 2. **Woodland Hollow (Color)** — `/assets/woodland_hollow_color_v2_front.jpg` | `/assets/woodland_hollow_color_v2_back.jpg`
 3. **Secret City** — `/assets/secret_city_v2_front.jpg` | `/assets/secret_city_v2_back.jpg`
@@ -99,6 +99,7 @@ Never solve inside-edge zero-cropping (`Section 5`) by placing blank uniform sky
 13. **Rose-Arbor Garden Cottage** — `/assets/rose_arbor_garden_cottage_front.jpg` | `/assets/rose_arbor_garden_cottage_back.jpg` (`/assets/rose_arbor_garden_cottage_manifest.json`)
 14. **The Midnight Polar Express** — `/assets/polar_express_viaduct_front.jpg` | `/assets/polar_express_viaduct_back.jpg` (`/assets/polar_express_viaduct_manifest.json`)
 15. **Retro Silverball Pinball** — `/assets/retro_pinball_playfield_front.jpg` | `/assets/retro_pinball_playfield_back.jpg` (`/assets/retro_pinball_playfield_manifest.json`)
+16. **Erzgebirge Nutcracker Mantel** — `/assets/german_nutcracker_mantel_front.jpg` | `/assets/german_nutcracker_mantel_back.jpg` (`/assets/german_nutcracker_mantel_manifest.json`)
 
 ## 9. End-to-End New Puzzle Creation Protocol (`O4` Modes & Strict Audit)
 Follow this protocol whenever creating a new `5 × 5` V-frame gravity puzzle:
